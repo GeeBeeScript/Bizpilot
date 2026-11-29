@@ -69,7 +69,7 @@ export const OrgSwitcher = ({ collapsed }: { collapsed: boolean }) => {
                     {activeOrg.name}
                   </span>
                   <span className="block text-[0.7rem] text-muted-foreground">
-                    {roleLabel(activeOrg.role)} plan
+                    {roleLabel(activeOrg.role)}
                   </span>
                 </span>
                 <ChevronsUpDown

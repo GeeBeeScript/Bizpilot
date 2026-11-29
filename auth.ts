@@ -49,7 +49,6 @@ export const { handlers, signIn, signOut, auth, unstable_update } = NextAuth({
         const deleteOtpObject = await prisma.otpObject.delete({
           where: { id: id }
         })
-        console.log("authorize ", user)
         return {
           id: user.id,
           name: user.name,
@@ -80,7 +79,7 @@ export const { handlers, signIn, signOut, auth, unstable_update } = NextAuth({
     async jwt({ token, user, trigger, session }) {
       const FIVE_MIN = 1000 * 60 * 5
       if (user) token.id = user.id;
-      if (!token.id) token
+      if (!token.id) return token
 
       const requested: string | undefined = trigger === "update" ? session?.user?.activeOrgId : undefined
       const stale = Date.now() - (token.checkedAt ?? 0) > FIVE_MIN
@@ -114,7 +113,7 @@ export const { handlers, signIn, signOut, auth, unstable_update } = NextAuth({
         delete token.kind;
       }
 
-      token.checkedAt = FIVE_MIN
+      token.checkedAt = Date.now()
       return token
     },
 

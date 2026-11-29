@@ -375,6 +375,7 @@ model User {
   automations Automation[]
   accounts Account[]
   sessions Session[]
+  clientAcctManager Client[] @relation("clientAcctManager")
   managedProjects Project[] @relation("managedProjects")
   clientManagerInvitations Invitation[] @relation("clientManager")
   membership Membership[]
@@ -477,26 +478,26 @@ model Client {
   status ClientStatus
   health Health
   contacts Contact[]
-  linkedOrgId String?
-  linkedOrg Organization? @relation(fields: [linkedOrgId], references: [id])
-  primaryContactId String
+  orgId String
+  org Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  primaryContactId String?
+  primaryContact Contact? @relation("primaryContact", fields: [primaryContactId], references: [id])
   accountManagerId String?
-  accountManager Contact? @relation("clientAcctManager", fields: [accountManagerId], references: [id])
-  pendingApprovals Int
-  lastActivity String
+  accountManager User? @relation("clientAcctManager", fields: [accountManagerId], references: [id])
   tags String[]
   projects Project[]
   documents DocumentItem[]
   task Task[]
   kpis Kpi[]
   deadlines Deadline[]
-  contractValue Int
-  renewalDate String
-  summary String
+  contractValue Int?
+  renewalDate DateTime?
+  summary String?
   members User[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  @@index([orgId])
 }
 
 
@@ -510,10 +511,10 @@ model Contact {
   isCollaborator Boolean
   active Boolean
   clientId String
-  client Client @relation(fields: [clientId], references: [id])
+  client Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
   orgId String
-  org Organization @relation(fields: [orgId], references: [id])
-  clientAcctManager Client[] @relation("clientAcctManager")
+  org Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  primaryContactOf Client[] @relation("primaryContact")
 
   createdAt DateTime @default(now())
 }

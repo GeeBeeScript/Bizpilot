@@ -353,7 +353,7 @@ type PermRow = {
   owner: boolean;
   admin: boolean;
   manager: boolean;
-  employee: boolean | "own";
+  member: boolean | "own";
   note?: string;
 };
 export const PermissionSettings = ({
@@ -397,7 +397,7 @@ export const PermissionSettings = ({
                 className="border-b border-border/60 last:border-0"
               >
                 <td className="px-4 py-2.5">{p.feature}</td>
-                {(["owner", "admin", "manager", "employee"] as const).map(
+                {(["owner", "admin", "manager", "member"] as const).map(
                   (r) => {
                     const v = p[r];
                     return (
@@ -931,7 +931,7 @@ export const DataSettings = () => {
               notify.success("Export started", {
                 description: "We'll email a download link when it's ready.",
               });
-            }, 1200)
+            })
           }
         >
           <Download /> Export organization data

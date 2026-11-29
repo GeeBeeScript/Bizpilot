@@ -12,6 +12,7 @@ import { onboardPayload } from "@/app/components/pagecomponents/OnboardingComp";
 import { getInitials } from "@/lib/utilitymethods";
 import { InvitationStatus, InvitationType, Kind, MembershipStatus, Prisma, Roles } from "@/app/generated/prisma/client";
 import { addOTPandSetCookie, otpVerification } from "@/server/auth/otp";
+import { User } from "lucide-react";
 
 const signupSchema = z.object({
   first: z.string().min(2),
@@ -131,8 +132,9 @@ export const completeSignup = async (otpValue: number) => {
     otp: otp,
     redirect: false,
   })
+  const session = await auth()
 
-  if (!login) {
+  if (!session?.user.id) {
     return { error: "Something went wrong!" }
   }
 
@@ -185,12 +187,13 @@ export const completeLogin = async (otpValue: string) => {
     otp: otp,
     redirect: false
   })
+  const session = await auth()
 
-  if (!logIn) {
+  if (!session?.user.id) {
     return { error: "Something went wrong!" }
   }
 
-  if (!logIn.isOnboardCompleted) {
+  if (!session?.user.activeOrgId) {
     redirect(paths.app.onboardingPage())
   }
   redirect(paths.product.productPage())
@@ -257,7 +260,7 @@ export async function onboard(payload: onboardPayload) {
     })
     if (invitedMembers?.length) {
       const sevenDaysFromCurrent = new Date(Date.now() + (1000 * 60 * 60 * 24 * 7))
-      const membersArr = invitedMembers.map((member) => ({ inviterId: user.id, orgId: org.id, email: member.email, kind: Kind.internal, roles: Roles.member, invitationType: InvitationType.team_member, ...inviteTokens(), status: InvitationStatus.pending, expiresAt: sevenDaysFromCurrent }))
+      const membersArr = invitedMembers.map((member) => ({ inviterId: user.id, orgId: org.id, email: member.email, kind: Kind.internal, roles: member.role, invitationType: InvitationType.team_member, ...inviteTokens(), status: InvitationStatus.pending, expiresAt: sevenDaysFromCurrent }))
       const membersArrTokensRemoved = membersArr.map(({ token, ...rest }) => rest)
       const memberInvite = await tx.invitation.createMany({
         data: membersArrTokensRemoved
@@ -281,7 +284,7 @@ export async function onboard(payload: onboardPayload) {
           },
           clientPayload: [companyName, contactName],
           kind: Kind.client,
-          roles: Roles.manager,
+          roles: Roles.member,
           tokenHash,
           status: InvitationStatus.pending,
           expiresAt: sevenDaysFromCurrent,

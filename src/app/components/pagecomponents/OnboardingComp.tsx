@@ -117,8 +117,8 @@ const OnboardingComp = ({ firstName }: { firstName?: string }) => {
     }
 
     const res = await onboard(payload)
-    if (!res || "error" in res) {
-      setSubmissionErr(String(res.error))
+    if (res?.error) {
+      setSubmissionErr(res.error)
       return
     }
     

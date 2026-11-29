@@ -6,7 +6,7 @@ import { people } from "@/lib/mock/people"
 
 const env = (name: string): string => {
     const value = process.env[name]
-    if (!value) throw new Error(`Seed missing: ${value} from .env`)
+    if (!value) throw new Error(`Seed missing: ${name} from .env`)
     return value
 }
 

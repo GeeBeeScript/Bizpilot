@@ -17,9 +17,10 @@ const OnboardingPage = async () => {
   if (!user) {
     redirect(authPaths.signupPage())
   }
-  // if (user.isOnboardCompleted) {
-  //   redirect(paths.product.productPage())
-  // }
+  if (user.isOnboardCompleted) {
+    redirect(paths.product.productPage())
+  }
+  console.log("onboarded ", user.isOnboardCompleted)
   return <OnboardingComp firstName={session?.user?.name ?? ""} />;
 };
 

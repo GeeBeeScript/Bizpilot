@@ -351,7 +351,7 @@ export type Automation = {
 
 /* ---------- Team ---------- */
 
-export type Role = "owner" | "admin" | "manager" | "employee";
+export type Role = "owner" | "admin" | "manager" | "member";
 
 export type TeamMember = Person & {
   memberRole: Role;
