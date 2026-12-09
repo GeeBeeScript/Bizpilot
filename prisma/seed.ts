@@ -1,8 +1,10 @@
 import "dotenv/config"
 import { PrismaClient } from "@/app/generated/prisma/client"
 import { PrismaPg } from "@prisma/adapter-pg"
-import type { Roles } from "@/app/generated/prisma/client"
+import type { Health, Roles } from "@/app/generated/prisma/client"
 import { people } from "@/lib/mock/people"
+import { clients } from "@/lib/mock/workspace"
+import { Person } from "@/types"
 
 const env = (name: string): string => {
     const value = process.env[name]
@@ -29,6 +31,7 @@ const ORG = {
 } as const 
 
 const seedUserId = (key: string) => `seed_user_${key}`
+const seedClientId = (key: string) => `seed_client_${key}`
 
 const cornucopiaStaff: Record<string, Roles> = {
     sarah: "admin",
@@ -48,10 +51,16 @@ const membership = (userId: string, orgId: string, role: Roles) => ({
     status: "active" as const,
 })
 
+const managerId = (person: Person) => seedUserId(person.id.replace("u-", ""))
+const toHealth = (h: string) => h.replace("-", "_") as Health
+
+
+
 const main = async () => {
     await prisma.$transaction(async (tx) => {
         await tx.organization.deleteMany({ where: { id: { in: Object.values(ORG) } } })
         await tx.user.deleteMany({ where: { id: { startsWith: "seed_" } } })
+        await tx.client.deleteMany({ where: { id: { startsWith: "seed_"  } } })
 
         await tx.user.createMany({
             data: [
@@ -87,7 +96,63 @@ const main = async () => {
             ]
         })
 
-    }, { timeout: 20000 })
+       for (const c of clients) {
+        const clientId = `seed_client_${c.id}`
+
+        await tx.client.create({
+            data: {
+                id: clientId,
+                name: c.name,
+                initials: c.initials,
+                tone: c.tone,
+                industry: c.industry,
+                website: c.website,
+                size: c.size,
+                phone: c.phone,
+                address: c.address,
+                status: c.status,
+                contractValue: c.contractValue,
+                renewalDate: new Date(c.renewalDate ?? "") ?? null,
+                summary: c.summary,
+                orgId: ORG.cornucopia,
+                health: toHealth(c.health),
+                accountManagerId: managerId(c.accountManager!),
+                contacts: {
+                    create: c.contacts.map((ct) => ({
+                        id: `seed_contact_${ct.id}`,
+                        orgId: ORG.cornucopia,
+                        name: ct.name,
+                        initials: ct.initials,
+                        title: ct.title,
+                        email: ct.email,
+                        phone: ct.phone,
+                        isCollaborator: ct.isCollaborator,
+                        active: true,
+                    }))
+                }
+            }
+        })
+
+        await tx.client.update({
+            where: { id: clientId },
+            data: { primaryContactId: `seed_contact_${c.primaryContact?.id}` }
+        })
+       }
+
+       await tx.client.create({
+        data: { id: seedClientId("media"), name: "Media Outsider", initials: "MO", tone: "sapphire", industry: "Digital marketing", size: "100-200", status: "active", health: "on_track", orgId: ORG.outsider, contacts: { create: { 
+            id: `seed_contact_dana`,
+            orgId: ORG.outsider,
+            name: "Dan Ariel",
+            initials: "DA",
+            title: "manager",
+            email: "dana@gmail.com",
+            isCollaborator: true,
+            active: true,
+         }}}
+       })
+
+    }, { maxWait: 15000, timeout: 60000 })
 }
 
 main().then(() => console.log("Seed complete")).catch((error) => {

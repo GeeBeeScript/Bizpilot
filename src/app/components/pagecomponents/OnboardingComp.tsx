@@ -93,7 +93,7 @@ const OnboardingComp = ({ firstName }: { firstName?: string }) => {
     size: "11-50",
   });
   const [invites, setInvites] = useState<Invite[]>([
-    { email: "", role: "employee" },
+    { email: "", role: "member" },
   ]);
   const [client, setClient] = useState({
     company: "",
@@ -346,7 +346,7 @@ const OnboardingComp = ({ firstName }: { firstName?: string }) => {
             variant="ghost"
             size="sm"
             onClick={() =>
-              setInvites((l) => [...l, { email: "", role: "employee" }])
+              setInvites((l) => [...l, { email: "", role: "member" }])
             }
           >
             <Plus /> Add another

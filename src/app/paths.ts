@@ -23,6 +23,9 @@ export const authPaths = {
 export const productPaths = {
     productPage () {
         return "/u/dashboard"
+    },
+    clientsPage () {
+        return "u/clients"
     }
 }
 

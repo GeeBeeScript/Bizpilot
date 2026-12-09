@@ -12,7 +12,6 @@ import {
 import { Check, ChevronsUpDown, Loader2, Plus, Settings } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { currentOrg, organizations } from "@/lib/mock/people";
 import { notify } from "@/lib/notify";
 import { useViewer } from "@/context/viewerContext";
 import { useTransition } from "react";

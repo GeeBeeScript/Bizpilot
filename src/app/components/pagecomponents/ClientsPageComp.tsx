@@ -54,6 +54,10 @@ import {
 } from "@/app/components/generalUIcomp/States";
 import { SkeletonRows } from "@/app/components/loaders/Loaders";
 import { ClientFormDrawer } from "@/app/components/elements/create/ClientFormDrawer";
+import {
+  archiveClientAction,
+  updateClientAction,
+} from "@/actions/client-actions";
 import { useQuickCreate } from "@/context/quickCreateContext";
 import { timeAgo } from "@/lib/date";
 import { notify } from "@/lib/notify";
@@ -66,7 +70,10 @@ type Props = {
   initialFilters?: FilterValues;
 };
 
-const lastActivityBucket = (iso: string) => {
+/** Filter value for clients with no account manager */
+const UNASSIGNED = "__unassigned";
+
+const lastActivityBucket =(iso: string) => {
   const days = (Date.now() - new Date(iso).getTime()) / 86_400_000;
   return days < 1 ? "24h" : days < 7 ? "7d" : "older";
 };
@@ -80,6 +87,12 @@ const ClientsPageComp = ({
   const { openCreate } = useQuickCreate();
   const router = useRouter();
   const [clients, setClients] = useState(demo === "empty" ? [] : initial);
+  // Re-sync when the server sends fresh props (e.g. after revalidatePath)
+  const [prevInitial, setPrevInitial] = useState(initial);
+  if (initial !== prevInitial) {
+    setPrevInitial(initial);
+    setClients(demo === "empty" ? [] : initial);
+  }
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<FilterValues>(initialFilters);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -88,9 +101,12 @@ const ClientsPageComp = ({
 
   const managers = Array.from(
     new Map(
-      initial.map((c) => [c.accountManager.id, c.accountManager]),
+      initial.flatMap((c) =>
+        c.accountManager ? [[c.accountManager.id, c.accountManager] as const] : [],
+      ),
     ).values(),
   );
+  const hasUnassigned = initial.some((c) => !c.accountManager);
   const industries = Array.from(new Set(initial.map((c) => c.industry)));
 
   const filterDefs = [
@@ -107,7 +123,10 @@ const ClientsPageComp = ({
     {
       id: "manager",
       label: "Account manager",
-      options: managers.map((m) => ({ value: m.id, label: m.name })),
+      options: [
+        ...managers.map((m) => ({ value: m.id, label: m.name })),
+        ...(hasUnassigned ? [{ value: UNASSIGNED, label: "Unassigned" }] : []),
+      ],
     },
     {
       id: "industry",
@@ -140,14 +159,14 @@ const ClientsPageComp = ({
       clients.filter(
         (c) =>
           !q ||
-          `${c.name} ${c.primaryContact.name} ${c.industry}`
+          `${c.name} ${c.primaryContact?.name} ${c.industry}`
             .toLowerCase()
             .includes(q),
       ),
       filters,
       {
         status: (c) => c.status,
-        manager: (c) => c.accountManager.id,
+        manager: (c) => c.accountManager?.id ?? UNASSIGNED,
         industry: (c) => c.industry,
         health: (c) => c.health,
         activity: (c) => lastActivityBucket(c.lastActivity),
@@ -184,9 +203,9 @@ const ClientsPageComp = ({
       hideBelow: "xl",
       cell: (c) => (
         <span className="block">
-          <span className="block text-sm">{c.primaryContact.name}</span>
+          <span className="block text-sm">{c.primaryContact?.name}</span>
           <span className="block text-xs text-muted-foreground">
-            {c.primaryContact.title}
+            {c.primaryContact?.title}
           </span>
         </span>
       ),
@@ -195,8 +214,13 @@ const ClientsPageComp = ({
       id: "manager",
       header: "Account manager",
       hideBelow: "2xl",
-      sortValue: (c) => c.accountManager.name,
-      cell: (c) => <PersonLabel person={c.accountManager} />,
+      sortValue: (c) => c.accountManager?.name ?? "",
+      cell: (c) =>
+        c.accountManager ? (
+          <PersonLabel person={c.accountManager} />
+        ) : (
+          <span className="text-sm text-muted-foreground">Unassigned</span>
+        ),
     },
     {
       id: "projects",
@@ -238,15 +262,42 @@ const ClientsPageComp = ({
     },
   ];
 
-  const archiveSelected = () => {
+  const archiveSelected = async () => {
     const prev = clients;
-    const n = selected.size;
-    setClients((l) =>
-      l.map((c) => (selected.has(c.id) ? { ...c, status: "inactive" } : c)),
+    const targets = clients.filter(
+      (c) => selected.has(c.id) && c.status !== "inactive",
     );
+    const n = targets.length;
     setSelected(new Set());
+    if (n === 0) return;
+    // Show the change immediately; the server confirms below
+    setClients((l) =>
+      l.map((c) =>
+        targets.some((t) => t.id === c.id) ? { ...c, status: "inactive" } : c,
+      ),
+    );
+    const results = await Promise.all(
+      targets.map((c) => archiveClientAction(c.id)),
+    );
+    const failed = results.filter((r) => r && "error" in r).length;
+    if (failed) {
+      setClients(prev);
+      notify.error(
+        failed === n
+          ? "Couldn't mark clients inactive"
+          : `${failed} of ${n} clients couldn't be updated`,
+      );
+      router.refresh();
+      return;
+    }
     notify.success(`${n} client${n > 1 ? "s" : ""} marked inactive`, {
-      onUndo: () => setClients(prev),
+      // Undo restores each client's previous status on the server
+      onUndo: async () => {
+        setClients(prev);
+        await Promise.all(
+          targets.map((c) => updateClientAction(c.id, { status: c.status })),
+        );
+      },
     });
   };
 

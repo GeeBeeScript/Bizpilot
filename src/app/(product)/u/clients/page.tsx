@@ -1,11 +1,12 @@
 import ClientsPageComp from "@/app/components/pagecomponents/ClientsPageComp";
 import type { DemoState } from "@/app/components/pagecomponents/DashboardPageComp";
-import { clients } from "@/lib/mock/workspace";
+import { listClients } from "@/server/dal/clients";
 
 export const metadata = { title: "Clients" };
 
 const ClientsPage = async ({ searchParams }: PageProps<"/u/clients">) => {
   const { state, health, status } = await searchParams;
+  const clients = await listClients()
   // ?health= / ?status= pre-apply filters (used by Reports drill-downs)
   const initialFilters = Object.fromEntries(
     Object.entries({ health, status })

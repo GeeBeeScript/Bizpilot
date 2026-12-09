@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { Input } from "@/app/components/ui/input";
 import { Textarea } from "@/app/components/ui/textarea";
 import {
@@ -13,24 +13,66 @@ import {
   PanelSection,
   SidePanel,
 } from "@/app/components/generalUIcomp/SidePanel";
-import {
-  LoadingButton,
-  useSubmit,
-} from "@/app/components/generalUIcomp/LoadingButton";
+import { LoadingButton } from "@/app/components/generalUIcomp/LoadingButton";
 import { notify } from "@/lib/notify";
-import { people } from "@/lib/mock/people";
-import type { Client } from "@/types";
+import { useViewer } from "@/context/viewerContext";
+import {
+  createClientAction,
+  updateClientAction,
+} from "@/actions/client-actions";
+import type { Client, Person } from "@/types";
 
 type Props = {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   /** Edit mode when provided */
   client?: Client;
-  onSave?: (values: Record<string, string>) => void;
+  /** Called after the server confirms the save */
+  onSave?: () => void;
 };
 
-const internal = Object.values(people).filter((p) => !p.external);
 const emailOk = (v: string) => !v || /^\S+@\S+\.\S+$/.test(v);
+
+/** Empty inputs become undefined so optional server fields stay unset */
+const text = (fd: FormData, key: string) => {
+  const v = String(fd.get(key) ?? "").trim();
+  return v || undefined;
+};
+
+/** Maps the form to the shape the client actions validate */
+const toPayload = (fd: FormData, client?: Client) => {
+  const contractValue = Number(
+    String(fd.get("contractValue") ?? "").replace(/[^\d.]/g, ""),
+  );
+  const contact = {
+    name: text(fd, "contactName"),
+    title: text(fd, "contactTitle"),
+    email: text(fd, "contactEmail"),
+    phone: text(fd, "contactPhone"),
+  };
+  return {
+    name: text(fd, "name"),
+    website: text(fd, "website"),
+    industry: text(fd, "industry"),
+    size: text(fd, "size"),
+    phone: text(fd, "phone"),
+    address: text(fd, "address"),
+    tone: client?.tone ?? "blue",
+    status: text(fd, "status"),
+    // UI uses "on-track"; the database enum is "on_track"
+    health: text(fd, "health")?.replace("-", "_"),
+    accountManagerId: text(fd, "accountManagerId"),
+    tags: String(fd.get("tags") ?? "")
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean),
+    summary: text(fd, "summary"),
+    contractValue: contractValue > 0 ? contractValue : undefined,
+    renewalDate: text(fd, "renewalDate"),
+    // Not stored yet: needs schema + DAL support (see review notes)
+    primaryContact: contact.name || contact.email ? contact : undefined,
+  };
+};
 
 /** Add/Edit Client drawer (§14.2) */
 export const ClientFormDrawer = ({
@@ -39,32 +81,52 @@ export const ClientFormDrawer = ({
   client,
   onSave,
 }: Props) => {
-  const { submitting, submit } = useSubmit();
+  const viewer = useViewer();
+  const [pending, startTransition] = useTransition();
+  const [submitError, setSubmitError] = useState<string>();
   const [name, setName] = useState(client?.name ?? "");
-  const [email, setEmail] = useState(client?.primaryContact.email ?? "");
+  const [industry, setIndustry] = useState(client?.industry ?? "");
+  const [size, setSize] = useState(client?.size ?? "");
+  const [email, setEmail] = useState(client?.primaryContact?.email ?? "");
   const [touched, setTouched] = useState<Record<string, boolean>>({});
 
   const errors = {
     name: !name.trim() ? "Company name is required" : undefined,
+    industry: !industry.trim() ? "Industry is required" : undefined,
+    size: !size ? "Select a company size" : undefined,
     email: !emailOk(email) ? "Enter a valid email address" : undefined,
   };
-  const invalid = !!errors.name || !!errors.email;
+  const invalid = Object.values(errors).some(Boolean);
 
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setTouched({ name: true, email: true });
+    setTouched({ name: true, industry: true, size: true, email: true });
     if (invalid) return;
-    const values = Object.fromEntries(
-      new FormData(e.currentTarget).entries(),
-    ) as Record<string, string>;
-    submit(() => {
-      onSave?.(values);
+    const payload = toPayload(new FormData(e.currentTarget), client);
+    setSubmitError(undefined);
+    startTransition(async () => {
+      const res = client
+        ? await updateClientAction(client.id, payload)
+        : await createClientAction(payload);
+      if (res && "error" in res) {
+        setSubmitError(res.error);
+        return;
+      }
+      onSave?.();
       onOpenChange(false);
       notify.success(client ? "Client updated" : "Client created", {
         description: name,
       });
     });
   };
+
+  // Real members arrive with the team DAL (B5); until then: you + the current manager
+  const managerOptions: Person[] = [
+    { id: viewer.user.id, name: `${viewer.user.name} (you)`, initials: viewer.user.initials },
+    ...(client?.accountManager && client.accountManager.id !== viewer.user.id
+      ? [client.accountManager]
+      : []),
+  ];
 
   return (
     <SidePanel
@@ -81,13 +143,21 @@ export const ClientFormDrawer = ({
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <LoadingButton type="submit" form="client-form" loading={submitting}>
+          <LoadingButton type="submit" form="client-form" loading={pending}>
             {client ? "Save changes" : "Create client"}
           </LoadingButton>
         </>
       }
     >
       <form id="client-form" onSubmit={onSubmit} noValidate>
+        {submitError && (
+          <p
+            role="alert"
+            className="mb-4 rounded-md border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger"
+          >
+            {submitError}
+          </p>
+        )}
         <PanelSection title="Company">
           <Field
             label="Company name *"
@@ -115,20 +185,36 @@ export const ClientFormDrawer = ({
                 className="h-9"
               />
             </Field>
-            <Field label="Industry" htmlFor="c-ind">
+            <Field
+              label="Industry *"
+              htmlFor="c-ind"
+              error={touched.industry ? errors.industry : undefined}
+            >
               <Input
                 id="c-ind"
                 name="industry"
-                defaultValue={client?.industry}
+                value={industry}
+                onChange={(e) => setIndustry(e.target.value)}
+                onBlur={() => setTouched((t) => ({ ...t, industry: true }))}
+                aria-invalid={touched.industry && !!errors.industry}
                 placeholder="Insurance"
                 className="h-9"
               />
             </Field>
-            <Field label="Company size" htmlFor="c-size">
+            <Field
+              label="Company size *"
+              htmlFor="c-size"
+              error={touched.size ? errors.size : undefined}
+            >
               <NativeSelect
                 id="c-size"
                 name="size"
-                defaultValue={client?.size ?? ""}
+                value={size}
+                onChange={(e) => {
+                  setSize(e.target.value);
+                  setTouched((t) => ({ ...t, size: true }));
+                }}
+                aria-invalid={touched.size && !!errors.size}
                 className="h-9"
               >
                 <NativeSelectOption value="">Select…</NativeSelectOption>
@@ -171,7 +257,7 @@ export const ClientFormDrawer = ({
               <Input
                 id="pc-name"
                 name="contactName"
-                defaultValue={client?.primaryContact.name}
+                defaultValue={client?.primaryContact?.name}
                 className="h-9"
               />
             </Field>
@@ -179,7 +265,7 @@ export const ClientFormDrawer = ({
               <Input
                 id="pc-title"
                 name="contactTitle"
-                defaultValue={client?.primaryContact.title}
+                defaultValue={client?.primaryContact?.title}
                 className="h-9"
               />
             </Field>
@@ -203,7 +289,7 @@ export const ClientFormDrawer = ({
               <Input
                 id="pc-phone"
                 name="contactPhone"
-                defaultValue={client?.primaryContact.phone}
+                defaultValue={client?.primaryContact?.phone}
                 className="h-9"
               />
             </Field>
@@ -215,11 +301,12 @@ export const ClientFormDrawer = ({
             <Field label="Account manager" htmlFor="c-am">
               <NativeSelect
                 id="c-am"
-                name="accountManager"
-                defaultValue={client?.accountManager.id ?? people.sarah.id}
+                name="accountManagerId"
+                defaultValue={client ? (client.accountManager?.id ?? "") : viewer.user.id}
                 className="h-9"
               >
-                {internal.map((p) => (
+                <NativeSelectOption value="">Unassigned</NativeSelectOption>
+                {managerOptions.map((p) => (
                   <NativeSelectOption key={p.id} value={p.id}>
                     {p.name}
                   </NativeSelectOption>
@@ -268,11 +355,12 @@ export const ClientFormDrawer = ({
               />
             </Field>
           </div>
-          <Field label="Internal notes" htmlFor="c-notes">
+          <Field label="Summary" htmlFor="c-notes">
             <Textarea
               id="c-notes"
-              name="notes"
+              name="summary"
               rows={3}
+              defaultValue={client?.summary}
               placeholder="Context your team should know…"
             />
           </Field>
@@ -311,6 +399,7 @@ export const ClientFormDrawer = ({
                 id="c-renew"
                 name="renewalDate"
                 type="date"
+                defaultValue={client?.renewalDate?.slice(0, 10)}
                 className="h-9"
               />
             </Field>

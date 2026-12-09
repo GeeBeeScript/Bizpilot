@@ -8,16 +8,17 @@ import {
 } from "@/lib/mock/activity";
 import {
   documentsForClient,
-  getClient,
   projectsForClient,
   tasksForClient,
 } from "@/lib/mock/workspace";
+import { getClient } from "@/server/dal/clients";
 
 export async function generateMetadata({
   params,
 }: PageProps<"/u/clients/[clientId]">) {
   const { clientId } = await params;
-  return { title: getClient(clientId)?.name ?? "Client" };
+  const client = await getClient(clientId)
+  return { title: client?.name ?? "Client" };
 }
 
 const ClientPage = async ({
@@ -26,8 +27,7 @@ const ClientPage = async ({
 }: PageProps<"/u/clients/[clientId]">) => {
   const { clientId } = await params;
   const { tab } = await searchParams;
-  const client = getClient(clientId);
-  if (!client) notFound();
+  const client = await getClient(clientId);
 
   const data = {
     client,

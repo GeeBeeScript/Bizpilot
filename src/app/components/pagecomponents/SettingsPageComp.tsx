@@ -45,7 +45,7 @@ type PermRow = {
   owner: boolean;
   admin: boolean;
   manager: boolean;
-  employee: boolean | "own";
+  member: boolean | "own";
   note?: string;
 };
 type Props = {

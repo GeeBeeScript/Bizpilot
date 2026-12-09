@@ -42,7 +42,7 @@ const roleMeta: Record<Role, { label: string; tone: Tone; summary: string }> = {
   owner: { label: "Owner", tone: "ai", summary: "Full control of the workspace, billing and members." },
   admin: { label: "Admin", tone: "sapphire", summary: "Runs the workspace day to day, including members and roles." },
   manager: { label: "Manager", tone: "info", summary: "Leads clients and projects, approves work and runs reports." },
-  employee: { label: "Employee", tone: "neutral", summary: "Works on assigned projects and tasks." },
+  member: { label: "Member", tone: "neutral", summary: "Works on assigned projects and tasks." },
 };
 
 const portalFeatures: { icon: LucideIcon; title: string; body: string }[] = [

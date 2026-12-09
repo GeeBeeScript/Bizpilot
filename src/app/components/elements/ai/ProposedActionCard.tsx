@@ -66,7 +66,7 @@ export const ProposedActionCard = ({
         description: fields[0]?.value,
         onUndo: () => set("pending"),
       });
-    }, 600);
+    });
 
   return (
     <>

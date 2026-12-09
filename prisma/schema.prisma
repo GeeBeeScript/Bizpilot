@@ -471,10 +471,10 @@ model Client {
   initials String
   tone ToneOptions @default(blue)
   industry String
-  website String
+  website String?
   size String
-  phone String
-  address String
+  phone String?
+  address String?
   status ClientStatus
   health Health
   contacts Contact[]
@@ -505,7 +505,7 @@ model Contact {
   id String @id @default(cuid())
   name String
   initials String
-  title String
+  title String?
   email String
   phone String?
   isCollaborator Boolean

@@ -39,8 +39,8 @@ const roles = [
     ],
   },
   {
-    id: "employee",
-    label: "Employee",
+    id: "member",
+    label: "Member",
     desc: "Work on assigned projects and tasks",
     perms: ["View assigned projects", "Update own tasks", "Upload documents"],
   },
@@ -56,7 +56,7 @@ export const InviteMemberDrawer = ({
 }) => {
   const { submitting, submit } = useSubmit();
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState("employee");
+  const [role, setRole] = useState("member");
   const [touched, setTouched] = useState(false);
   const error = !/^\S+@\S+\.\S+$/.test(email)
     ? "Enter a valid work email"

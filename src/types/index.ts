@@ -60,15 +60,15 @@ export type Client = {
   /** Hue for the client's logo tile */
   tone: "blue" | "gold" | "emerald" | "sapphire" | "amber" | "crimson";
   industry: string;
-  website: string;
+  website?: string;
   size: string;
-  phone: string;
-  address: string;
+  phone?: string;
+  address?: string;
   status: ClientStatus;
   health: Health;
-  primaryContact: Contact;
+  primaryContact?: Contact;
   contacts: Contact[];
-  accountManager: Person;
+  accountManager?: Person;
   activeProjects: number;
   completedProjects: number;
   openTasks: number;
@@ -76,9 +76,15 @@ export type Client = {
   lastActivity: string;
   tags: string[];
   contractValue: number;
-  renewalDate: string;
-  summary: string;
+  renewalDate?: string;
+  summary?: string;
 };
+
+export enum UIHealth {
+  "on-track",
+  "at-risk",
+  "off-track"
+}
 
 export type Milestone = {
   id: ID;

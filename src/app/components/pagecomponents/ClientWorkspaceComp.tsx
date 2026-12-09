@@ -48,7 +48,6 @@ import { PageCrumbs } from "@/context/breadcrumbContext";
 import { useQuickCreate } from "@/context/quickCreateContext";
 import { useTabParam } from "@/lib/useTabParam";
 import { formatLongDate } from "@/lib/date";
-import { notify } from "@/lib/notify";
 import { clientSuggestions } from "@/lib/mock/ai";
 import type {
   ActivityItem,
@@ -357,7 +356,7 @@ const ClientWorkspaceComp = ({
                   <div>
                     <dt className="text-xs text-muted-foreground">Renewal</dt>
                     <dd className="tabular font-semibold text-heading">
-                      {formatLongDate(c.renewalDate)}
+                      {c.renewalDate ? formatLongDate(c.renewalDate) : ""}
                     </dd>
                   </div>
                 </dl>
@@ -414,9 +413,6 @@ const ClientWorkspaceComp = ({
         open={editing}
         onOpenChange={setEditing}
         client={c}
-        onSave={() =>
-          notify.info("Changes will appear once saved to the server")
-        }
       />
     </PageContainer>
   );

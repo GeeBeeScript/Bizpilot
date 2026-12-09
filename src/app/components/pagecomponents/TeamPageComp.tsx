@@ -58,7 +58,7 @@ export const roleMeta: Record<Role, { label: string; tone: Tone }> = {
   owner: { label: "Owner", tone: "ai" },
   admin: { label: "Admin", tone: "sapphire" },
   manager: { label: "Manager", tone: "info" },
-  employee: { label: "Employee", tone: "neutral" },
+  member: { label: "Member", tone: "neutral" },
 };
 const statusMeta: Record<TeamMember["status"], { label: string; tone: Tone }> =
   {
@@ -72,7 +72,7 @@ type PermRow = {
   owner: boolean;
   admin: boolean;
   manager: boolean;
-  employee: boolean | "own";
+  member: boolean | "own";
   note?: string;
 };
 
@@ -338,7 +338,7 @@ const TeamPageComp = ({
                     <RotateCw /> Resend invitation
                   </DropdownMenuItem>
                 )}
-                {(["admin", "manager", "employee"] as Role[])
+                {(["admin", "manager", "member"] as Role[])
                   .filter((r) => r !== m.memberRole && m.memberRole !== "owner")
                   .map((r) => (
                     <DropdownMenuItem
