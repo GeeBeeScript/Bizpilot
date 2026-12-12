@@ -1,9 +1,9 @@
 import "dotenv/config"
 import { PrismaClient } from "@/app/generated/prisma/client"
 import { PrismaPg } from "@prisma/adapter-pg"
-import type { Health, Roles } from "@/app/generated/prisma/client"
+import type { Health, MileStoneStatus, ProjectStatus, Roles } from "@/app/generated/prisma/client"
 import { people } from "@/lib/mock/people"
-import { clients } from "@/lib/mock/workspace"
+import { clients, projects } from "@/lib/mock/workspace"
 import { Person } from "@/types"
 
 const env = (name: string): string => {
@@ -32,6 +32,10 @@ const ORG = {
 
 const seedUserId = (key: string) => `seed_user_${key}`
 const seedClientId = (key: string) => `seed_client_${key}`
+const seedProjectId = (key: string) => `seed_project_${key}`
+const seedMilestoneId = (key: string) => `seed_milestone_${key}`
+const seedTaskId = (key: string) => `seed_task_${key}`
+
 
 const cornucopiaStaff: Record<string, Roles> = {
     sarah: "admin",
@@ -61,6 +65,7 @@ const main = async () => {
         await tx.organization.deleteMany({ where: { id: { in: Object.values(ORG) } } })
         await tx.user.deleteMany({ where: { id: { startsWith: "seed_" } } })
         await tx.client.deleteMany({ where: { id: { startsWith: "seed_"  } } })
+        await tx.project.deleteMany({ where: { id: { startsWith: "seed_" } }})
 
         await tx.user.createMany({
             data: [
@@ -150,6 +155,62 @@ const main = async () => {
             isCollaborator: true,
             active: true,
          }}}
+       })
+
+       for (const p of projects) {
+        await tx.project.create({
+            data: {
+                id: seedProjectId(p.id),
+                name: p.name,
+                clientId: seedClientId(p.client.id),
+                description: p.description,
+                managerId: p.manager ? managerId(p.manager) : undefined,
+                startDate: new Date(p.startDate),
+                deadline: new Date(p.deadline),
+                status: p.status.replace("-", "_") as ProjectStatus,
+                health: p.health.replace("-", "_") as Health,
+                blocker: p.blocker,
+                budget: p.budget,
+                spent: p.spent,
+                team: {
+                    connect: p.team.map((t) => ({ id: managerId(t) }))
+                },
+                milestones: {
+                    create: p.milestones.map((m) => ({ 
+                        id: `seed_ms_${m.id}_${m.date}`,
+                        name: m.name,
+                        date: new Date(m.date),
+                        status: m.status.replace("-", "_") as MileStoneStatus,
+                        orgId: ORG.cornucopia,
+                     }))
+                },
+                orgId: ORG.cornucopia,
+                clientCollaboration: p.clientCollaboration,
+                priority: p.priority,
+            }
+        })
+       }
+
+       await tx.project.create({
+        data: {
+            id: seedProjectId("outsider"),
+            name: "Conversion tracking",
+            clientId: seedClientId("media"),
+            description: "Campaign conversion tracking",
+            deadline: new Date(Date.now() + 1000 * 60 * 60 * 24 * 100),
+            status: "planning",
+            health: "at_risk",
+            budget: 50000,
+            spent: 2000,
+            team: {
+                connect: {
+                    id: seedUserId("alex")
+                }
+            },
+            orgId: ORG.outsider,
+            clientCollaboration: true,
+            priority: "medium"
+        }
        })
 
     }, { maxWait: 15000, timeout: 60000 })

@@ -4,6 +4,7 @@ import { ForbiddenError } from "@/lib/error"
 const matrix = {
     "client:create": ["owner", "admin", "manager"],
     "project:create": ["owner", "admin", "manager"],
+    "project:update": ["owner", "admin", "manager"],
     "dashboard:view": ["owner", "admin", "manager", "member"],
     "task:edit": ["owner", "admin", "manager", "member"],
     "documents:upload": ["owner", "admin", "manager", "member"],
@@ -15,6 +16,7 @@ const matrix = {
     "role:manage": ["owner", "admin"],
     "billing:manage": ["owner"],
     "subscription:manage": ["owner"],
+    "milestone:create": ["owner", "admin", "manager"],
     "organization:delete": ["owner"]
 } as const satisfies Record<string, readonly Roles[]>
 

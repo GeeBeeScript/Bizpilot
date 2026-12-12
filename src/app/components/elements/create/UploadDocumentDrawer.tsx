@@ -53,7 +53,7 @@ export const UploadDocumentDrawer = ({
           <Field label="Client" htmlFor="u-client">
             <NativeSelect
               id="u-client"
-              defaultValue={clientId ?? project?.clientId ?? ""}
+              defaultValue={clientId ?? project?.client.id ?? ""}
               className="h-9"
             >
               <NativeSelectOption value="">

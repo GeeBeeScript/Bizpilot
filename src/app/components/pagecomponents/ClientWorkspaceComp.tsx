@@ -370,7 +370,12 @@ const ClientWorkspaceComp = ({
         </TabsContent>
 
         <TabsContent value="contacts">
-          <ContactsList contacts={c.contacts} company={c.name} />
+          <ContactsList
+            contacts={c.contacts}
+            company={c.name}
+            clientId={c.id}
+            primaryContactId={c.primaryContact?.id}
+          />
         </TabsContent>
 
         <TabsContent value="tasks">

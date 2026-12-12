@@ -26,8 +26,9 @@ export type Person = {
 
 export type Health = "on-track" | "at-risk" | "off-track";
 export type ClientStatus = "active" | "onboarding" | "paused" | "inactive";
-export type ProjectStatus = "planning" | "active" | "on-hold" | "completed";
+export type ProjectStatus = "planning" | "active" | "on-hold" | "completed" | "late";
 export type Priority = "low" | "medium" | "high" | "urgent";
+export type MilestoneStatus = "done" | "upcoming" | "late" | "awaiting-approval";
 export type TaskStatus =
   | "backlog"
   | "todo"
@@ -80,6 +81,10 @@ export type Client = {
   summary?: string;
 };
 
+export type ClientRef = Pick<Client, "id" | "name" | "initials" | "tone" >
+export type TaskRef = Pick<Task, "id" | "key" | "title" | "status" | "dueDate">
+export type DocumentRef = Pick<DocumentItem, "id" | "name" | "kind" | "size" | "status">
+
 export enum UIHealth {
   "on-track",
   "at-risk",
@@ -90,30 +95,35 @@ export type Milestone = {
   id: ID;
   name: string;
   date: string;
-  status: "done" | "upcoming" | "late" | "awaiting-approval";
+  status: MilestoneStatus,
+  orgId: string,
+  projectId: string
 };
 
 export type Project = {
   id: ID;
   name: string;
-  clientId: ID;
-  clientName: string;
+  client: ClientRef;
   description: string;
-  manager: Person;
+  manager?: Person;
   progress: number;
   startDate: string;
   deadline: string;
   status: ProjectStatus;
   health: Health;
-  priority: Priority;
   openTasks: number;
   blocker?: string;
   budget: number;
   spent: number;
   team: Person[];
-  collaborators: Person[];
+  tasks: TaskRef[];
+  documents: DocumentRef[];
+  orgId: ID;
+  collaborators?: Person[];
   milestones: Milestone[];
+  deadlineField?: Deadline;
   clientCollaboration: boolean;
+  priority: Priority;
 };
 
 export type Task = {

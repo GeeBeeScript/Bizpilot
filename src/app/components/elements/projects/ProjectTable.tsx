@@ -72,15 +72,15 @@ export const ProjectTable = ({
           {
             id: "client",
             header: "Client",
-            sortValue: (p: Project) => p.clientName,
+            sortValue: (p: Project) => p.client.name,
             hideBelow: "md" as const,
             cell: (p: Project) => (
               <Link
-                href={`/u/clients/${p.clientId}`}
+                href={`/u/clients/${p.client.id}`}
                 onClick={(e) => e.stopPropagation()}
                 className="text-sm hover:text-primary hover:underline"
               >
-                {p.clientName}
+                {p.client.name}
               </Link>
             ),
           },
@@ -89,8 +89,13 @@ export const ProjectTable = ({
       id: "manager",
       header: "Manager",
       hideBelow: "xl",
-      sortValue: (p) => p.manager.name,
-      cell: (p) => <PersonLabel person={p.manager} />,
+      sortValue: (p) => p.manager?.name ?? "",
+      cell: (p) =>
+        p.manager ? (
+          <PersonLabel person={p.manager} />
+        ) : (
+          <span className="text-sm text-muted-foreground">Unassigned</span>
+        ),
     },
     {
       id: "progress",
@@ -206,7 +211,7 @@ export const ProjectTable = ({
             <div className="min-w-0">
               <p className="truncate font-medium text-heading">{p.name}</p>
               <p className="truncate text-xs text-muted-foreground">
-                {p.clientName} · due {formatShortDate(p.deadline)}
+                {p.client.name} · due {formatShortDate(p.deadline)}
               </p>
             </div>
             <HealthChip health={p.health} />

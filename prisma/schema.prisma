@@ -88,7 +88,6 @@ enum ActivityKind {
 enum MileStoneStatus {
   done
   upcoming
-  late
   awaiting_approval
 }
 
@@ -363,7 +362,7 @@ model User {
   emailVerified DateTime?
   image         String?
   role String?
-  online String?
+  online Boolean?
   isOnboardCompleted Boolean @default(false)
   clientOrgId String?
   clientOrganization Client? @relation(fields: [clientOrgId], references: [id])
@@ -504,8 +503,8 @@ model Client {
 model Contact {
   id String @id @default(cuid())
   name String
+  title String
   initials String
-  title String?
   email String
   phone String?
   isCollaborator Boolean
@@ -523,46 +522,46 @@ model Contact {
 model Milestone {
   id String @id @default(cuid())
   name String
-  date String
+  date DateTime
   status MileStoneStatus
   orgId String
-  org Organization @relation(fields: [orgId], references: [id])
+  org Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
   projectId String
-  project Project @relation(fields: [projectId], references: [id])
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  @@index([orgId])
 }
 
 model Project {
   id String @id @default(cuid())
   name String
   clientId String
-  client Client @relation(fields: [clientId], references: [id])
+  client Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
   description String
   managerId String?
   manager User? @relation("managedProjects", fields: [managerId], references: [id])
-  progress Int
   startDate DateTime @default(now())
   deadline DateTime
   status ProjectStatus
   health Health
-  openTasks Int
   blocker String?
   budget Int
   spent Int
   team User[]
   tasks Task[]
   documents DocumentItem[]
-  collaborators String[]
   milestones Milestone[]
   orgId String
-  org Organization @relation(fields: [orgId], references: [id])
+  org Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
   deadlineField Deadline?
   clientCollaboration Boolean
+  priority Priority
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  @@index([orgId, clientId])
 }
 
 model Task {
@@ -572,7 +571,6 @@ model Task {
   description String?
   projectId String
   project Project @relation(fields: [projectId], references: [id])
-  clientName String
   status TaskStatus
   assigneeId String
   assignee User @relation(fields: [assigneeId], references: [id])
@@ -582,9 +580,8 @@ model Task {
   org Organization @relation(fields: [orgId], references: [id])
   startDate DateTime
   dueDate DateTime
-  comments Int
-  attachments Int
-  dependencies Int
+  comments Int?
+  attachments Int?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -645,7 +642,7 @@ model AttentionItem {
 
 model Deadline {
   id String @id @default(cuid())
-  date String
+  date DateTime
   clientId String
   client Client @relation(fields: [clientId], references: [id])
   projectId String @unique

@@ -1,4 +1,4 @@
-import type { Client, Contact, DocumentItem, Project, Task } from "@/types";
+import type { Client, Contact, DocumentItem, Milestone, Project, Task } from "@/types";
 import { daysFromNow, hoursAgo, minutesAgo } from "@/lib/date";
 import { people as p } from "./people";
 
@@ -206,7 +206,14 @@ export const clients: Client[] = [
   },
 ];
 
-export const projects: Project[] = [
+/** Mock literals keep the old flat shape; `projects` below maps them to the DTO shape the DAL returns. */
+type MockProject = Omit<Project, "client" | "tasks" | "documents" | "orgId" | "milestones"> & {
+  clientId: string;
+  clientName: string;
+  milestones: Omit<Milestone, "orgId" | "projectId">[];
+};
+
+const mockProjects: MockProject[] = [
   {
     id: "customer-portal",
     name: "Customer Portal",
@@ -230,7 +237,7 @@ export const projects: Project[] = [
     milestones: [
       { id: "m1", name: "Discovery & UX sign-off", date: daysFromNow(-30), status: "done" },
       { id: "m2", name: "Claims flow beta", date: daysFromNow(-2), status: "awaiting-approval" },
-      { id: "m3", name: "API integration complete", date: daysFromNow(6), status: "late" },
+      { id: "m3", name: "API integration complete", date: daysFromNow(6), status: "awaiting-approval" },
       { id: "m4", name: "UAT & launch", date: daysFromNow(18), status: "upcoming" },
     ],
     clientCollaboration: true,
@@ -256,7 +263,7 @@ export const projects: Project[] = [
     collaborators: [p.elena],
     milestones: [
       { id: "m1", name: "Catalog migration", date: daysFromNow(-20), status: "done" },
-      { id: "m2", name: "Checkout", date: daysFromNow(-3), status: "late" },
+      { id: "m2", name: "Checkout", date: daysFromNow(-3), status: "done" },
     ],
     clientCollaboration: true,
   },
@@ -390,6 +397,18 @@ export const projects: Project[] = [
   },
 ];
 
+export const projects: Project[] = mockProjects.map(({ clientId, clientName, milestones, ...pr }) => {
+  const c = clients.find((cl) => cl.id === clientId);
+  return {
+    ...pr,
+    client: { id: clientId, name: clientName, initials: c?.initials ?? clientName.slice(0, 2), tone: c?.tone ?? "blue" },
+    milestones: milestones.map((m) => ({ ...m, orgId: "demo", projectId: pr.id })),
+    tasks: [],
+    documents: [],
+    orgId: "demo",
+  };
+});
+
 let n = 100;
 const task = (
   t: Omit<Task, "id" | "key" | "comments" | "attachments" | "dependencies" | "startDate"> &
@@ -447,7 +466,7 @@ export const documents: DocumentItem[] = [
 /* ---------- Lookups (replace with API calls) ---------- */
 export const getClient = (id: string) => clients.find((c) => c.id === id);
 export const getProject = (id: string) => projects.find((pr) => pr.id === id);
-export const projectsForClient = (clientId: string) => projects.filter((pr) => pr.clientId === clientId);
+export const projectsForClient = (clientId: string) => projects.filter((pr) => pr.client.id === clientId);
 export const tasksForProject = (projectId: string) => tasks.filter((t) => t.projectId === projectId);
 export const tasksForClient = (clientName: string) => tasks.filter((t) => t.clientName === clientName);
 export const documentsForClient = (clientName: string) => documents.filter((d) => d.clientName === clientName);

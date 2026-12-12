@@ -11,7 +11,7 @@ const TasksPage = async ({ searchParams }: PageProps<"/u/tasks">) => {
     .filter(
       (p) =>
         p.team.some((m) => m.id === currentUser.id) ||
-        p.manager.id === currentUser.id,
+        p.manager?.id === currentUser.id,
     )
     .map((p) => p.id);
   return (

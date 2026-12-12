@@ -26,7 +26,7 @@ export const deliverables: Deliverable[] = [
   { id: "dv4", projectId: "claims-api", name: "API contract draft", kind: "docx", version: 1, submittedAt: daysFromNow(-6), submittedBy: "James Okafor", note: "Endpoints for claims submission and status.", status: "changes-requested" },
 ];
 
-export const portalProjects = projects.filter((pr) => pr.clientId === "globex" && pr.clientCollaboration);
+export const portalProjects = projects.filter((pr) => pr.client.id === "globex" && pr.clientCollaboration);
 export const portalDocuments = documents.filter((d) => d.clientName === "Globex Corporation" && d.clientVisible);
 
 /** Only client-visible activity */

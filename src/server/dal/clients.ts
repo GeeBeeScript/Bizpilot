@@ -131,7 +131,7 @@ export async function listClients() {
     where: { orgId: activeOrgId },
     ...clientSelect,
   });
-  if (!clients) throw new ForbiddenError();
+  if (clients.length === 0) return [];
   const clientsArr = clients.map((item) => toClient(item));
   return clientsArr;
 }

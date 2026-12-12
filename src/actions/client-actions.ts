@@ -5,6 +5,7 @@ import { ForbiddenError } from "@/lib/error"
 import { clientSubmissionSchema, updateClientSchema } from "@/lib/schemas/client"
 import { archiveClient, createClient, updateClient } from "@/server/dal/clients"
 import { revalidatePath } from "next/cache"
+import { unstable_rethrow } from "next/navigation"
 import z from "zod"
 
 export const createClientAction = async (input: any) => {
@@ -15,6 +16,7 @@ export const createClientAction = async (input: any) => {
         revalidatePath(paths.product.clientsPage())
         return client
     } catch (error) {
+        unstable_rethrow(error)
         if (error instanceof ForbiddenError) {
             return { error: error.message }
         }
@@ -31,6 +33,7 @@ export const updateClientAction = async (id: string, input: any) => {
         revalidatePath(paths.product.clientsPage())
         return clientUpdate
     } catch (err) {
+        unstable_rethrow(err)
         if (err instanceof ForbiddenError) {
             return { error: err.message }
         }
@@ -46,6 +49,7 @@ export const archiveClientAction = async (id: string) => {
         revalidatePath(paths.product.clientsPage())
         return client
     } catch (err) {
+        unstable_rethrow(err)
         if (err instanceof ForbiddenError) {
             return { error: err.message }
         }

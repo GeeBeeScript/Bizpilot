@@ -21,7 +21,7 @@ export const ProjectHealthRow = ({ project: p }: { project: Project }) => {
       className="group/ph grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-t border-border/70 px-4 py-3 transition-colors duration-150 hover:bg-muted/40 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_5.5rem_auto]"
     >
       <div className="min-w-0">
-        <p className="truncate text-xs text-muted-foreground">{p.clientName}</p>
+        <p className="truncate text-xs text-muted-foreground">{p.client.name}</p>
         <p className="truncate font-semibold text-heading group-hover/ph:text-primary">
           {p.name}
         </p>

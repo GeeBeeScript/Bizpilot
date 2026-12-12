@@ -1,10 +1,12 @@
 "use client";
 
 import { createContext, useCallback, useContext, useState } from "react";
+import type { Project } from "@/types";
 
 export type CreateKind = "client" | "project" | "task" | "document" | "invite";
 
-type Payload = { clientId?: string; projectId?: string };
+/** `project` opens the project drawer in edit mode */
+type Payload = { clientId?: string; projectId?: string; project?: Project };
 
 type QuickCreateContextType = {
   active: CreateKind | null;

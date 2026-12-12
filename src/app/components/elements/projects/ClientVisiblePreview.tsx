@@ -62,14 +62,14 @@ export const ClientVisiblePreview = ({
             <span className="size-2.5 rounded-full bg-success/60" />
           </span>
           <span className="mx-auto flex items-center gap-1.5 rounded-md bg-card px-3 py-0.5 text-[0.7rem] text-muted-foreground ring-1 ring-border">
-            <Lock className="size-3" /> portal.bizpilot.app/{p.clientId}/{p.id}
+            <Lock className="size-3" /> portal.bizpilot.app/{p.client.id}/{p.id}
           </span>
         </div>
         <div className="app-canvas space-y-4 p-5">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="text-xs text-muted-foreground">
-                {p.clientName} · delivered by The Cornucopia
+                {p.client.name} · delivered by The Cornucopia
               </p>
               <h3 className="font-heading text-lg font-semibold text-heading">
                 {p.name}

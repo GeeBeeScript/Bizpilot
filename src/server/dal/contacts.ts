@@ -46,13 +46,13 @@ export async function updateContact(id: string, clientId: string, data: z.infer<
   return update
 }
 
-export async function setContactActive(id: string, clientId: string) {
+export async function setContactActive(id: string, clientId: string, active: boolean) {
   const { activeOrgId, role } = await requireMembership();
   assertCan(role, "client:create");
   const contact = await prisma.contact.update({
     where: { id, clientId, orgId: activeOrgId },
     data: {
-      active: true,
+      active,
     },
   });
   if (!contact) return { error: "Contact could not be updated" };

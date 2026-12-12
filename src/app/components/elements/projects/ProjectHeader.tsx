@@ -1,6 +1,8 @@
 "use client";
 
+import { useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Brain,
   CalendarClock,
@@ -18,6 +20,16 @@ import {
   DropdownMenuTrigger,
 } from "@/app/components/ui/dropdown-menu";
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/app/components/ui/alert-dialog";
+import {
   HealthChip,
   ProjectStatusChip,
   PriorityChip,
@@ -28,6 +40,10 @@ import { AvatarStack } from "@/app/components/generalUIcomp/UserAvatar";
 import { dueLabel, formatLongDate, isOverdue } from "@/lib/date";
 import { notify } from "@/lib/notify";
 import { cn } from "@/lib/utils";
+import { useViewer } from "@/context/viewerContext";
+import { useQuickCreate } from "@/context/quickCreateContext";
+import { can } from "@/server/auth/permissions";
+import { archiveProjectAction } from "@/actions/project-actions";
 import type { Client, Project } from "@/types";
 
 type Props = {
@@ -49,15 +65,34 @@ export const ProjectHeader = ({
   onAskAI,
 }: Props) => {
   const late = isOverdue(p.deadline) && p.status !== "completed";
+  const router = useRouter();
+  const viewer = useViewer();
+  const { openCreate } = useQuickCreate();
+  const canManage = can(viewer.activeOrg.role, "project:update");
+  const [confirmArchive, setConfirmArchive] = useState(false);
+  const [archiving, startArchive] = useTransition();
+
+  const archive = () =>
+    startArchive(async () => {
+      const res = await archiveProjectAction(p.id);
+      if (res && "error" in res) {
+        notify.error("Couldn't archive project", { description: res.error });
+        return;
+      }
+      setConfirmArchive(false);
+      notify.success(`${p.name} archived`);
+      router.refresh();
+    });
+
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0 space-y-1.5">
           <Link
-            href={`/u/clients/${p.clientId}`}
+            href={`/u/clients/${p.client.id}`}
             className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary"
           >
-            {client && <ClientLogo client={client} size="sm" />} {p.clientName}
+            {client && <ClientLogo client={client} size="sm" />} {p.client.name}
           </Link>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="font-heading text-xl font-semibold tracking-tight text-heading md:text-[1.45rem]">
@@ -101,23 +136,29 @@ export const ProjectHeader = ({
               }
             />
             <DropdownMenuContent align="end" className="w-52">
-              <DropdownMenuItem onClick={() => notify.info("Edit project")}>
-                Edit project
-              </DropdownMenuItem>
+              {canManage && (
+                <DropdownMenuItem
+                  onClick={() => openCreate("project", { project: p })}
+                >
+                  Edit project
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem
                 onClick={() => notify.success("Project duplicated")}
               >
                 Duplicate as template
               </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                variant="destructive"
-                onClick={() =>
-                  notify.warning("Archiving requires confirmation")
-                }
-              >
-                Archive project…
-              </DropdownMenuItem>
+              {canManage && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    variant="destructive"
+                    onClick={() => setConfirmArchive(true)}
+                  >
+                    Archive project…
+                  </DropdownMenuItem>
+                </>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -171,13 +212,42 @@ export const ProjectHeader = ({
               Team
             </p>
             <p className="text-sm text-heading">
-              {p.manager.name}{" "}
-              <span className="text-muted-foreground">· PM</span>
+              {p.manager?.name ?? "No manager"}{" "}
+              {p.manager && (
+                <span className="text-muted-foreground">· PM</span>
+              )}
             </p>
           </div>
-          <AvatarStack people={[...p.team, ...p.collaborators]} max={4} />
+          <AvatarStack people={[...p.team, ...(p.collaborators ?? [])]} max={4} />
         </div>
       </div>
+      <AlertDialog
+        open={confirmArchive}
+        onOpenChange={(o) => !archiving && setConfirmArchive(o)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Archive {p.name}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              The project is hidden from active views. Its tasks, milestones
+              and documents are kept.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={archiving}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-white hover:bg-destructive/90"
+              disabled={archiving}
+              onClick={(e) => {
+                e.preventDefault();
+                archive();
+              }}
+            >
+              {archiving ? "Archiving…" : "Archive project"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };

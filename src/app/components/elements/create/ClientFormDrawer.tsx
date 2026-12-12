@@ -41,6 +41,10 @@ const text = (fd: FormData, key: string) => {
 
 /** Maps the form to the shape the client actions validate */
 const toPayload = (fd: FormData, client?: Client) => {
+  // Editing: an emptied optional field must reach Prisma as null to clear it
+  // (undefined means "leave unchanged"). Creating: undefined is enough.
+  const clearable = (key: string) =>
+    text(fd, key) ?? (client ? null : undefined);
   const contractValue = Number(
     String(fd.get("contractValue") ?? "").replace(/[^\d.]/g, ""),
   );
@@ -52,11 +56,11 @@ const toPayload = (fd: FormData, client?: Client) => {
   };
   return {
     name: text(fd, "name"),
-    website: text(fd, "website"),
+    website: clearable("website"),
     industry: text(fd, "industry"),
     size: text(fd, "size"),
-    phone: text(fd, "phone"),
-    address: text(fd, "address"),
+    phone: clearable("phone"),
+    address: clearable("address"),
     tone: client?.tone ?? "blue",
     status: text(fd, "status"),
     // UI uses "on-track"; the database enum is "on_track"
@@ -66,11 +70,13 @@ const toPayload = (fd: FormData, client?: Client) => {
       .split(",")
       .map((t) => t.trim())
       .filter(Boolean),
-    summary: text(fd, "summary"),
-    contractValue: contractValue > 0 ? contractValue : undefined,
-    renewalDate: text(fd, "renewalDate"),
-    // Not stored yet: needs schema + DAL support (see review notes)
-    primaryContact: contact.name || contact.email ? contact : undefined,
+    summary: clearable("summary"),
+    contractValue:
+      contractValue > 0 ? contractValue : client ? null : undefined,
+    renewalDate: clearable("renewalDate"),
+    // Create only; stored once createClient supports it. Edits happen in the Contacts tab.
+    primaryContact:
+      !client && (contact.name || contact.email) ? contact : undefined,
   };
 };
 
@@ -87,7 +93,7 @@ export const ClientFormDrawer = ({
   const [name, setName] = useState(client?.name ?? "");
   const [industry, setIndustry] = useState(client?.industry ?? "");
   const [size, setSize] = useState(client?.size ?? "");
-  const [email, setEmail] = useState(client?.primaryContact?.email ?? "");
+  const [email, setEmail] = useState("");
   const [touched, setTouched] = useState<Record<string, boolean>>({});
 
   const errors = {
@@ -122,7 +128,11 @@ export const ClientFormDrawer = ({
 
   // Real members arrive with the team DAL (B5); until then: you + the current manager
   const managerOptions: Person[] = [
-    { id: viewer.user.id, name: `${viewer.user.name} (you)`, initials: viewer.user.initials },
+    {
+      id: viewer.user.id,
+      name: `${viewer.user.name} (you)`,
+      initials: viewer.user.initials,
+    },
     ...(client?.accountManager && client.accountManager.id !== viewer.user.id
       ? [client.accountManager]
       : []),
@@ -251,50 +261,49 @@ export const ClientFormDrawer = ({
           </Field>
         </PanelSection>
 
-        <PanelSection title="Primary contact">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Name" htmlFor="pc-name">
-              <Input
-                id="pc-name"
-                name="contactName"
-                defaultValue={client?.primaryContact?.name}
-                className="h-9"
-              />
-            </Field>
-            <Field label="Title" htmlFor="pc-title">
-              <Input
-                id="pc-title"
-                name="contactTitle"
-                defaultValue={client?.primaryContact?.title}
-                className="h-9"
-              />
-            </Field>
-            <Field
-              label="Email"
-              htmlFor="pc-email"
-              error={touched.email ? errors.email : undefined}
-            >
-              <Input
-                id="pc-email"
-                name="contactEmail"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                onBlur={() => setTouched((t) => ({ ...t, email: true }))}
-                aria-invalid={touched.email && !!errors.email}
-                className="h-9"
-              />
-            </Field>
-            <Field label="Phone" htmlFor="pc-phone">
-              <Input
-                id="pc-phone"
-                name="contactPhone"
-                defaultValue={client?.primaryContact?.phone}
-                className="h-9"
-              />
-            </Field>
-          </div>
-        </PanelSection>
+        {!client && (
+          <PanelSection title="Primary contact">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Name" htmlFor="pc-name">
+                <Input
+                  id="pc-name"
+                  name="contactName"
+                  className="h-9"
+                />
+              </Field>
+              <Field label="Title" htmlFor="pc-title">
+                <Input
+                  id="pc-title"
+                  name="contactTitle"
+                  className="h-9"
+                />
+              </Field>
+              <Field
+                label="Email"
+                htmlFor="pc-email"
+                error={touched.email ? errors.email : undefined}
+              >
+                <Input
+                  id="pc-email"
+                  name="contactEmail"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  onBlur={() => setTouched((t) => ({ ...t, email: true }))}
+                  aria-invalid={touched.email && !!errors.email}
+                  className="h-9"
+                />
+              </Field>
+              <Field label="Phone" htmlFor="pc-phone">
+                <Input
+                  id="pc-phone"
+                  name="contactPhone"
+                  className="h-9"
+                />
+              </Field>
+            </div>
+          </PanelSection>
+        )}
 
         <PanelSection title="Internal" description="Only visible to your team.">
           <div className="grid gap-3 sm:grid-cols-2">
@@ -302,7 +311,9 @@ export const ClientFormDrawer = ({
               <NativeSelect
                 id="c-am"
                 name="accountManagerId"
-                defaultValue={client ? (client.accountManager?.id ?? "") : viewer.user.id}
+                defaultValue={
+                  client ? (client.accountManager?.id ?? "") : viewer.user.id
+                }
                 className="h-9"
               >
                 <NativeSelectOption value="">Unassigned</NativeSelectOption>

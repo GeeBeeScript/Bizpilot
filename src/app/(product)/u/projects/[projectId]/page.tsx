@@ -3,16 +3,16 @@ import ProjectWorkspaceComp from "@/app/components/pagecomponents/ProjectWorkspa
 import { projectActivity, teamActivity } from "@/lib/mock/activity";
 import {
   documentsForProject,
-  getClient,
-  getProject,
   tasksForProject,
 } from "@/lib/mock/workspace";
+import { getProject } from "@/server/dal/project";
+import { getClient } from "@/server/dal/clients";
 
 export async function generateMetadata({
   params,
 }: PageProps<"/u/projects/[projectId]">) {
   const { projectId } = await params;
-  return { title: getProject(projectId)?.name ?? "Project" };
+  return { title: (await getProject(projectId))?.name ?? "Project" };
 }
 
 const ProjectPage = async ({
@@ -21,12 +21,13 @@ const ProjectPage = async ({
 }: PageProps<"/u/projects/[projectId]">) => {
   const { projectId } = await params;
   const { tab } = await searchParams;
-  const project = getProject(projectId);
+  const project = await getProject(projectId);
+  const client = await getClient(project.client.id)
   if (!project) notFound();
 
   const data = {
     project,
-    client: getClient(project.clientId),
+    client,
     tasks: tasksForProject(project.id),
     documents: documentsForProject(project.name),
     activity:

@@ -34,6 +34,7 @@ import { Chip, taskStatusMap } from "@/app/components/generalUIcomp/Chips";
 import { UsageMeter } from "@/app/components/generalUIcomp/ProgressBar";
 import { UserAvatar } from "@/app/components/generalUIcomp/UserAvatar";
 import { ProjectHeader } from "@/app/components/elements/projects/ProjectHeader";
+import { MilestonesCard } from "@/app/components/elements/projects/MilestonesCard";
 import { ProjectTimeline } from "@/app/components/elements/projects/ProjectTimeline";
 import { ProjectTeam } from "@/app/components/elements/projects/ProjectTeam";
 import { ClientVisiblePreview } from "@/app/components/elements/projects/ClientVisiblePreview";
@@ -80,48 +81,6 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number];
 
-const msMeta: Record<
-  Milestone["status"],
-  { label: string; tone: "success" | "neutral" | "danger" | "ai" }
-> = {
-  done: { label: "Approved", tone: "success" },
-  upcoming: { label: "Upcoming", tone: "neutral" },
-  late: { label: "Late", tone: "danger" },
-  "awaiting-approval": { label: "Awaiting client approval", tone: "ai" },
-};
-
-const MilestoneList = ({ milestones }: { milestones: Milestone[] }) => (
-  <ol className="relative space-y-3 pl-5">
-    <span
-      className="absolute top-1 bottom-1 left-[0.4rem] w-px bg-border"
-      aria-hidden
-    />
-    {milestones.map((m) => (
-      <li
-        key={m.id}
-        className="relative flex flex-wrap items-center gap-x-3 gap-y-1"
-      >
-        <Diamond
-          className={cn(
-            "absolute top-1 -left-5 size-3.5 bg-card",
-            m.status === "done"
-              ? "fill-success text-success"
-              : m.status === "late"
-                ? "fill-danger text-danger"
-                : "fill-ai text-ai",
-          )}
-          aria-hidden
-        />
-        <span className="flex-1 text-sm text-heading">{m.name}</span>
-        <span className="tabular text-xs text-muted-foreground">
-          {formatLongDate(m.date)}
-        </span>
-        <Chip tone={msMeta[m.status].tone}>{msMeta[m.status].label}</Chip>
-      </li>
-    ))}
-  </ol>
-);
-
 /** Project workspace (§15.5) */
 const ProjectWorkspaceComp = ({
   data,
@@ -148,7 +107,7 @@ const ProjectWorkspaceComp = ({
       <PageCrumbs
         items={[
           { label: "Clients", href: "/u/clients" },
-          { label: p.clientName, href: `/u/clients/${p.clientId}` },
+          { label: p.client.name, href: `/u/clients/${p.client.id}` },
           { label: "Projects", href: "/u/projects" },
           { label: p.name },
         ]}
@@ -291,18 +250,7 @@ const ProjectWorkspaceComp = ({
                 </SectionCard>
               </div>
 
-              <SectionCard title="Milestones" icon={Diamond}>
-                {p.milestones.length ? (
-                  <MilestoneList milestones={p.milestones} />
-                ) : (
-                  <EmptyState
-                    compact
-                    icon={Diamond}
-                    title="No milestones yet"
-                    description="Add milestones to track key deliverables and client approvals."
-                  />
-                )}
-              </SectionCard>
+<MilestonesCard projectId={p.id} milestones={p.milestones} />
 
               <AIQuickActions
                 scope={{ kind: "project", label: p.name }}
@@ -457,7 +405,7 @@ const ProjectWorkspaceComp = ({
           <ClientVisiblePreview
             project={p}
             documents={documents}
-            viewer={p.collaborators[0]}
+            viewer={p.collaborators?.[0]}
           />
         </TabsContent>
 
@@ -469,7 +417,7 @@ const ProjectWorkspaceComp = ({
 
         <TabsContent value="ai">
           <ScopedAIChat
-            scope={{ kind: "project", label: `${p.clientName} / ${p.name}` }}
+            scope={{ kind: "project", label: `${p.client.name} / ${p.name}` }}
             suggestions={projectSuggestions}
           />
         </TabsContent>

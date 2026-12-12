@@ -80,13 +80,13 @@ const MemberRow = ({
 export const ProjectTeam = ({
   team,
   manager,
-  collaborators,
+  collaborators = [],
   onInviteMember,
   onInviteClient,
 }: {
   team: Person[];
-  manager: Person;
-  collaborators: Person[];
+  manager?: Person;
+  collaborators?: Person[];
   onInviteMember: () => void;
   onInviteClient: () => void;
 }) => (
@@ -111,7 +111,7 @@ export const ProjectTeam = ({
             key={p.id}
             person={p}
             badge={
-              p.id === manager.id ? (
+              p.id === manager?.id ? (
                 <Chip tone="info">Project manager</Chip>
               ) : undefined
             }

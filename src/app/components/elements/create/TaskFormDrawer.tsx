@@ -89,7 +89,7 @@ export const TaskFormDrawer = ({ open, onOpenChange, projectId }: Props) => {
               >
                 {projects.map((p) => (
                   <NativeSelectOption key={p.id} value={p.id}>
-                    {p.name} — {p.clientName}
+                    {p.name} — {p.client.name}
                   </NativeSelectOption>
                 ))}
               </NativeSelect>

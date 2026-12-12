@@ -26,6 +26,9 @@ export const productPaths = {
     },
     clientsPage () {
         return "u/clients"
+    },
+    projectsPage () {
+        return "u/projects"
     }
 }
 

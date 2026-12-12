@@ -47,8 +47,12 @@ import {
 import { useQuickCreate } from "@/context/quickCreateContext";
 import { deadlineBucket, dueLabel, isOverdue } from "@/lib/date";
 import { cn } from "@/lib/utils";
+import { notify } from "@/lib/notify";
+import { updateProjectAction } from "@/actions/project-actions";
 import type { Project, ProjectStatus } from "@/types";
 import type { DemoState } from "./DashboardPageComp";
+
+const UNASSIGNED = "__unassigned";
 
 const boardColumns: BoardColumn[] = [
   {
@@ -88,7 +92,7 @@ const ProjectCard = ({
       justDropped && "ring-2 ring-success/60",
     )}
   >
-    <p className="text-[0.7rem] text-muted-foreground">{p.clientName}</p>
+    <p className="text-[0.7rem] text-muted-foreground">{p.client.name}</p>
     <Link
       href={`/u/projects/${p.id}`}
       className="block text-sm font-semibold text-heading hover:text-primary"
@@ -132,16 +136,47 @@ const ProjectsPageComp = ({
   const { openCreate } = useQuickCreate();
   const router = useRouter();
   const [projects, setProjects] = useState(demo === "empty" ? [] : initial);
+  // Re-sync when the server sends fresh data (router.refresh / revalidation)
+  const [prevInitial, setPrevInitial] = useState(initial);
+  if (initial !== prevInitial) {
+    setPrevInitial(initial);
+    setProjects(demo === "empty" ? [] : initial);
+  }
+
+  /** Persist a board move; on failure put the card back where it was */
+  const saveStatus = async (p: Project, to: string, from: string) => {
+    const res = await updateProjectAction(p.id, {
+      // UI "on-hold" → database "on_hold"
+      status: to.replace("-", "_"),
+    });
+    if (res && "error" in res) {
+      setProjects((all) =>
+        all.map((x) =>
+          x.id === p.id ? { ...x, status: from as ProjectStatus } : x,
+        ),
+      );
+      notify.error("Couldn't change the status", { description: res.error });
+      return;
+    }
+    router.refresh();
+  };
   const [view, setView] = useState<"list" | "board">("list");
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<FilterValues>({});
 
   const clientsOpts = Array.from(
-    new Map(initial.map((p) => [p.clientId, p.clientName])).entries(),
+    new Map(initial.map((p) => [p.client.id, p.client.name])).entries(),
   ).map(([value, label]) => ({ value, label }));
-  const managerOpts = Array.from(
-    new Map(initial.map((p) => [p.manager.id, p.manager.name])).entries(),
-  ).map(([value, label]) => ({ value, label }));
+  const managerOpts = [
+    ...Array.from(
+      new Map(
+        initial.flatMap((p) => (p.manager ? [[p.manager.id, p.manager.name]] : [])),
+      ).entries(),
+    ).map(([value, label]) => ({ value, label })),
+    ...(initial.some((p) => !p.manager)
+      ? [{ value: UNASSIGNED, label: "Unassigned" }]
+      : []),
+  ];
 
   const rows = useMemo(
     () =>
@@ -149,14 +184,14 @@ const ProjectsPageComp = ({
         projects.filter(
           (p) =>
             !search ||
-            `${p.name} ${p.clientName}`
+            `${p.name} ${p.client.name}`
               .toLowerCase()
               .includes(search.toLowerCase()),
         ),
         filters,
         {
-          client: (p) => p.clientId,
-          manager: (p) => p.manager.id,
+          client: (p) => p.client.id,
+          manager: (p) => p.manager?.id ?? UNASSIGNED,
           status: (p) => p.status,
           health: (p) => p.health,
           priority: (p) => p.priority,
@@ -219,6 +254,7 @@ const ProjectsPageComp = ({
             getColumn={(p) => p.status}
             setColumn={(p, c) => ({ ...p, status: c as ProjectStatus })}
             itemLabel={(p) => p.name}
+            onColumnChange={saveStatus}
             onItemsChange={(next) => {
               const ids = new Set(next.map((p) => p.id));
               setProjects([...next, ...projects.filter((p) => !ids.has(p.id))]);

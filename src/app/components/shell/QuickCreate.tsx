@@ -87,7 +87,7 @@ export const QuickCreateHost = () => {
   const { active, payload, close } = useQuickCreate();
   const onOpenChange = (o: boolean) => !o && close();
   // Keys reset form state when a drawer opens with different context (not on open/close, to keep animations)
-  const key = `${payload.clientId ?? ""}-${payload.projectId ?? ""}`;
+  const key = `${payload.clientId ?? ""}-${payload.projectId ?? ""}-${payload.project?.id ?? ""}`;
   return (
     <>
       <ClientFormDrawer
@@ -100,6 +100,7 @@ export const QuickCreateHost = () => {
         open={active === "project"}
         onOpenChange={onOpenChange}
         clientId={payload.clientId}
+        project={payload.project}
       />
       <TaskFormDrawer
         key={`t-${key}`}

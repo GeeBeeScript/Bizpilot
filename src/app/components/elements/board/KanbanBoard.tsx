@@ -51,6 +51,8 @@ type KanbanBoardProps<T> = {
   invalidReason?: (item: T, column: string) => string | null;
   onAdd?: (column: string) => void;
   itemLabel?: (item: T) => string;
+  /** Fires once when a drop (or its undo) changes an item's column; use it to persist */
+  onColumnChange?: (item: T, to: string, from: string) => void;
 };
 
 const SortableCard = ({
@@ -168,6 +170,7 @@ export function KanbanBoard<T>({
   onItemsChange,
   renderCard,
   invalidReason,
+  onColumnChange,
   onAdd,
   itemLabel,
 }: KanbanBoardProps<T>) {
@@ -268,10 +271,16 @@ export function KanbanBoard<T>({
       onItemsChange(next);
     }
     if (prevItem && getColumn(prevItem) !== getColumn(item)) {
-      const label = columns.find((c) => c.id === getColumn(item))?.label;
+      const from = getColumn(prevItem);
+      const to = getColumn(item);
+      const label = columns.find((c) => c.id === to)?.label;
+      onColumnChange?.(item, to, from);
       notify.success(`Moved to ${label}`, {
         description: itemLabel?.(item),
-        onUndo: () => onItemsChange(before),
+        onUndo: () => {
+          onItemsChange(before);
+          onColumnChange?.(prevItem, from, to);
+        },
       });
     }
     setDropped(String(active.id));

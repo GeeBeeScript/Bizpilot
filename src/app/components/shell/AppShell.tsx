@@ -11,14 +11,18 @@ import MobileNav from "./MobileNav";
 import { QuickCreateHost } from "./QuickCreate";
 import { Viewer } from "@/types";
 import { ViewerProvider } from "@/context/viewerContext";
+import { OrgOptionsProvider, type OrgOptions } from "@/context/orgOptionsContext";
+
+const NO_OPTIONS: OrgOptions = { clients: [], members: [] };
 
 /**
  * Authenticated app shell (§3.11, §4).
  * The viewport never scrolls; only <main id="content"> does. The sidebar and top bar
  * therefore stay fixed, and the glass top bar sits over the content scrolling beneath it.
  */
-const AppShell = ({ children, defaultSidebarOpen, variant = "app", viewer }: { children: React.ReactNode; defaultSidebarOpen: boolean; variant?: ShellVariant, viewer: Viewer }) => (
+const AppShell = ({ children, defaultSidebarOpen, variant = "app", viewer, options = NO_OPTIONS }: { children: React.ReactNode; defaultSidebarOpen: boolean; variant?: ShellVariant, viewer: Viewer; options?: OrgOptions }) => (
   <ViewerProvider value={viewer}>
+  <OrgOptionsProvider value={options}>
   <ShellVariantProvider variant={variant}>
   <SidebarProvider defaultOpen={defaultSidebarOpen}>
     <BreadcrumbProvider>
@@ -41,6 +45,7 @@ const AppShell = ({ children, defaultSidebarOpen, variant = "app", viewer }: { c
     </BreadcrumbProvider>
   </SidebarProvider>
   </ShellVariantProvider>
+  </OrgOptionsProvider>
   </ViewerProvider>
 );
 
