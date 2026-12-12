@@ -1,24 +1,24 @@
 import TasksPageComp from "@/app/components/pagecomponents/TasksPageComp";
 import type { DemoState } from "@/app/components/pagecomponents/DashboardPageComp";
-import { currentUser } from "@/lib/mock/people";
-import { projects, tasks } from "@/lib/mock/workspace";
+import { listTasks } from "@/server/dal/tasks";
+import { listProjects } from "@/server/dal/project";
+import { getViewer } from "@/server/dal/viewer";
 
 export const metadata = { title: "Tasks" };
 
 const TasksPage = async ({ searchParams }: PageProps<"/u/tasks">) => {
   const { state } = await searchParams;
+  // All org tasks: the page splits them into My / Team / All on the client
+  const [viewer, tasks, projects] = await Promise.all([getViewer(), listTasks(), listProjects()]);
+  const { id, name, initials, avatarUrl } = viewer.user;
   const myProjectIds = projects
-    .filter(
-      (p) =>
-        p.team.some((m) => m.id === currentUser.id) ||
-        p.manager?.id === currentUser.id,
-    )
+    .filter((p) => p.team.some((m) => m.id === id) || p.manager?.id === id)
     .map((p) => p.id);
   return (
     <TasksPageComp
       tasks={tasks}
-      me={currentUser}
-      myProjectIds={[...myProjectIds, "customer-portal"]}
+      me={{ id, name, initials, avatarUrl }}
+      myProjectIds={myProjectIds}
       demo={state as DemoState}
     />
   );

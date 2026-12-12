@@ -13,7 +13,7 @@ import { Viewer } from "@/types";
 import { ViewerProvider } from "@/context/viewerContext";
 import { OrgOptionsProvider, type OrgOptions } from "@/context/orgOptionsContext";
 
-const NO_OPTIONS: OrgOptions = { clients: [], members: [] };
+const NO_OPTIONS: OrgOptions = { clients: [], projects: [], members: [] };
 
 /**
  * Authenticated app shell (§3.11, §4).

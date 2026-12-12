@@ -34,7 +34,7 @@ import { cn } from "@/lib/utils";
 import type { Task } from "@/types";
 import { CompleteToggle } from "./CompleteToggle";
 import { TaskDetailPanel } from "./TaskDetailPanel";
-import { ReassignSubmenu, StatusSubmenu } from "./TaskMenus";
+import { PrioritySubmenu, ReassignSubmenu, StatusSubmenu } from "./TaskMenus";
 
 const priorityRank = { urgent: 0, high: 1, medium: 2, low: 3 };
 
@@ -234,6 +234,10 @@ export const TaskTable = ({
                 onChange={(p) =>
                   patch(t, { assignee: p }, `Reassigned to ${p.name}`)
                 }
+              />
+              <PrioritySubmenu
+                task={t}
+                onChange={(pr) => patch(t, { priority: pr }, "Priority updated")}
               />
               <DropdownMenuItem onClick={() => setOpen(t)}>
                 Open detail

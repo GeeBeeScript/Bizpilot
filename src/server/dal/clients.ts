@@ -37,7 +37,6 @@ type createClientInputType = {
   summary?: string;
 };
 
-// const clientSelect = { id: true, name: true, initials: true, tone: true, status: true, health: true, contacts: true, orgId: true, accountManagerId: true, projects: true, documents: true, task: true, kpis: true, deadlines: true, contractValue: true, renewalDate: true, summary: true, members: true }
 const clientSelect = {
   include: {
     accountManager: {
@@ -55,12 +54,16 @@ const clientSelect = {
         active: true,
       },
     },
-    projects: { select: { status: true } },
-    _count: {
+    projects: {
       select: {
-        task: { where: { status: { not: "done" } } },
-      },
-    },
+        status: true,
+        _count: {
+          select: { 
+            tasks: { where: { status: { not: "done" } } }
+           }
+        }
+      }
+    }
   },
 } satisfies Prisma.ClientDefaultArgs;
 
@@ -115,7 +118,7 @@ function toClient(row: clientRow): Client {
     completedProjects: row.projects.filter(
       (item) => item.status === "completed",
     ).length,
-    openTasks: row._count.task,
+    openTasks: row.projects.reduce((sum, p) => sum + p._count.tasks, 0),
     lastActivity: row.updatedAt.toISOString(),
     pendingApprovals: 0,
     tags: row.tags,

@@ -5,19 +5,22 @@ import React from "react";
 import { getViewer } from "@/server/dal/viewer";
 import { listClients } from "@/server/dal/clients";
 import { listMembers } from "@/server/dal/memberships";
+import { listProjects } from "@/server/dal/project";
 
 const ProductLayout = async ({ children }: { children: React.ReactNode }) => {
   // Read the persisted sidebar preference on the server so there's no layout jump.
-  // Clients and members feed the pickers in the global create/edit drawers.
-  const [cookieStore, viewer, clients, members] = await Promise.all([
+  // Clients, projects and members feed the pickers in the global create/edit drawers.
+  const [cookieStore, viewer, clients, projects, members] = await Promise.all([
     cookies(),
     getViewer(),
     listClients(),
+    listProjects(),
     listMembers(),
   ]);
   const sidebar = cookieStore.get(SIDEBAR_COOKIE)?.value;
   const options = {
     clients: clients.map(({ id, name, initials, tone }) => ({ id, name, initials, tone })),
+    projects: projects.map((p) => ({ id: p.id, name: p.name, clientName: p.client.name })),
     members,
   };
   return (

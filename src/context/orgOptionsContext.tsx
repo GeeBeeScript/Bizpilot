@@ -3,10 +3,12 @@
 import { createContext, useContext } from "react";
 import type { ClientRef, Person } from "@/types";
 
-/** Org-wide picker options (clients, internal members), loaded once by the product layout */
-export type OrgOptions = { clients: ClientRef[]; members: Person[] };
+export type ProjectOption = { id: string; name: string; clientName: string };
 
-const OrgOptionsContext = createContext<OrgOptions>({ clients: [], members: [] });
+/** Org-wide picker options (clients, projects, internal members), loaded once by the product layout */
+export type OrgOptions = { clients: ClientRef[]; projects: ProjectOption[]; members: Person[] };
+
+const OrgOptionsContext = createContext<OrgOptions>({ clients: [], projects: [], members: [] });
 
 export const OrgOptionsProvider = ({
   value,

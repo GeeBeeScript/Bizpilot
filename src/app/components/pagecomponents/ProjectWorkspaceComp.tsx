@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
   Activity,
   BrainCircuit,
@@ -40,6 +39,7 @@ import { ProjectTeam } from "@/app/components/elements/projects/ProjectTeam";
 import { ClientVisiblePreview } from "@/app/components/elements/projects/ClientVisiblePreview";
 import { TaskBoard } from "@/app/components/elements/tasks/TaskBoard";
 import { TaskTable } from "@/app/components/elements/tasks/TaskTable";
+import { useTaskList } from "@/app/components/elements/tasks/useTaskList";
 import { TASK_STATUSES } from "@/app/components/elements/tasks/TaskMenus";
 import { DocumentTable } from "@/app/components/elements/documents/DocumentTable";
 import { ScopedAIChat } from "@/app/components/elements/ai/ScopedAIChat";
@@ -91,7 +91,7 @@ const ProjectWorkspaceComp = ({
 }) => {
   const { project: p, client, documents, activity } = data;
   const { openCreate } = useQuickCreate();
-  const [tasks, setTasks] = useState(data.tasks);
+  const [tasks, setTasks] = useTaskList(data.tasks);
   const [tab, setTab] = useTabParam<Tab>(
     TABS.includes(initialTab as Tab) ? (initialTab as Tab) : "overview",
   );

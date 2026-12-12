@@ -20,11 +20,13 @@ export async function listMembers() {
     const memberships = await prisma.membership.findMany({
         where: { 
             orgId,
+            status: "active",
+            kind: "internal"
          },
          ...memberSelect
     })
     if (memberships.length === 0) return []
-    return memberships.filter(item => item.status === "active" && item.kind === "internal" && toPerson(item))
+    return memberships.map(item => toPerson(item))
 }
 
 const toPerson = (row: personRow): Person => {

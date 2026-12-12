@@ -37,6 +37,7 @@ import { TaskTable } from "@/app/components/elements/tasks/TaskTable";
 import { TaskBoard } from "@/app/components/elements/tasks/TaskBoard";
 import { TaskCalendar } from "@/app/components/elements/tasks/TaskCalendar";
 import { TaskDetailPanel } from "@/app/components/elements/tasks/TaskDetailPanel";
+import { useTaskList } from "@/app/components/elements/tasks/useTaskList";
 import { taskStatusMap } from "@/app/components/generalUIcomp/Chips";
 import { TASK_STATUSES } from "@/app/components/elements/tasks/TaskMenus";
 import { useQuickCreate } from "@/context/quickCreateContext";
@@ -46,6 +47,8 @@ import type { DemoState } from "./DashboardPageComp";
 
 type Scope = "mine" | "team" | "all";
 type View = "list" | "board" | "calendar";
+
+const NO_TASKS: Task[] = [];
 
 const uniq = <T,>(items: T[], key: (t: T) => string) =>
   Array.from(new Map(items.map((i) => [key(i), i])).values());
@@ -64,7 +67,7 @@ const TasksPageComp = ({
 }) => {
   const router = useRouter();
   const { openCreate } = useQuickCreate();
-  const [tasks, setTasks] = useState(demo === "empty" ? [] : initial);
+  const [tasks, merge] = useTaskList(demo === "empty" ? NO_TASKS : initial);
   const [scope, setScope] = useState<Scope>("mine");
   const [view, setView] = useState<View>("list");
   const [search, setSearch] = useState("");
@@ -102,12 +105,6 @@ const TasksPageComp = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [tasks, scope, search, filters],
   );
-
-  // Merge edits from a filtered view back into the full list
-  const merge = (next: Task[]) => {
-    const byId = new Map(next.map((t) => [t.id, t]));
-    setTasks((all) => all.map((t) => byId.get(t.id) ?? t));
-  };
 
   const counts: Record<Scope, number> = {
     mine: tasks.filter((t) => t.assignee.id === me.id).length,

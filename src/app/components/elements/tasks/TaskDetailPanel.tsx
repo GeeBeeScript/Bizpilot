@@ -1,14 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
-  Archive,
   CalendarClock,
   CircleCheck,
   Copy,
   Ellipsis,
-  Flag,
   GitBranch,
   ListChecks,
   Lightbulb,
@@ -16,7 +15,19 @@ import {
   Route,
   Search,
   Send,
+  Trash2,
 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/app/components/ui/alert-dialog";
+import { createTaskAction, deleteTaskAction } from "@/actions/task-actions";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -51,7 +62,7 @@ import { notify } from "@/lib/notify";
 import { currentUser, people } from "@/lib/mock/people";
 import { cn } from "@/lib/utils";
 import type { Task } from "@/types";
-import { ReassignSubmenu, StatusSubmenu } from "./TaskMenus";
+import { PrioritySubmenu, ReassignSubmenu, StatusSubmenu } from "./TaskMenus";
 
 const aiActions: AIQuickAction[] = [
   {
@@ -141,6 +152,9 @@ export const TaskDetailPanel = ({
   const [task, setTask] = useState(incoming);
   if (incoming && incoming !== task) setTask(incoming);
   const open = !!incoming;
+  const router = useRouter();
+  const [busy, startTransition] = useTransition();
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [comment, setComment] = useState("");
   const [comments, setComments] = useState([
     {
@@ -171,6 +185,38 @@ export const TaskDetailPanel = ({
   };
 
   const done = task.status === "done";
+
+  const duplicate = () =>
+    startTransition(async () => {
+      const res = await createTaskAction(task.projectId, {
+        title: `${task.title} (copy)`.slice(0, 100),
+        description: task.description,
+        assigneeId: task.assignee.id,
+        status: "todo",
+        priority: task.priority,
+        startDate: task.startDate,
+        dueDate: task.dueDate,
+      });
+      if (res && "error" in res) {
+        notify.error("Couldn't duplicate the task", { description: res.error });
+        return;
+      }
+      notify.success("Task duplicated", { description: `${res.key} · ${res.title}` });
+      router.refresh();
+    });
+
+  const remove = () =>
+    startTransition(async () => {
+      const res = await deleteTaskAction(task.id, task.projectId);
+      if (res && "error" in res) {
+        notify.error("Couldn't delete the task", { description: res.error });
+        return;
+      }
+      setConfirmDelete(false);
+      onOpenChange(false);
+      notify.success("Task deleted", { description: `${task.key} · ${task.title}` });
+      router.refresh();
+    });
 
   return (
     <SidePanel
@@ -235,32 +281,24 @@ export const TaskDetailPanel = ({
               >
                 <CalendarClock /> Change due date
               </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() =>
-                  update({ priority: "urgent" }, "Priority set to Urgent")
-                }
-              >
-                <Flag /> Change priority
-              </DropdownMenuItem>
+              <PrioritySubmenu
+                task={task}
+                onChange={(pr) => update({ priority: pr }, "Priority updated")}
+              />
               <DropdownMenuItem
                 onClick={() => notify.info("Select a task to depend on")}
               >
                 <GitBranch /> Add dependency
               </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() => notify.success("Task duplicated")}
-              >
+              <DropdownMenuItem disabled={busy} onClick={duplicate}>
                 <Copy /> Duplicate
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 variant="destructive"
-                onClick={() => {
-                  onOpenChange(false);
-                  notify.success("Task archived", { onUndo: () => {} });
-                }}
+                onClick={() => setConfirmDelete(true)}
               >
-                <Archive /> Archive
+                <Trash2 /> Delete
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -442,6 +480,33 @@ export const TaskDetailPanel = ({
           />
         </section>
       </div>
+      <AlertDialog
+        open={confirmDelete}
+        onOpenChange={(o) => !busy && setConfirmDelete(o)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete {task.key}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              “{task.title}” is removed from {task.projectName}. This can&apos;t
+              be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-white hover:bg-destructive/90"
+              disabled={busy}
+              onClick={(e) => {
+                e.preventDefault();
+                remove();
+              }}
+            >
+              {busy ? "Deleting…" : "Delete task"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </SidePanel>
   );
 };

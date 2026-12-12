@@ -486,7 +486,6 @@ model Client {
   tags String[]
   projects Project[]
   documents DocumentItem[]
-  task Task[]
   kpis Kpi[]
   deadlines Deadline[]
   contractValue Int?
@@ -558,6 +557,9 @@ model Project {
   deadlineField Deadline?
   clientCollaboration Boolean
   priority Priority
+  // Task keys: "<keyPrefix>-<n>". taskSeq is the last number handed out (bumped atomically in createTask)
+  keyPrefix String
+  taskSeq Int @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -570,21 +572,23 @@ model Task {
   title String
   description String?
   projectId String
-  project Project @relation(fields: [projectId], references: [id])
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
   status TaskStatus
   assigneeId String
   assignee User @relation(fields: [assigneeId], references: [id])
-  clientId String
-  client Client @relation(fields: [clientId], references: [id])
   orgId String
-  org Organization @relation(fields: [orgId], references: [id])
+  org Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
   startDate DateTime
   dueDate DateTime
+  priority Priority
   comments Int?
   attachments Int?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@unique([projectId, key])
+  @@index([orgId, projectId])
 }
 
 model DocumentItem {

@@ -29,6 +29,9 @@ export const productPaths = {
     },
     projectsPage () {
         return "u/projects"
+    },
+    taskPage () {
+        return "u/tasks"
     }
 }
 

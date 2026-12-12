@@ -13,7 +13,7 @@ import {
 import z, { date } from "zod";
 import { Prisma } from "@/app/generated/prisma/client";
 import { notFound } from "next/navigation";
-import { getInitials } from "@/lib/utilitymethods";
+import { getInitials, toKeyPrefix } from "@/lib/utilitymethods";
 import {
   createProjectSchema,
   updateProjectSchema,
@@ -134,6 +134,17 @@ export function toProject(row: projectRow): Project {
   };
 }
 
+export const listProjectOptions = cache(async (clientId?: string) => {
+  const { activeOrgId: orgId } = await requireMembership();
+  const projects = await prisma.project.findMany({
+    where: { orgId, ...(clientId && { clientId }) },
+    select: { id: true, name: true, client: { select: { name: true } } }
+  });
+  if (projects.length === 0) return [];
+  return projects
+}
+)
+
 export async function listProjects(clientId?: string) {
   const { activeOrgId: orgId } = await requireMembership();
   const projects = await prisma.project.findMany({
@@ -170,6 +181,7 @@ export async function createProject(data: z.infer<typeof createProjectSchema>) {
   const project = await prisma.project.create({
     data: {
       name,
+      keyPrefix: toKeyPrefix(name),
       clientId,
       description,
       managerId,

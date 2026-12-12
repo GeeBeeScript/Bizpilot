@@ -26,7 +26,7 @@ export type Person = {
 
 export type Health = "on-track" | "at-risk" | "off-track";
 export type ClientStatus = "active" | "onboarding" | "paused" | "inactive";
-export type ProjectStatus = "planning" | "active" | "on-hold" | "completed" | "late";
+export type ProjectStatus = "planning" | "active" | "on-hold" | "completed";
 export type Priority = "low" | "medium" | "high" | "urgent";
 export type MilestoneStatus = "done" | "upcoming" | "late" | "awaiting-approval";
 export type TaskStatus =

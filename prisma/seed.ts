@@ -1,10 +1,11 @@
 import "dotenv/config"
 import { PrismaClient } from "@/app/generated/prisma/client"
 import { PrismaPg } from "@prisma/adapter-pg"
-import type { Health, MileStoneStatus, ProjectStatus, Roles } from "@/app/generated/prisma/client"
+import type { Health, MileStoneStatus, ProjectStatus, Roles, TaskStatus } from "@/app/generated/prisma/client"
 import { people } from "@/lib/mock/people"
-import { clients, projects } from "@/lib/mock/workspace"
+import { clients, projects, tasks } from "@/lib/mock/workspace"
 import { Person } from "@/types"
+import { toKeyPrefix } from "@/lib/utilitymethods"
 
 const env = (name: string): string => {
     const value = process.env[name]
@@ -157,11 +158,17 @@ const main = async () => {
          }}}
        })
 
+       // Task keys: number each project's tasks 1..n and leave taskSeq at n, like createTask would
+       const prefixes = new Map(projects.map((p) => [p.id, toKeyPrefix(p.name)]))
+       const taskCount = (projectId: string) => tasks.filter((t) => t.projectId === projectId).length
+
        for (const p of projects) {
         await tx.project.create({
             data: {
                 id: seedProjectId(p.id),
                 name: p.name,
+                keyPrefix: prefixes.get(p.id)!,
+                taskSeq: taskCount(p.id),
                 clientId: seedClientId(p.client.id),
                 description: p.description,
                 managerId: p.manager ? managerId(p.manager) : undefined,
@@ -195,6 +202,8 @@ const main = async () => {
         data: {
             id: seedProjectId("outsider"),
             name: "Conversion tracking",
+            keyPrefix: "CT",
+            taskSeq: 1,
             clientId: seedClientId("media"),
             description: "Campaign conversion tracking",
             deadline: new Date(Date.now() + 1000 * 60 * 60 * 24 * 100),
@@ -204,7 +213,7 @@ const main = async () => {
             spent: 2000,
             team: {
                 connect: {
-                    id: seedUserId("alex")
+                    id: seedUserId("mitchel")
                 }
             },
             orgId: ORG.outsider,
@@ -212,6 +221,45 @@ const main = async () => {
             priority: "medium"
         }
        })
+
+       const seq = new Map<string, number>()
+       for (const t of tasks) {
+        const n = (seq.get(t.projectId) ?? 0) + 1
+        seq.set(t.projectId, n)
+        await tx.task.create({
+            data: {
+                id: seedTaskId(t.id),
+                key: `${prefixes.get(t.projectId)}-${n}`,
+                title: t.title,
+                description: t.description,
+                projectId: seedProjectId(t.projectId),
+                status: t.status.replace("-", "_") as TaskStatus,
+                assigneeId: managerId(t.assignee),
+                orgId: ORG.cornucopia,
+                startDate: t.startDate,
+                dueDate: t.dueDate,
+                priority: t.priority,
+                comments: t.comments,
+                attachments: t.attachments,
+            }
+        })
+
+       }
+       await tx.task.create({
+            data: {
+                id: seedTaskId("outsider"),
+                key: "CT-1",
+                title: "Setup billing",
+                description: "Billing will be setup for account verification",
+                projectId: seedProjectId("outsider"),
+                status: "in_progress" as TaskStatus,
+                assigneeId: seedUserId("mitchel"),
+                orgId: ORG.outsider,
+                startDate: new Date(Date.now()),
+                dueDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 2),
+                priority: "medium",
+            }
+        })
 
     }, { maxWait: 15000, timeout: 60000 })
 }
