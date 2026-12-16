@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
 import { Input } from "@/app/components/ui/input";
 import { Textarea } from "@/app/components/ui/textarea";
@@ -10,11 +11,9 @@ import {
   PanelSection,
   SidePanel,
 } from "@/app/components/generalUIcomp/SidePanel";
-import {
-  LoadingButton,
-  useSubmit,
-} from "@/app/components/generalUIcomp/LoadingButton";
-import { notify } from "@/lib/notify";
+import { LoadingButton } from "@/app/components/generalUIcomp/LoadingButton";
+import { createInviteAction } from "@/actions/team-actions";
+import { announceInvite } from "@/lib/inviteLink";
 import { cn } from "@/lib/utils";
 
 const roles = [
@@ -54,7 +53,10 @@ export const InviteMemberDrawer = ({
   open: boolean;
   onOpenChange: (o: boolean) => void;
 }) => {
-  const { submitting, submit } = useSubmit();
+  const router = useRouter();
+  const [submitting, startTransition] = useTransition();
+  const [submitError, setSubmitError] = useState<string>();
+  const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("member");
   const [touched, setTouched] = useState(false);
@@ -67,19 +69,29 @@ export const InviteMemberDrawer = ({
     e.preventDefault();
     setTouched(true);
     if (error) return;
-    submit(() => {
-      onOpenChange(false);
-      notify.success("Invitation sent", {
-        description: `${email} · ${r.label}`,
+    setSubmitError(undefined);
+    startTransition(async () => {
+      const res = await createInviteAction({
+        email: email.trim(),
+        role,
+        message: message.trim() || undefined,
       });
+      if ("error" in res) {
+        setSubmitError(res.error);
+        return;
+      }
+      onOpenChange(false);
+      await announceInvite(res, email.trim(), `Invitation sent · ${r.label}`);
+      router.refresh();
     });
   };
 
   return (
     <SidePanel
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={(o) => !submitting && onOpenChange(o)}
       title="Invite team member"
+      description="We'll email them a personal link to join your workspace."
       footer={
         <>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
@@ -92,6 +104,14 @@ export const InviteMemberDrawer = ({
       }
     >
       <form id="invite-form" onSubmit={onSubmit} noValidate>
+        {submitError && (
+          <p
+            role="alert"
+            className="mb-4 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
+          >
+            {submitError}
+          </p>
+        )}
         <PanelSection title="Who">
           <Field
             label="Work email *"
@@ -165,7 +185,14 @@ export const InviteMemberDrawer = ({
         </PanelSection>
         <PanelSection title="Message">
           <Field label="Optional message" htmlFor="i-msg">
-            <Textarea id="i-msg" rows={3} placeholder="Welcome aboard!" />
+            <Textarea
+              id="i-msg"
+              rows={3}
+              maxLength={500}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder="Welcome aboard!"
+            />
           </Field>
         </PanelSection>
       </form>

@@ -1,17 +1,12 @@
 import { notFound } from "next/navigation";
 import ClientWorkspaceComp from "@/app/components/pagecomponents/ClientWorkspaceComp";
-import {
-  clientActivity,
-  attentionItems,
-  deadlines,
-  projectActivity,
-} from "@/lib/mock/activity";
-import {
-  documentsForClient,
-  projectsForClient,
-  tasksForClient,
-} from "@/lib/mock/workspace";
+import { documentsForClient } from "@/lib/mock/workspace";
 import { getClient } from "@/server/dal/clients";
+import { listProjects } from "@/server/dal/project";
+import { listTasks } from "@/server/dal/tasks";
+import { listActivity } from "@/server/dal/activity";
+import { clientInsights } from "@/server/dal/dashboard";
+import { getViewer } from "@/server/dal/viewer";
 
 export async function generateMetadata({
   params,
@@ -28,18 +23,27 @@ const ClientPage = async ({
   const { clientId } = await params;
   const { tab } = await searchParams;
   const client = await getClient(clientId);
+  const [projects, tasks, activity, viewer] = await Promise.all([
+    listProjects(client.id),
+    listTasks(undefined, undefined, client.id),
+    listActivity({ clientId: client.id }),
+    getViewer(),
+  ]);
+  const { issues, deadlines } = clientInsights(projects, tasks, {
+    id: viewer.user.id,
+    name: viewer.user.name,
+    initials: viewer.user.initials,
+  });
 
   const data = {
     client,
-    projects: projectsForClient(client.id),
-    tasks: tasksForClient(client.name),
+    projects,
+    tasks,
+    // C3: documents come from storage
     documents: documentsForClient(client.name),
-    activity: [
-      ...clientActivity.filter((a) => a.clientId === client.id),
-      ...(client.id === "globex" ? projectActivity : []),
-    ].sort((a, b) => +new Date(b.timestamp) - +new Date(a.timestamp)),
-    issues: attentionItems.filter((a) => a.context.includes(client.name)),
-    deadlines: deadlines.filter((d) => d.clientName === client.name),
+    activity,
+    issues,
+    deadlines,
   };
   // ?state=empty previews a newly added client with nothing yet
   const { state } = await searchParams;

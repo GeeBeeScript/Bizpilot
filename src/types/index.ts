@@ -378,6 +378,9 @@ export type TeamMember = Person & {
   /** 0–100+ percentage of capacity */
   workload: number;
   lastActive: string;
+  /** Pending-invitation rows only */
+  inviteId?: string;
+  inviteExpired?: boolean;
 };
 
 /* ---------- Billing & usage ---------- */

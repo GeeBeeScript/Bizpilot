@@ -42,6 +42,7 @@ import { DocumentRow } from "@/app/components/elements/documents/DocumentRow";
 import { DocumentTable } from "@/app/components/elements/documents/DocumentTable";
 import { ProjectTable } from "@/app/components/elements/projects/ProjectTable";
 import { TaskTable } from "@/app/components/elements/tasks/TaskTable";
+import { useTaskList } from "@/app/components/elements/tasks/useTaskList";
 import { ScopedAIChat } from "@/app/components/elements/ai/ScopedAIChat";
 import { AIGeneratedLabel } from "@/app/components/elements/ai/AIMark";
 import { PageCrumbs } from "@/context/breadcrumbContext";
@@ -92,13 +93,14 @@ const ClientWorkspaceComp = ({
   const {
     client: c,
     projects,
-    tasks,
+    tasks: initialTasks,
     documents,
     activity,
     issues,
     deadlines,
   } = data;
   const { openCreate } = useQuickCreate();
+  const [tasks, setTasks] = useTaskList(initialTasks);
   const [tab, setTab] = useTabParam<Tab>(
     TABS.includes(initialTab as Tab) ? (initialTab as Tab) : "overview",
   );
@@ -379,7 +381,7 @@ const ClientWorkspaceComp = ({
         </TabsContent>
 
         <TabsContent value="tasks">
-          <TaskTable tasks={tasks} />
+          <TaskTable tasks={tasks} onTasksChange={setTasks} />
         </TabsContent>
 
         <TabsContent value="documents" className="space-y-3">

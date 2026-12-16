@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -26,9 +26,14 @@ import { Button } from "@/app/components/ui/button";
 import { ClientLogo } from "@/app/components/generalUIcomp/ClientLogo";
 import { UserAvatar } from "@/app/components/generalUIcomp/UserAvatar";
 import { Chip, type Tone } from "@/app/components/generalUIcomp/Chips";
-import { notify } from "@/lib/notify";
 import { cn } from "@/lib/utils";
 import type { Invite, InviteKind, Role } from "@/types";
+import {
+  acceptInviteAction,
+  startInviteAuth,
+  signOutForInvite,
+  startInviteGoogle,
+} from "@/actions/team-actions";
 
 export type InvitePermission = { label: string; allowed: boolean | "own" };
 
@@ -58,6 +63,7 @@ const InviteLandingComp = ({
   token,
   expires,
   permissions,
+  viewerEmail,
 }: {
   /** Undefined when the token doesn't match any invitation */
   invite?: Invite;
@@ -66,6 +72,8 @@ const InviteLandingComp = ({
   expires?: string;
   /** Team invites: the role's permission summary */
   permissions?: InvitePermission[];
+  /** Email of the signed-in user, if any */
+  viewerEmail?: string;
 }) => {
   const [declined, setDeclined] = useState(false);
   const [confirmDecline, setConfirmDecline] = useState(false);
@@ -105,11 +113,7 @@ const InviteLandingComp = ({
               tone="warning"
               title="This invitation has expired"
               body={`Invitation links stay valid for a limited time. Ask ${invite.inviter.name} at ${invite.organization.name} to send you a new one.`}
-              action={
-                <Button onClick={() => notify.success("Request sent", { description: `${invite.inviter.name} will get an email to resend your invitation.` })}>
-                  Request a new link
-                </Button>
-              }
+              action={<Button nativeButton={false} render={<Link href="/" />} variant="outline">Go to BizPilot</Button>}
             />
           ) : invite.state === "accepted" ? (
             <InviteStatus
@@ -140,7 +144,7 @@ const InviteLandingComp = ({
                 {invite.kind === "client" && invite.client && <ClientDetails clientName={invite.client.name} provider={invite.organization.name} />}
                 {invite.kind === "contact" && <ContactDetails invite={invite} />}
 
-                <InviteActions invite={invite} token={token} />
+                <InviteActions invite={invite} token={token} viewerEmail={viewerEmail} />
               </div>
 
               <footer className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border bg-muted/40 px-5 py-3 text-xs text-muted-foreground sm:px-7">
@@ -339,28 +343,82 @@ const ContactDetails = ({ invite }: { invite: Invite }) => (
   </div>
 );
 
-const InviteActions = ({ invite, token }: { invite: Invite; token: string }) => {
+const InviteActions = ({ invite, token, viewerEmail }: { invite: Invite; token: string; viewerEmail?: string }) => {
   const q = `invite=${encodeURIComponent(token)}&email=${encodeURIComponent(invite.email)}`;
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string>();
+  const run = (fn: () => Promise<{ error: string } | void | undefined>) => {
+    setError(undefined);
+    startTransition(async () => {
+      const res = await fn();
+      if (res && "error" in res) setError(res.error);
+    });
+  };
+  const errorBanner = error && (
+    <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+      {error}
+    </p>
+  );
+
   if (invite.kind === "team") {
+    // Signed in: accept as this account (the server re-checks the address)
+    if (viewerEmail) {
+      const matches = viewerEmail.toLowerCase() === invite.email.toLowerCase();
+      return (
+        <div className="space-y-3">
+          {errorBanner}
+          {matches ? (
+            <Button
+              className="h-11 w-full bg-primary-blue font-semibold hover:bg-primary-blue/85"
+              disabled={pending}
+              onClick={() => run(() => acceptInviteAction(token))}
+            >
+              {pending ? "Joining…" : `Accept and join ${invite.organization.name}`}
+            </Button>
+          ) : (
+            <>
+              <p className="rounded-md bg-warning/12 px-3 py-2 text-sm text-foreground">
+                You&apos;re signed in as <span className="font-medium">{viewerEmail}</span>, but this invitation was sent to{" "}
+                <span className="font-medium">{invite.email}</span>. Sign out, then sign in with that address.
+              </p>
+              <Button variant="outline" className="h-11 w-full" disabled={pending} onClick={() => run(() => signOutForInvite(token))}>
+                Sign out
+              </Button>
+            </>
+          )}
+        </div>
+      );
+    }
     return (
       <div className="space-y-3">
-        <Button nativeButton={false} render={<Link href={`/signup?${q}`} />} className="h-11 w-full bg-primary-blue font-semibold hover:bg-primary-blue/85">
+        {errorBanner}
+        <Button
+          className="h-11 w-full bg-primary-blue font-semibold hover:bg-primary-blue/85"
+          disabled={pending}
+          onClick={() => run(() => startInviteAuth(token, "signup"))}
+        >
           Accept and create account
         </Button>
         <Button
           type="button"
           variant="outline"
           className="h-11 w-full gap-3"
-          onClick={() => notify.info("Redirecting to Google…")}
+          disabled={pending}
+          onClick={() => run(() => startInviteGoogle(token))}
         >
           <Image src="/icons/google-icon.svg" alt="" width={18} height={18} />
           Continue with Google
         </Button>
         <p className="text-center text-sm text-muted-foreground">
           Already have a BizPilot account?{" "}
-          <Link href={`/login?${q}`} className="text-blue-500 underline underline-offset-2">
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => run(() => startInviteAuth(token, "login"))}
+            className="text-blue-500 underline underline-offset-2"
+          >
             Sign in to accept
-          </Link>
+          </button>
         </p>
       </div>
     );

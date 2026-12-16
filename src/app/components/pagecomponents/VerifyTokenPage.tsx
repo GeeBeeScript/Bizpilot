@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { CircleCheck, Loader2, OctagonX } from "lucide-react";
 import AuthNavigation from "../elements/AuthNav";
 import { notify } from "@/lib/notify";
-import { completeLogin, completeSignup } from "@/actions/auth-actions";
+import { completeLogin, completeSignup, resendOTPandSetCookieAction } from "@/actions/auth-actions";
 
 const CODE_TTL = 2 * 60;
 const RESEND_AFTER = 30;
@@ -21,6 +21,7 @@ const VerifyTokenPageComp = ({ email, flow }: { email?: string; flow: "login" | 
   const [left, setLeft] = useState(CODE_TTL);
   const [sentAgo, setSentAgo] = useState(0);
   const [status, setStatus] = useState<Status>("idle");
+  const [resending, setResending] = useState(false);
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -63,12 +64,20 @@ const VerifyTokenPageComp = ({ email, flow }: { email?: string; flow: "login" | 
     if (v.length === 6) verify(v);
   };
 
-  const resend = () => {
+  const resend = async () => {
+    if (resending) return;
+    setResending(true);
+    const res = await resendOTPandSetCookieAction();
+    setResending(false);
+    if (res && "error" in res) {
+      notify.error("Couldn't send a new code", { description: res.error });
+      return;
+    }
     setLeft(CODE_TTL);
     setSentAgo(0);
     setCode("");
     setStatus("idle");
-    notify.success("A new code is on its way", { description: email });
+    notify.success("A new code is on its way", { description: email ?? "Check your inbox" });
   };
 
   const expired = left === 0;
@@ -111,7 +120,7 @@ const VerifyTokenPageComp = ({ email, flow }: { email?: string; flow: "login" | 
               {sentAgo < RESEND_AFTER && !expired ? (
                 <span className="text-muted-foreground">Resend in {RESEND_AFTER - sentAgo}s</span>
               ) : (
-                <button type="button" onClick={resend} className="text-primary-blue underline underline-offset-2 dark:text-info">Resend code</button>
+                <button type="button" onClick={resend} disabled={resending} className="text-primary-blue underline underline-offset-2 disabled:opacity-60 dark:text-info">{resending ? "Sending…" : "Resend code"}</button>
               )}
               <Link href={flow === "signup" ? "/signup" : "/login"} className="underline underline-offset-2">Change email</Link>
             </div>

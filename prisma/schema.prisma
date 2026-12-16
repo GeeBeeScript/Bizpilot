@@ -263,6 +263,7 @@ enum InvitationStatus {
   pending
   accepted
   rejected
+  revoked
 }
 
 // Billing & usage enums
@@ -380,6 +381,7 @@ model User {
   membership Membership[]
   invitations Invitation[]
   teamMembership TeamMember?
+  activities ActiviyItem[] @relation("activityActor")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -454,6 +456,7 @@ model Invitation {
   kind Kind
   roles Roles
   tokenHash String @unique
+  message String?
   status InvitationStatus
   expiresAt DateTime
   acceptedAt DateTime?
@@ -492,6 +495,7 @@ model Client {
   renewalDate DateTime?
   summary String?
   members User[]
+  activities ActiviyItem[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -557,6 +561,7 @@ model Project {
   deadlineField Deadline?
   clientCollaboration Boolean
   priority Priority
+  activities ActiviyItem[]
   // Task keys: "<keyPrefix>-<n>". taskSeq is the last number handed out (bumped atomically in createTask)
   keyPrefix String
   taskSeq Int @default(0)
@@ -594,16 +599,18 @@ model Task {
 model DocumentItem {
   id String @id @default(cuid())
   name String
+  description String?
   kind DocumentItemKind
-  size String
+  size Int
+  key String
   clientId String
-  client Client @relation(fields: [clientId], references: [id])
+  client Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
   projectId String
-  project Project @relation(fields: [projectId], references: [id])
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
   uploadedById String
   uploadedBy User @relation(fields: [uploadedById], references: [id])
   orgId String
-  org Organization @relation(fields: [orgId], references: [id])
+  org Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
   status DocumentStatus
   indexed Boolean
   clientVisible Boolean
@@ -613,18 +620,23 @@ model DocumentItem {
 
 model ActiviyItem {
   id String @id @default(cuid())
-  actor String?
+  // null actor = BizPilot AI / system
+  actorId String?
+  actor User? @relation("activityActor", fields: [actorId], references: [id], onDelete: SetNull)
   verb String
   target String
   href String?
-  timestamp String
   context String?
   kind ActivityKind
   clientId String?
+  client Client? @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  projectId String?
+  project Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
   orgId String
-  org Organization @relation(fields: [orgId], references: [id])
+  org Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
+  @@index([orgId, createdAt])
 }
 
 model AttentionItem {

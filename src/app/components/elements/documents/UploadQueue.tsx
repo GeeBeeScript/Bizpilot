@@ -1,14 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { FileText, RotateCw, X } from "lucide-react";
 import { Button } from "@/app/components/ui/button";
 import { ProgressBar } from "@/app/components/generalUIcomp/ProgressBar";
 import { StepProgress, type Step } from "@/app/components/loaders/StepProgress";
+import { completeUploadAction, requestUploadAction } from "@/actions/document-actions";
+import { validateDocument } from "@/lib/upload-validation";
 import { cn } from "@/lib/utils";
 
-const STAGES = ["Upload", "Extract text", "Analyze", "Index", "Ready"];
+/** Real pipeline today. AI stages (extract / index) slot in before "Ready" in C5. */
+const STAGES = ["Upload", "Verify", "Ready"];
+const VERIFY = 1;
+const READY = STAGES.length - 1;
 
 export type UploadItem = {
   id: string;
@@ -18,83 +24,144 @@ export type UploadItem = {
   /** index into STAGES; 0 = uploading */
   stage: number;
   failedAt?: number;
-  cancelled?: boolean;
+  error?: string;
 };
+
+export type UploadTarget = { projectId: string; clientVisible: boolean };
 
 const fmtSize = (b: number) =>
   b > 1e6
     ? `${(b / 1e6).toFixed(1)} MB`
     : `${Math.max(1, Math.round(b / 1e3))} KB`;
 
-/**
- * Simulated upload + processing pipeline. Replace the interval with real upload
- * progress events and processing status polling/websocket updates.
- */
-export function useUploadQueue() {
-  const [items, setItems] = useState<UploadItem[]>([]);
-  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+class Aborted extends Error {}
 
-  useEffect(() => {
-    timer.current = setInterval(() => {
-      setItems((list) =>
-        list.map((it) => {
-          if (
-            it.cancelled ||
-            it.failedAt !== undefined ||
-            it.stage >= STAGES.length - 1
-          )
-            return it;
-          if (it.stage === 0) {
-            const progress = Math.min(
-              100,
-              it.progress + 6 + Math.random() * 14,
-            );
-            return progress >= 100
-              ? { ...it, progress: 100, stage: 1 }
-              : { ...it, progress };
-          }
-          if (Math.random() < 0.35) {
-            // Files with "fail" in the name demonstrate the failure + retry state
-            if (it.stage === 2 && it.name.toLowerCase().includes("fail"))
-              return { ...it, failedAt: 2 };
-            return { ...it, stage: it.stage + 1 };
-          }
-          return it;
-        }),
-      );
-    }, 220);
-    return () => {
-      if (timer.current) clearInterval(timer.current);
+/** PUT straight to R2 with the presigned URL. XHR (not fetch) because fetch has no upload progress. */
+const putFile = (
+  url: string,
+  file: File,
+  onProgress: (pct: number) => void,
+  register: (xhr: XMLHttpRequest) => void,
+) =>
+  new Promise<void>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    register(xhr);
+    xhr.open("PUT", url);
+    // Must match the ContentType the URL was signed with, or R2 rejects the signature
+    xhr.setRequestHeader("Content-Type", file.type);
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) onProgress((e.loaded / e.total) * 100);
     };
+    xhr.onload = () =>
+      xhr.status >= 200 && xhr.status < 300
+        ? resolve()
+        : reject(new Error(`Storage rejected the file (${xhr.status})`));
+    xhr.onerror = () => reject(new Error("Network error while uploading"));
+    xhr.onabort = () => reject(new Aborted());
+    xhr.send(file);
+  });
+
+/**
+ * Upload queue: request a signed URL → PUT to R2 with progress → server verifies
+ * the stored object (HEAD) and marks the document ready.
+ */
+export function useUploadQueue(target: UploadTarget) {
+  const router = useRouter();
+  const [items, setItems] = useState<UploadItem[]>([]);
+  const files = useRef(new Map<string, File>());
+  const xhrs = useRef(new Map<string, XMLHttpRequest>());
+  const targetRef = useRef(target);
+  useEffect(() => {
+    targetRef.current = target;
+  }, [target]);
+
+  // Abort anything still in flight if the drawer/page unmounts
+  useEffect(() => {
+    const live = xhrs.current;
+    return () => live.forEach((x) => x.abort());
   }, []);
 
-  const add = useCallback((files: File[]) => {
-    setItems((l) => [
-      ...files.map((f) => ({
-        id: `${f.name}-${f.size}-${Math.random()}`,
-        name: f.name,
-        size: f.size,
-        progress: 0,
-        stage: 0,
-      })),
-      ...l,
-    ]);
+  const patch = (id: string, p: Partial<UploadItem>) =>
+    setItems((l) => l.map((i) => (i.id === id ? { ...i, ...p } : i)));
+
+  const run = useCallback(
+    async (id: string) => {
+      const file = files.current.get(id);
+      if (!file) return;
+      const fail = (stage: number, error: string) => {
+        // Cancelled items are already gone from the list; don't resurrect them
+        if (files.current.has(id)) patch(id, { failedAt: stage, error });
+      };
+
+      const { projectId, clientVisible } = targetRef.current;
+      if (!projectId) return fail(0, "Choose a project first");
+      const check = validateDocument(file.type, file.size);
+      if (!check.valid) return fail(0, check.error ?? "This file can't be uploaded");
+
+      let documentId: string | undefined;
+      try {
+        const req = await requestUploadAction({
+          fileName: file.name,
+          projectId,
+          clientVisible,
+          indexed: true,
+          contentType: file.type,
+          size: file.size,
+        });
+        if (!req || "error" in req) return fail(0, req?.error ?? "Couldn't start the upload");
+        documentId = req.documentId;
+
+        await putFile(
+          req.url,
+          file,
+          (progress) => patch(id, { progress }),
+          (xhr) => xhrs.current.set(id, xhr),
+        );
+        xhrs.current.delete(id);
+        patch(id, { progress: 100, stage: VERIFY });
+
+        const done = await completeUploadAction(documentId);
+        if (!done || "error" in done) return fail(VERIFY, done?.error ?? "Couldn't verify the file");
+        patch(id, { stage: READY });
+        router.refresh();
+      } catch (e) {
+        xhrs.current.delete(id);
+        // The row exists but the object doesn't: completeUpload HEADs, finds nothing and removes the row
+        if (documentId) void completeUploadAction(documentId).catch(() => {});
+        if (e instanceof Aborted) return;
+        fail(0, e instanceof Error ? e.message : "Upload failed");
+      }
+    },
+    [router],
+  );
+
+  const add = useCallback(
+    (list: File[]) => {
+      const fresh = list.map((f) => {
+        const id = crypto.randomUUID();
+        files.current.set(id, f);
+        return { id, name: f.name, size: f.size, progress: 0, stage: 0 };
+      });
+      setItems((l) => [...fresh, ...l]);
+      fresh.forEach((it) => void run(it.id));
+    },
+    [run],
+  );
+
+  const cancel = useCallback((id: string) => {
+    files.current.delete(id);
+    xhrs.current.get(id)?.abort();
+    setItems((l) => l.filter((i) => i.id !== id));
   }, []);
-  const cancel = useCallback(
-    (id: string) => setItems((l) => l.filter((i) => i.id !== id)),
-    [],
-  );
+
   const retry = useCallback(
-    (id: string) =>
-      setItems((l) =>
-        l.map((i) =>
-          i.id === id
-            ? { ...i, failedAt: undefined, name: i.name.replace(/fail/gi, "") }
-            : i,
-        ),
-      ),
-    [],
+    (id: string) => {
+      patch(id, { failedAt: undefined, error: undefined, stage: 0, progress: 0 });
+      void run(id);
+    },
+    [run],
   );
+
   return { items, add, cancel, retry };
 }
 
@@ -104,7 +171,7 @@ const stepsFor = (it: UploadItem): Step[] =>
     state:
       it.failedAt === i
         ? "failed"
-        : i < it.stage || (i === STAGES.length - 1 && it.stage === i)
+        : i < it.stage || (i === READY && it.stage === i)
           ? "done"
           : i === it.stage
             ? "active"
@@ -123,8 +190,8 @@ export const UploadQueue = ({
   <ul className="space-y-2" aria-label="Upload queue">
     <AnimatePresence initial={false}>
       {items.map((it) => {
-        const uploading = it.stage === 0;
         const failed = it.failedAt !== undefined;
+        const uploading = it.stage === 0 && !failed;
         return (
           <motion.li
             key={it.id}
@@ -144,18 +211,16 @@ export const UploadQueue = ({
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm text-heading">{it.name}</p>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-muted-foreground" aria-live="polite">
                   {fmtSize(it.size)} ·{" "}
                   {failed ? (
-                    <span className="text-danger">
-                      Processing failed at “{STAGES[it.failedAt!]}”
-                    </span>
+                    <span className="text-danger">{it.error ?? "Upload failed"}</span>
                   ) : uploading ? (
                     `Uploading ${Math.round(it.progress)}%`
-                  ) : it.stage >= STAGES.length - 1 ? (
-                    "Ready for AI"
+                  ) : it.stage >= READY ? (
+                    "Uploaded"
                   ) : (
-                    "Processing — you can leave this page"
+                    "Verifying file…"
                   )}
                 </p>
               </div>
@@ -170,13 +235,19 @@ export const UploadQueue = ({
                 </Button>
               )}
               {failed && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => onRetry(it.id)}
-                >
-                  <RotateCw /> Retry
-                </Button>
+                <>
+                  <Button variant="outline" size="sm" onClick={() => onRetry(it.id)}>
+                    <RotateCw /> Retry
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={() => onCancel(it.id)}
+                    aria-label={`Dismiss ${it.name}`}
+                  >
+                    <X />
+                  </Button>
+                </>
               )}
             </div>
             <div className="mt-2.5 pl-11">

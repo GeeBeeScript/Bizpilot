@@ -21,12 +21,18 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import {
-  recentSearches,
-  searchAll,
-  type SearchGroup,
-  type SearchResult,
-} from "@/lib/mock/search";
+import type { SearchGroup, SearchResult } from "@/lib/search";
+import { searchAction } from "@/actions/search-actions";
+import { useViewer } from "@/context/viewerContext";
+
+const RECENT_KEY = "bp-recent-searches";
+const readRecent = (): string[] => {
+  try {
+    return JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]");
+  } catch {
+    return [];
+  }
+};
 import { Kbd } from "@/app/components/generalUIcomp/Kbd";
 import { Chip } from "@/app/components/generalUIcomp/Chips";
 
@@ -96,7 +102,15 @@ export const CommandSearch = ({
   onOpenChange: (o: boolean) => void;
 }) => {
   const router = useRouter();
+  const viewer = useViewer();
   const [query, setQuery] = useState("");
+  // Results tagged with the query they answer, so stale responses are ignored
+  const [found, setFound] = useState<{ q: string; items: SearchResult[] }>({ q: "", items: [] });
+  const q = query.trim();
+  const results = q.length < 2 || found.q !== q ? [] : found.items;
+  const searching = q.length >= 2 && found.q !== q;
+  // Only rendered while open (client-side), so reading localStorage here is safe
+  const recentSearches = open ? readRecent() : [];
   const [active, setActive] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -112,7 +126,17 @@ export const CommandSearch = ({
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onOpenChange]);
 
-  const results = useMemo(() => searchAll(query), [query]);
+  // Debounced server search
+  useEffect(() => {
+    if (q.length < 2) return;
+    const timer = setTimeout(async () => {
+      const items = await searchAction(q);
+      setFound((prev) => (prev.q === q ? prev : { q, items }));
+      setActive(0);
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [q]);
+
   const grouped = useMemo(
     () =>
       groupOrder
@@ -123,6 +147,10 @@ export const CommandSearch = ({
   const flat = query ? grouped.flatMap((g) => g.items) : quickLinks;
 
   const go = (r: SearchResult) => {
+    if (q) {
+      const next = [q, ...readRecent().filter((s) => s !== q)].slice(0, 5);
+      localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+    }
     onOpenChange(false);
     setQuery("");
     router.push(r.href);
@@ -235,6 +263,8 @@ export const CommandSearch = ({
           >
             {!query && (
               <>
+                {recentSearches.length > 0 && (
+                <>
                 <p className="px-2.5 pt-1 pb-1.5 text-[0.68rem] font-semibold tracking-wider text-subtle uppercase">
                   Recent searches
                 </p>
@@ -253,6 +283,8 @@ export const CommandSearch = ({
                     </button>
                   ))}
                 </div>
+                </>
+                )}
                 <p className="px-2.5 pt-1 pb-1.5 text-[0.68rem] font-semibold tracking-wider text-subtle uppercase">
                   Quick links
                 </p>
@@ -262,7 +294,13 @@ export const CommandSearch = ({
               </>
             )}
 
-            {query && grouped.length === 0 && (
+            {query && grouped.length === 0 && searching && (
+              <p className="px-4 py-10 text-center text-sm text-muted-foreground">
+                Searching…
+              </p>
+            )}
+
+            {query && grouped.length === 0 && !searching && (
               <div className="flex flex-col items-center px-4 py-10 text-center">
                 <span className="mb-3 grid size-10 place-items-center rounded-lg bg-muted">
                   <SearchX
@@ -272,7 +310,7 @@ export const CommandSearch = ({
                 </span>
                 <p className="text-sm text-heading">No results for “{query}”</p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Try a client name, project, task key (BP-101) or file name.
+                  Try a client, project, person or task key (e.g. CP-12).
                 </p>
               </div>
             )}
@@ -307,7 +345,7 @@ export const CommandSearch = ({
               </Kbd>{" "}
               open
             </span>
-            <span className="ml-auto">Searching The Cornucopia</span>
+            <span className="ml-auto">Searching {viewer.activeOrg.name}</span>
           </div>
         </DialogPrimitive.Popup>
       </DialogPrimitive.Portal>

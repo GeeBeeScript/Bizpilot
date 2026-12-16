@@ -32,6 +32,12 @@ export const productPaths = {
     },
     taskPage () {
         return "u/tasks"
+    },
+    teamPage () {
+        return "u/team"
+    },
+    documentPage () {
+        return "u/documents"
     }
 }
 

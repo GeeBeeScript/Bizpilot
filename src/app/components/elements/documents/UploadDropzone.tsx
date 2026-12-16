@@ -4,17 +4,23 @@ import { useRef, useState } from "react";
 import { CloudUpload } from "lucide-react";
 import { Button } from "@/app/components/ui/button";
 import { cn } from "@/lib/utils";
+import { ALLOWED_DOCUMENT_TYPES, MAX_FILE_SIZE } from "@/lib/upload-validation";
 
-const ACCEPT = ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.png,.jpg";
-const MAX_MB = 50;
+/** Same list the server enforces, so the picker only offers files that will be accepted */
+const ACCEPT = ALLOWED_DOCUMENT_TYPES.join(",");
+const MAX_MB = MAX_FILE_SIZE / 1024 / 1024;
 
 /** Drag-and-drop upload zone (§17.2, §31) with valid/invalid drag states */
 export const UploadDropzone = ({
   onFiles,
   compact,
+  disabled,
+  disabledHint,
 }: {
   onFiles: (files: File[]) => void;
   compact?: boolean;
+  disabled?: boolean;
+  disabledHint?: string;
 }) => {
   const input = useRef<HTMLInputElement>(null);
   const [drag, setDrag] = useState<"idle" | "valid" | "invalid">("idle");
@@ -24,9 +30,10 @@ export const UploadDropzone = ({
 
   return (
     <div
+      aria-disabled={disabled}
       onDragEnter={(e) => {
         e.preventDefault();
-        setDrag(check(e.dataTransfer.items));
+        setDrag(disabled ? "invalid" : check(e.dataTransfer.items));
       }}
       onDragOver={(e) => e.preventDefault()}
       onDragLeave={(e) => {
@@ -36,7 +43,7 @@ export const UploadDropzone = ({
         e.preventDefault();
         const files = Array.from(e.dataTransfer.files);
         setDrag("idle");
-        if (files.length) onFiles(files);
+        if (files.length && !disabled) onFiles(files);
       }}
       className={cn(
         "dot-grid relative flex flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed text-center transition-all duration-150",
@@ -44,6 +51,7 @@ export const UploadDropzone = ({
         drag === "idle" && "border-border bg-muted/30",
         drag === "valid" && "scale-[1.01] border-primary bg-primary/6",
         drag === "invalid" && "border-danger/60 bg-danger/5",
+        disabled && drag === "idle" && "opacity-60",
       )}
     >
       <span
@@ -61,16 +69,21 @@ export const UploadDropzone = ({
           {drag === "valid"
             ? "Drop to upload"
             : drag === "invalid"
-              ? "Only files can be uploaded"
+              ? disabled
+                ? (disabledHint ?? "Uploading is unavailable")
+                : "Only files can be uploaded"
               : "Drag files here"}
         </p>
         <p className="mt-0.5 text-xs text-muted-foreground">
-          PDF, Word, Excel, PowerPoint, text or images · up to {MAX_MB} MB each
+          {disabled && disabledHint
+            ? disabledHint
+            : `PDF, Word, Excel, CSV, text or images · up to ${MAX_MB} MB each`}
         </p>
       </div>
       <Button
         variant="outline"
         size="sm"
+        disabled={disabled}
         onClick={() => input.current?.click()}
       >
         Browse files

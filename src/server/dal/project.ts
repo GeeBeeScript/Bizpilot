@@ -14,6 +14,7 @@ import z, { date } from "zod";
 import { Prisma } from "@/app/generated/prisma/client";
 import { notFound } from "next/navigation";
 import { getInitials, toKeyPrefix } from "@/lib/utilitymethods";
+import { logActivity } from "./activity";
 import {
   createProjectSchema,
   updateProjectSchema,
@@ -117,7 +118,7 @@ export function toProject(row: projectRow): Project {
       id: item.id,
       name: item.name,
       kind: item.kind,
-      size: item.size,
+      size: item.size.toString(),
       status: item.status,
     })),
     orgId: row.orgId,
@@ -156,7 +157,7 @@ export async function listProjects(clientId?: string) {
 }
 
 export async function createProject(data: z.infer<typeof createProjectSchema>) {
-  const { role, activeOrgId } = await requireMembership();
+  const { userId, role, activeOrgId } = await requireMembership();
   assertCan(role, "project:create");
   const {
     name,
@@ -200,6 +201,16 @@ export async function createProject(data: z.infer<typeof createProjectSchema>) {
       priority,
     },
   });
+  await logActivity({
+    orgId: activeOrgId,
+    actorId: userId,
+    verb: "created project",
+    target: project.name,
+    kind: "create",
+    href: `/u/projects/${project.id}`,
+    clientId: project.clientId,
+    projectId: project.id,
+  });
   return project;
 }
 
@@ -207,7 +218,7 @@ export async function updateProject(
   id: string,
   data: z.infer<typeof updateProjectSchema>,
 ) {
-  const { role, activeOrgId: orgId } = await requireMembership();
+  const { userId, role, activeOrgId: orgId } = await requireMembership();
   assertCan(role, "project:update");
   const { team, ...scalars } = data;
 
@@ -222,6 +233,17 @@ export async function updateProject(
         orgId,
         ...(team && { team: { set: team.map((id) => ({ id })) } }),
       },
+    });
+    await logActivity({
+      orgId,
+      actorId: userId,
+      verb: scalars.status ? "changed the status of" : "updated",
+      target: update.name,
+      kind: "update",
+      href: `/u/projects/${update.id}`,
+      context: scalars.status ? `Now ${scalars.status.replace("_", " ")}` : undefined,
+      clientId: update.clientId,
+      projectId: update.id,
     });
     return update;
   } catch (error) {

@@ -2,6 +2,12 @@ import { hashOTP, verifyOTP, generateOTP } from "@/lib/password";
 import prisma from "@/lib/prisma";
 import { cookies } from "next/headers";
 import "server-only"
+import { sendEmail } from "../email/send";
+import { OtpEmail } from "@/emails/components/OtpEmail";
+
+const OTP_MINUTES= 2
+const otpExpiry = () => new Date(Date.now() + OTP_MINUTES * 1000 * 60 ) 
+const OTP_MAX_AGE= 15 * 60
 
 export const otpVerification = async (otp: string) => {
   const cookieStore = await cookies();
@@ -36,15 +42,13 @@ export const otpVerification = async (otp: string) => {
 
 export const addOTPandSetCookie = async (email: string, name?: string, hashedPassword?: string) => {
   const otp = generateOTP()
-  console.log("otp--- ", otp)
   const hashedOTP = hashOTP(otp)
-  console.log("-- ", email)
   try {
     const addOTP = await prisma.otpObject.upsert({
     where: { email: email },
     update: {
       otp: hashedOTP,
-      expiresAt: new Date(Date.now() + 2 * 60 * 1000),
+      expiresAt: otpExpiry(),
       attempts: {
         increment: 1
       },
@@ -54,22 +58,46 @@ export const addOTPandSetCookie = async (email: string, name?: string, hashedPas
       email: email,
       password: hashedPassword ?? "",
       otp: hashedOTP,
-      expiresAt: new Date(Date.now() + 2 * 60 * 1000)
+      expiresAt: otpExpiry(),
     },
   })
-  console.log("addOTP -", addOTP)
   const cookieStore = await cookies()
   cookieStore.set("otp-hash", hashedOTP, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
-    maxAge: 60 * 2,
+    maxAge: OTP_MAX_AGE,
   })
 
+  const res = await sendEmail({
+    to: addOTP.email,
+    subject: "Your BizPilot verification code",
+    react: <OtpEmail code={otp} minutes={2} />
+  })
+
+  if (!res.ok) {
+    console.log("[otp]: email failed, ", res.error)
+    return { error: "OTP failed to send" }
+  }
 
   return addOTP
-  } catch (error) {
-    console.error("otpcookie ", error)
-    return { error: error }
+  } catch (error: any) {
+    console.error("otpcookie ", error.message)
+    return { error: error.message }
   }
+}
+
+export const resendOTP = async () => {
+    const hash = (await cookies()).get("otp-hash")?.value
+    if (!hash) return { error: "Your otp session expired. Start again" }
+    const row = await prisma.otpObject.findFirst({
+      where: { otp: hash },
+      select: { email: true }
+    })
+    if (!row) return { error: "Your otp session expired. Start again" }
+    const setOTP = await addOTPandSetCookie(row.email)
+    if (!setOTP || "error" in setOTP) {
+      return { error: "We could not send a code. Try again" }
+    }
+    return { ok: true }
 }

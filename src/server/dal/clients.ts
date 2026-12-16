@@ -16,6 +16,7 @@ import { assertCan } from "../auth/permissions";
 import z from "zod";
 import { updateClientSchema } from "@/lib/schemas/client";
 import { cache } from "react";
+import { logActivity } from "./activity";
 
 export type clientRow = Prisma.ClientGetPayload<typeof clientSelect>;
 
@@ -140,7 +141,7 @@ export async function listClients() {
 }
 
 export async function createClient(data: createClientInputType) {
-  const { activeOrgId, role } = await requireMembership();
+  const { userId, activeOrgId, role } = await requireMembership();
   assertCan(role, "client:create");
   const {
     name,
@@ -180,6 +181,15 @@ export async function createClient(data: createClientInputType) {
     },
   });
   if (!row) throw new ForbiddenError();
+  await logActivity({
+    orgId: activeOrgId,
+    actorId: userId,
+    verb: "added client",
+    target: row.name,
+    kind: "create",
+    href: `/u/clients/${row.id}`,
+    clientId: row.id,
+  });
   return row;
 }
 

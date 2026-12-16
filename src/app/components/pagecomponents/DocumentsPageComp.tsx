@@ -39,11 +39,6 @@ import { SkeletonRows } from "@/app/components/loaders/Loaders";
 import { StepProgress, type Step } from "@/app/components/loaders/StepProgress";
 import { DocumentTable } from "@/app/components/elements/documents/DocumentTable";
 import { FileTypeIcon } from "@/app/components/elements/documents/DocumentRow";
-import { UploadDropzone } from "@/app/components/elements/documents/UploadDropzone";
-import {
-  UploadQueue,
-  useUploadQueue,
-} from "@/app/components/elements/documents/UploadQueue";
 import { useQuickCreate } from "@/context/quickCreateContext";
 import { ageBucket, timeAgo } from "@/lib/date";
 import { cn } from "@/lib/utils";
@@ -131,7 +126,6 @@ const DocumentsPageComp = ({
   const [view, setView] = useState<"list" | "grid">("list");
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<FilterValues>({});
-  const queue = useUploadQueue();
 
   const rows = useMemo(
     () =>
@@ -182,15 +176,10 @@ const DocumentsPageComp = ({
             title="No documents yet"
             description="Upload contracts, requirements and deliverables. BizPilot processes and indexes them so AI can answer questions about them."
           />
-          <div className="mx-auto max-w-2xl space-y-3">
-            <UploadDropzone onFiles={queue.add} />
-            {queue.items.length > 0 && (
-              <UploadQueue
-                items={queue.items}
-                onCancel={queue.cancel}
-                onRetry={queue.retry}
-              />
-            )}
+          <div className="flex justify-center">
+            <Button onClick={() => openCreate("document")}>
+              <Upload /> Upload documents
+            </Button>
           </div>
         </div>
       );

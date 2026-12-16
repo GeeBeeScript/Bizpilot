@@ -9,6 +9,8 @@ import { getInitials } from "@/lib/utilitymethods"
 import z from "zod"
 import { createTaskSchema, updateTaskSchema } from "@/lib/schemas/task"
 import { assertCan } from "../auth/permissions"
+import { logActivity } from "./activity"
+import { inngest } from "../jobs/client"
 
 type taskRow = Prisma.TaskGetPayload<typeof taskSelect>
 
@@ -67,7 +69,7 @@ export async function listTasks(projectId?: string, assigneeId?: string, clientI
             orgId,
             ...(projectId && { projectId }),
             ...(assigneeId && { assigneeId }),
-            ...(clientId && ({ clientId }))
+            ...(clientId && { project: { clientId } })
          },
          ...taskSelect
     })
@@ -76,7 +78,7 @@ export async function listTasks(projectId?: string, assigneeId?: string, clientI
 }
 
 export async function createTask(projectId: string, data: z.infer<typeof createTaskSchema>) {
-    const { role, activeOrgId: orgId } = await requireMembership()
+    const { userId, role, activeOrgId: orgId } = await requireMembership()
     assertCan(role, "task:create")
     const project = await prisma.project.findFirst({
         where: { id: projectId, orgId }
@@ -112,11 +114,21 @@ export async function createTask(projectId: string, data: z.infer<typeof createT
             }
         })
     })
+    // After commit, so the job can find the task. A failed send never fails the create.
+    try {
+        await inngest.send({
+            name: "task/assigned",
+            data: { taskId: task.id, assigneeId, actorId: userId, orgId }
+        })
+    } catch (error) {
+        console.error("[jobs] task/assigned not sent", error)
+    }
+    await logActivity({ orgId, actorId: userId, verb: "created task", target: `${task.key} · ${task.title}`, kind: "create", href: `/u/projects/${projectId}?tab=tasks`, clientId: project.clientId, projectId })
     return task
 }
 
 export async function updateTask(id: string, projectId: string, data: z.infer<typeof updateTaskSchema>) {
-    const { role, activeOrgId: orgId } = await requireMembership()
+    const { userId, role, activeOrgId: orgId } = await requireMembership()
     assertCan(role, "task:edit")
      const project = await prisma.project.findFirst({
         where: { id: projectId, orgId }
@@ -128,10 +140,41 @@ export async function updateTask(id: string, projectId: string, data: z.infer<ty
     })
     if (!membership) return notFound()
     }
+    
     try {
         const task = await prisma.task.update({
         where: { id, orgId, projectId: project.id },
         data: data
+        })
+         if (data.assigneeId) {
+            try {
+                await inngest.send({
+                    name: "task/assigned",
+                    data: {
+                        taskId: task.id,
+                        assigneeId: data.assigneeId,
+                        actorId: userId,
+                        orgId: orgId
+                    }
+                })
+            } catch (error) {
+                console.error("[jobs] task/assigned not sent", error)
+            }
+        }
+        const [verb, kind] =
+            data.status === "done" ? ["completed", "complete"] as const
+                : data.assigneeId ? ["reassigned", "assign"] as const
+                    : ["updated", "update"] as const
+        await logActivity({
+            orgId,
+            actorId: userId,
+            verb,
+            target: `${task.key} · ${task.title}`,
+            kind,
+            href: `/u/projects/${projectId}?tab=tasks`,
+            context: data.status && data.status !== "done" ? `Moved to ${data.status.replace("_", " ")}` : undefined,
+            clientId: project.clientId,
+            projectId,
         })
         return task
     } catch (error) {

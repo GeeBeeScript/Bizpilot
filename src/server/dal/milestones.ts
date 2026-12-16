@@ -8,11 +8,12 @@ import { createMilestoneSchema, updateMilestoneSchema } from "@/lib/schemas/mile
 import { notFound } from "next/navigation"
 import { ForbiddenError } from "@/lib/error"
 import { Prisma } from "@/app/generated/prisma/client"
+import { logActivity } from "./activity"
 
 export async function createMilestone(projectId: string, data: z.infer<typeof createMilestoneSchema>) {
-    const { role, activeOrgId: orgId } = await requireMembership()
+    const { userId, role, activeOrgId: orgId } = await requireMembership()
     assertCan(role, "milestone:create")
-    await validateProject(projectId, orgId)
+    const project = await validateProject(projectId, orgId)
     const { name, date, status } = data
     const row = await prisma.milestone.create({
         data: {
@@ -23,17 +24,28 @@ export async function createMilestone(projectId: string, data: z.infer<typeof cr
             projectId
         }
     })
+    await logActivity({ orgId, actorId: userId, verb: "added milestone", target: row.name, kind: "create", href: `/u/projects/${projectId}`, clientId: project.clientId, projectId })
     return row
 }
 
 export async function updateMilestone(id: string, projectId: string, data: z.infer<typeof updateMilestoneSchema>) {
-    const { role, activeOrgId: orgId } = await requireMembership()
+    const { userId, role, activeOrgId: orgId } = await requireMembership()
     assertCan(role, "milestone:create")
-    await validateProject(projectId, orgId)
+    const project = await validateProject(projectId, orgId)
     try {
         const milestone = await prisma.milestone.update({
         where: { id, projectId, orgId },
         data: data
+        })
+        await logActivity({
+            orgId,
+            actorId: userId,
+            verb: data.status === "done" ? "completed milestone" : "updated milestone",
+            target: milestone.name,
+            kind: data.status === "done" ? "complete" : "update",
+            href: `/u/projects/${projectId}`,
+            clientId: project.clientId,
+            projectId,
         })
         return milestone
     } catch (error) {

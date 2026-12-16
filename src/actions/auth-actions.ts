@@ -10,9 +10,16 @@ import { appPaths, authPaths, paths } from "@/app/paths";
 import { randomInt } from "node:crypto";
 import { onboardPayload } from "@/app/components/pagecomponents/OnboardingComp";
 import { getInitials } from "@/lib/utilitymethods";
-import { InvitationStatus, InvitationType, Kind, MembershipStatus, Prisma, Roles } from "@/app/generated/prisma/client";
-import { addOTPandSetCookie, otpVerification } from "@/server/auth/otp";
+import { InvitationStatus, Kind, MembershipStatus, Prisma, Roles } from "@/app/generated/prisma/client";
+import { addOTPandSetCookie, otpVerification, resendOTP } from "@/server/auth/otp";
 import { User } from "lucide-react";
+import { INVITE_COOKIE } from "@/lib/constants";
+
+/** An invite started before signup/login: send the user back to accept it */
+const returnToInvite = async () => {
+  const token = (await cookies()).get(INVITE_COOKIE)?.value;
+  if (token) redirect(`/invite/${token}`);
+};
 
 const signupSchema = z.object({
   first: z.string().min(2),
@@ -83,10 +90,18 @@ export const startEmailPasswordSignup = async (formData: FormData) => {
   const passwordHash = await hashPassword(password);
   const setOTP = await addOTPandSetCookie(email, name, passwordHash)
   if (!setOTP || "error" in setOTP) {
-    return !setOTP.error && { error: "OTP was not sent" }
+    return { error: "We could not send a code. Try again" }
   }
   redirect(authPaths.signupVerifyToken());
 };
+
+export const resendOTPandSetCookieAction = async () => {
+  const res = await resendOTP()
+  if (!res || "error" in res) {
+    return res.error ? { error: res.error } : { error: "Invalid credentials" }
+  }
+  return { ok: true }
+}
 
 
 export const completeSignup = async (otpValue: number) => {
@@ -99,7 +114,6 @@ export const completeSignup = async (otpValue: number) => {
 
   const { otp } = parsedSchema.data;
   const otpObj = await otpVerification(otp.toString());
-  console.log('OtpObj--- ', otpObj)
   if (!otpObj || "error" in otpObj) {
     return otpObj;
   }
@@ -119,9 +133,6 @@ export const completeSignup = async (otpValue: number) => {
       if (!user) {
         return { error: "Error creating user" };
       }
-      // const deleteOTPObject = await tx.otpObject.delete({
-      //   where: { id: id }
-      // })
       })
     
   } catch (error) {
@@ -138,6 +149,7 @@ export const completeSignup = async (otpValue: number) => {
     return { error: "Something went wrong!" }
   }
 
+  await returnToInvite()
   redirect(paths.app.onboardingPage())
 };
 
@@ -168,7 +180,7 @@ export const startEmailPasswordLogin = async (formData: FormData) => {
   const setOTP = await addOTPandSetCookie(email)
   console.log("otp set -", setOTP)
   if (!setOTP || "error" in setOTP) {
-    return !setOTP.error && { error: "OTP was not sent" }
+    return { error: "We could not send a code. Try again" }
   }
   console.log("awaiting redirect")
   redirect(authPaths.loginVerifyToken())
@@ -193,6 +205,7 @@ export const completeLogin = async (otpValue: string) => {
     return { error: "Something went wrong!" }
   }
 
+  await returnToInvite()
   if (!session?.user.activeOrgId) {
     redirect(paths.app.onboardingPage())
   }
@@ -260,7 +273,7 @@ export async function onboard(payload: onboardPayload) {
     })
     if (invitedMembers?.length) {
       const sevenDaysFromCurrent = new Date(Date.now() + (1000 * 60 * 60 * 24 * 7))
-      const membersArr = invitedMembers.map((member) => ({ inviterId: user.id, orgId: org.id, email: member.email, kind: Kind.internal, roles: member.role, invitationType: InvitationType.team_member, ...inviteTokens(), status: InvitationStatus.pending, expiresAt: sevenDaysFromCurrent }))
+      const membersArr = invitedMembers.map((member) => ({ inviterId: user.id, orgId: org.id, email: member.email, kind: Kind.internal, roles: member.role, ...inviteTokens(), status: InvitationStatus.pending, expiresAt: sevenDaysFromCurrent }))
       const membersArrTokensRemoved = membersArr.map(({ token, ...rest }) => rest)
       const memberInvite = await tx.invitation.createMany({
         data: membersArrTokensRemoved

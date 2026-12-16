@@ -26,6 +26,7 @@ import {
   StatusSubmenu,
 } from "@/app/components/elements/tasks/TaskMenus";
 import { CompleteToggle } from "@/app/components/elements/tasks/CompleteToggle";
+import { useTaskList } from "@/app/components/elements/tasks/useTaskList";
 import { differenceInCalendarDays } from "date-fns";
 import { dueLabel } from "@/lib/date";
 import { notify } from "@/lib/notify";
@@ -45,13 +46,13 @@ const inTab = (t: Task, tab: Tab) => {
 
 /** The logged-in user's work (§12.6) */
 const TodaysWorkSection = ({ tasks: initial }: { tasks: Task[] }) => {
-  const [tasks, setTasks] = useState(initial);
+  const [tasks, changeTasks] = useTaskList(initial);
   const [tab, setTab] = useState<Tab>("Due Today");
   const [open, setOpen] = useState<Task | null>(null);
   const shown = tasks.filter((t) => inTab(t, tab));
 
   const update = (next: Task) => {
-    setTasks((l) => l.map((t) => (t.id === next.id ? next : t)));
+    changeTasks([next]);
     if (open?.id === next.id) setOpen(next);
   };
   const patch = (t: Task, p: Partial<Task>, msg: string) => {

@@ -21,3 +21,14 @@ export const toKeyPrefix = (name: string) => {
       .join("");
   return words[0]?.slice(0, 3).toUpperCase() || "PRJ";
 };
+
+export const safeName = (name: string) => {
+  return (
+    name
+      .normalize("NFKD")
+      .replace(/[^\w.\-]+/g, "_")
+      .replace(/_+/g, "_")
+      .replace(/^[._]+/, "")
+      .slice(-80) || "file"
+  );
+};

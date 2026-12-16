@@ -10,6 +10,8 @@ const matrix = {
     "task:edit": ["owner", "admin", "manager", "member"],
     "task:delete": ["owner", "admin", "manager"],
     "documents:upload": ["owner", "admin", "manager", "member"],
+    "documents:download": ["owner", "admin", "manager", "member"],
+    "documents:delete": ["owner", "admin", "manager"],
     "client:invite": ["owner", "admin", "manager"],
     "automation:create": ["owner", "admin", "manager"],
     "report:view": ["owner", "admin", "manager"],

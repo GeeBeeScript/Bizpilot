@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Check,
   ClipboardCheck,
@@ -10,9 +11,11 @@ import {
   Minus,
   RotateCw,
   ShieldCheck,
+  UserCheck,
   UserPlus,
   UsersRound,
   UserX,
+  XCircle,
 } from "lucide-react";
 import { Button } from "@/app/components/ui/button";
 import {
@@ -48,6 +51,15 @@ import { ActivityFeed } from "@/app/components/generalUIcomp/ActivityFeed";
 import { ProjectHealthRow } from "@/app/components/elements/dashboard/ProjectHealthSection";
 import { WorkloadBar } from "@/app/components/elements/team/WorkloadBar";
 import { useQuickCreate } from "@/context/quickCreateContext";
+import { useViewer } from "@/context/viewerContext";
+import { can } from "@/server/auth/permissions";
+import {
+  changeMemberRoleAction,
+  resendInviteAction,
+  revokeInviteAction,
+  setMemberStatusAction,
+} from "@/actions/team-actions";
+import { announceInvite } from "@/lib/inviteLink";
 import { dueLabel, isOverdue, timeAgo } from "@/lib/date";
 import { notify } from "@/lib/notify";
 import { cn } from "@/lib/utils";
@@ -95,9 +107,18 @@ const TeamPageComp = ({
   demo,
 }: Props) => {
   const { openCreate } = useQuickCreate();
-  const [members, setMembers] = useState(
-    demo === "empty" ? initial.slice(0, 1) : initial,
-  );
+  const router = useRouter();
+  const viewer = useViewer();
+  const actorRole = viewer.activeOrg.role;
+  const canManage = can(actorRole, "member:manage");
+  const canRoles = can(actorRole, "role:manage");
+  const shown = demo === "empty" ? initial.slice(0, 1) : initial;
+  const [members, setMembers] = useState(shown);
+  const [prevInitial, setPrevInitial] = useState(initial);
+  if (initial !== prevInitial) {
+    setPrevInitial(initial);
+    setMembers(shown);
+  }
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<FilterValues>({});
   const [open, setOpen] = useState<TeamMember | null>(null);
@@ -121,11 +142,42 @@ const TeamPageComp = ({
     [members, search, filters],
   );
 
-  const update = (m: TeamMember, patch: Partial<TeamMember>, msg: string) => {
-    const prev = members;
+  /** Optimistic change, saved on the server; reverted with an error toast on failure */
+  const update = async (
+    m: TeamMember,
+    patch: Partial<TeamMember>,
+    msg: string,
+    save: () => Promise<{ error: string } | { ok: true }>,
+  ) => {
     setMembers((l) => l.map((x) => (x.id === m.id ? { ...x, ...patch } : x)));
-    notify.success(msg, { onUndo: () => setMembers(prev) });
+    const res = await save();
+    if ("error" in res) {
+      setMembers((l) => l.map((x) => (x.id === m.id ? m : x)));
+      notify.error("Couldn't update member", { description: res.error });
+      return;
+    }
+    notify.success(msg);
+    router.refresh();
   };
+
+  const resend = async (m: TeamMember) => {
+    const res = await resendInviteAction(m.inviteId);
+    if ("error" in res) return notify.error("Couldn't resend", { description: res.error });
+    await announceInvite(res, m.email ?? "them", "Invitation resent");
+    router.refresh();
+  };
+
+  const revoke = async (m: TeamMember) => {
+    const res = await revokeInviteAction(m.inviteId);
+    if ("error" in res) return notify.error("Couldn't revoke", { description: res.error });
+    setMembers((l) => l.filter((x) => x.id !== m.id));
+    notify.success("Invitation revoked", { description: m.email });
+    router.refresh();
+  };
+
+  /** Roles the viewer may assign (only owners grant owner) */
+  const assignable: Role[] =
+    actorRole === "owner" ? ["owner", "admin", "manager", "member"] : ["admin", "manager", "member"];
 
   const columns: Column<TeamMember>[] = [
     {
@@ -149,11 +201,16 @@ const TeamPageComp = ({
       header: "Status",
       hideBelow: "md",
       sortValue: (m) => m.status,
-      cell: (m) => (
-        <Chip tone={statusMeta[m.status].tone} dot>
-          {statusMeta[m.status].label}
-        </Chip>
-      ),
+      cell: (m) =>
+        m.inviteExpired ? (
+          <Chip tone="danger" dot>
+            Invitation expired
+          </Chip>
+        ) : (
+          <Chip tone={statusMeta[m.status].tone} dot>
+            {statusMeta[m.status].label}
+          </Chip>
+        ),
     },
     {
       id: "projects",
@@ -212,9 +269,11 @@ const TeamPageComp = ({
         titleAddon={<CountBadge>{members.length}</CountBadge>}
         description="Who's on the team, what they're working on and how much capacity they have."
         actions={
-          <Button onClick={() => openCreate("invite")}>
-            <UserPlus /> Invite member
-          </Button>
+          canManage && (
+            <Button onClick={() => openCreate("invite")}>
+              <UserPlus /> Invite member
+            </Button>
+          )
         }
       />
 
@@ -313,7 +372,10 @@ const TeamPageComp = ({
           columns={columns}
           getRowId={(m) => m.id}
           onRowClick={setOpen}
-          rowActions={(m) => (
+          rowActions={(m) =>
+            !canManage ||
+            m.id === viewer.user.id ||
+            (m.memberRole === "owner" && actorRole !== "owner") ? null : (
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={
@@ -327,48 +389,60 @@ const TeamPageComp = ({
                 }
               />
               <DropdownMenuContent align="end" className="w-48">
-                {m.status === "invited" && (
-                  <DropdownMenuItem
-                    onClick={() =>
-                      notify.success("Invitation resent", {
-                        description: m.email,
-                      })
-                    }
-                  >
-                    <RotateCw /> Resend invitation
-                  </DropdownMenuItem>
-                )}
-                {(["admin", "manager", "member"] as Role[])
-                  .filter((r) => r !== m.memberRole && m.memberRole !== "owner")
-                  .map((r) => (
-                    <DropdownMenuItem
-                      key={r}
-                      onClick={() =>
-                        update(
-                          m,
-                          { memberRole: r },
-                          `${m.name} is now ${roleMeta[r].label}`,
-                        )
-                      }
-                    >
-                      <ShieldCheck /> Make {roleMeta[r].label}
-                    </DropdownMenuItem>
-                  ))}
-                {m.memberRole !== "owner" && (
+                {m.status === "invited" ? (
                   <>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      variant="destructive"
-                      onClick={() =>
-                        update(
-                          m,
-                          { status: "deactivated" },
-                          `${m.name} deactivated`,
-                        )
-                      }
-                    >
-                      <UserX /> Deactivate
+                    <DropdownMenuItem onClick={() => resend(m)}>
+                      <RotateCw /> {m.inviteExpired ? "Renew" : "Resend"} & copy link
                     </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem variant="destructive" onClick={() => revoke(m)}>
+                      <XCircle /> Revoke invitation
+                    </DropdownMenuItem>
+                  </>
+                ) : (
+                  <>
+                    {canRoles &&
+                      m.status === "active" &&
+                      assignable
+                        .filter((r) => r !== m.memberRole)
+                        .map((r) => (
+                          <DropdownMenuItem
+                            key={r}
+                            onClick={() =>
+                              update(
+                                m,
+                                { memberRole: r, role: r },
+                                `${m.name} is now ${roleMeta[r].label}`,
+                                () => changeMemberRoleAction(m.id, r),
+                              )
+                            }
+                          >
+                            <ShieldCheck /> Make {roleMeta[r].label}
+                          </DropdownMenuItem>
+                        ))}
+                    <DropdownMenuSeparator />
+                    {m.status === "active" ? (
+                      <DropdownMenuItem
+                        variant="destructive"
+                        onClick={() =>
+                          update(m, { status: "deactivated" }, `${m.name} deactivated`, () =>
+                            setMemberStatusAction(m.id, "inactive"),
+                          )
+                        }
+                      >
+                        <UserX /> Deactivate
+                      </DropdownMenuItem>
+                    ) : (
+                      <DropdownMenuItem
+                        onClick={() =>
+                          update(m, { status: "active" }, `${m.name} reactivated`, () =>
+                            setMemberStatusAction(m.id, "active"),
+                          )
+                        }
+                      >
+                        <UserCheck /> Reactivate
+                      </DropdownMenuItem>
+                    )}
                   </>
                 )}
               </DropdownMenuContent>

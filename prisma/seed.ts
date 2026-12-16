@@ -63,6 +63,8 @@ const toHealth = (h: string) => h.replace("-", "_") as Health
 
 const main = async () => {
     await prisma.$transaction(async (tx) => {
+        // Invitations don't cascade with their org/inviter, so clear them first
+        await tx.invitation.deleteMany({ where: { OR: [{ orgId: { in: Object.values(ORG) } }, { inviterId: { startsWith: "seed_" } }] } })
         await tx.organization.deleteMany({ where: { id: { in: Object.values(ORG) } } })
         await tx.user.deleteMany({ where: { id: { startsWith: "seed_" } } })
         await tx.client.deleteMany({ where: { id: { startsWith: "seed_"  } } })

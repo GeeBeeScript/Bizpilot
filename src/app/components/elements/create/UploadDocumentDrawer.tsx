@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import {
   NativeSelect,
   NativeSelectOption,
@@ -16,7 +17,7 @@ import {
   UploadQueue,
   useUploadQueue,
 } from "@/app/components/elements/documents/UploadQueue";
-import { clients, projects } from "@/lib/mock/workspace";
+import { useOrgOptions } from "@/context/orgOptionsContext";
 
 type Props = {
   open: boolean;
@@ -25,15 +26,21 @@ type Props = {
   projectId?: string;
 };
 
-/** Upload workflow drawer (§17.2) */
+/** Upload workflow drawer (§17.2). Files go to the chosen project; its client is implied. */
 export const UploadDocumentDrawer = ({
   open,
   onOpenChange,
-  clientId,
   projectId,
 }: Props) => {
-  const { items, add, cancel, retry } = useUploadQueue();
-  const project = projects.find((p) => p.id === projectId);
+  const { projects } = useOrgOptions();
+  const [project, setProject] = useState(projectId ?? "");
+  const [clientVisible, setClientVisible] = useState(false);
+  const target = useMemo(
+    () => ({ projectId: project, clientVisible }),
+    [project, clientVisible],
+  );
+  const { items, add, cancel, retry } = useUploadQueue(target);
+  const busy = items.some((i) => i.failedAt === undefined && i.stage < 2);
 
   return (
     <SidePanel
@@ -41,53 +48,46 @@ export const UploadDocumentDrawer = ({
       onOpenChange={onOpenChange}
       size="lg"
       title="Upload documents"
-      description="Files are processed and indexed so BizPilot AI can answer questions about them."
+      description="Files are stored privately and attached to a project."
       footer={
-        <Button onClick={() => onOpenChange(false)}>
-          {items.length ? "Done" : "Close"}
+        <Button onClick={() => onOpenChange(false)} disabled={busy}>
+          {busy ? "Uploading…" : items.length ? "Done" : "Close"}
         </Button>
       }
     >
       <PanelSection title="Where">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Client" htmlFor="u-client">
-            <NativeSelect
-              id="u-client"
-              defaultValue={clientId ?? project?.client.id ?? ""}
-              className="h-9"
-            >
-              <NativeSelectOption value="">
-                Internal (no client)
+        <Field label="Project" htmlFor="u-project">
+          <NativeSelect
+            id="u-project"
+            value={project}
+            onChange={(e) => setProject(e.target.value)}
+            className="h-9"
+          >
+            <NativeSelectOption value="" disabled>
+              {projects.length ? "Choose a project" : "No projects yet"}
+            </NativeSelectOption>
+            {projects.map((p) => (
+              <NativeSelectOption key={p.id} value={p.id}>
+                {p.name} · {p.clientName}
               </NativeSelectOption>
-              {clients.map((c) => (
-                <NativeSelectOption key={c.id} value={c.id}>
-                  {c.name}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-          </Field>
-          <Field label="Project" htmlFor="u-project">
-            <NativeSelect
-              id="u-project"
-              defaultValue={projectId ?? ""}
-              className="h-9"
-            >
-              <NativeSelectOption value="">No project</NativeSelectOption>
-              {projects.map((p) => (
-                <NativeSelectOption key={p.id} value={p.id}>
-                  {p.name}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-          </Field>
-        </div>
+            ))}
+          </NativeSelect>
+        </Field>
         <label className="flex items-center justify-between gap-4 rounded-lg bg-muted/50 px-3 py-2.5">
           <span className="text-sm">Visible to client collaborators</span>
-          <Switch aria-label="Visible to client collaborators" />
+          <Switch
+            aria-label="Visible to client collaborators"
+            checked={clientVisible}
+            onCheckedChange={setClientVisible}
+          />
         </label>
       </PanelSection>
       <PanelSection title="Files">
-        <UploadDropzone onFiles={add} />
+        <UploadDropzone
+          onFiles={add}
+          disabled={!project}
+          disabledHint="Choose a project above to start uploading"
+        />
         {items.length > 0 && (
           <UploadQueue items={items} onCancel={cancel} onRetry={retry} />
         )}

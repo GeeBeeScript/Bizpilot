@@ -1,23 +1,15 @@
 import InviteLandingComp, { type InvitePermission } from "@/app/components/pagecomponents/InviteLandingComp";
-import { getInvite } from "@/lib/mock/invites";
 import { rolePermissions } from "@/lib/mock/organization";
 import { expiresLabel } from "@/lib/date";
-import type { InviteState } from "@/types";
+import { getInviteByToken } from "@/server/dal/team";
+import { auth } from "../../../../auth";
 
 export const metadata = { title: "You're invited" };
 
-const demoStates: InviteState[] = ["expired", "accepted", "revoked"];
-
-/** Shareable invite links land here: /invite/team-7f3k2 · /invite/client-globex · /invite/contact-umbrella
- *  Demo the other states with ?state=expired|accepted|revoked */
-const InvitePage = async ({ params, searchParams }: PageProps<"/invite/[token]">) => {
+/** Team invitation links land here: /invite/<token>. Client/contact invites arrive with the portal (C6). */
+const InvitePage = async ({ params }: PageProps<"/invite/[token]">) => {
   const { token } = await params;
-  const { state } = await searchParams;
-  const found = getInvite(token);
-  const invite =
-    found && typeof state === "string" && demoStates.includes(state as InviteState)
-      ? { ...found, state: state as InviteState }
-      : found;
+  const [invite, session] = await Promise.all([getInviteByToken(token), auth()]);
 
   const permissions: InvitePermission[] | undefined =
     invite?.kind === "team" && invite.role
@@ -26,10 +18,11 @@ const InvitePage = async ({ params, searchParams }: PageProps<"/invite/[token]">
 
   return (
     <InviteLandingComp
-      invite={invite}
+      invite={invite ?? undefined}
       token={token}
       expires={invite ? expiresLabel(invite.expiresAt) : undefined}
       permissions={permissions}
+      viewerEmail={session?.user?.email ?? undefined}
     />
   );
 };

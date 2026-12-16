@@ -5,7 +5,7 @@ import React from "react";
 import { getViewer } from "@/server/dal/viewer";
 import { listClients } from "@/server/dal/clients";
 import { listMembers } from "@/server/dal/memberships";
-import { listProjects } from "@/server/dal/project";
+import { listProjectOptions } from "@/server/dal/project";
 
 const ProductLayout = async ({ children }: { children: React.ReactNode }) => {
   // Read the persisted sidebar preference on the server so there's no layout jump.
@@ -14,7 +14,7 @@ const ProductLayout = async ({ children }: { children: React.ReactNode }) => {
     cookies(),
     getViewer(),
     listClients(),
-    listProjects(),
+    listProjectOptions(),
     listMembers(),
   ]);
   const sidebar = cookieStore.get(SIDEBAR_COOKIE)?.value;

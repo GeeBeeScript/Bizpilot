@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import ProjectWorkspaceComp from "@/app/components/pagecomponents/ProjectWorkspaceComp";
-import { projectActivity, teamActivity } from "@/lib/mock/activity";
+import { listActivity } from "@/server/dal/activity";
 import { documentsForProject } from "@/lib/mock/workspace";
 import { listTasks } from "@/server/dal/tasks";
 import { getProject } from "@/server/dal/project";
@@ -21,9 +21,10 @@ const ProjectPage = async ({
   const { tab } = await searchParams;
   const project = await getProject(projectId);
   if (!project) notFound();
-  const [client, tasks] = await Promise.all([
+  const [client, tasks, activity] = await Promise.all([
     getClient(project.client.id),
     listTasks(project.id),
+    listActivity({ projectId: project.id }),
   ]);
 
   const data = {
@@ -31,10 +32,7 @@ const ProjectPage = async ({
     client,
     tasks,
     documents: documentsForProject(project.name),
-    activity:
-      project.id === "customer-portal"
-        ? projectActivity
-        : teamActivity.filter((a) => a.context?.includes(project.name)),
+    activity,
   };
   // ?state=empty previews a freshly created project
   const { state } = await searchParams;
