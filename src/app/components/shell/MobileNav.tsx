@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "@/app/components/shell/AppLink";
+import { usePathname } from "@/app/components/shell/AppLink";
 import { Menu } from "lucide-react";
 import { useSidebar } from "@/context/sidebarContext";
 import { cn } from "@/lib/utils";

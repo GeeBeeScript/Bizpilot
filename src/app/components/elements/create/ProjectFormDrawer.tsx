@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/app/components/shell/AppLink";
 import { Input } from "@/app/components/ui/input";
 import { Textarea } from "@/app/components/ui/textarea";
 import {
@@ -24,7 +24,7 @@ import { useOrgOptions } from "@/context/orgOptionsContext";
 import {
   createProjectAction,
   updateProjectAction,
-} from "@/actions/project-actions";
+} from "@/app/components/demo/actions";
 import type { Project } from "@/types";
 
 type Props = {

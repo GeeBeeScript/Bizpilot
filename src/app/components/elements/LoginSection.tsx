@@ -78,12 +78,12 @@ const LoginSection = () => {
   };
 
   const field =
-    "flex items-center gap-2 px-2 border border-ring rounded-md transition-colors focus-within:ring-2 focus-within:ring-ring/30";
+    "flex min-w-0 items-center gap-2 px-2 border border-ring rounded-md transition-colors focus-within:ring-2 focus-within:ring-ring/30";
   const input =
-    "w-full py-2 outline-none ring-0 border-0 bg-transparent font-normal";
+    "w-full min-w-0 py-2 outline-none ring-0 border-0 bg-transparent font-normal";
 
   return (
-    <div className="w-fit max-sm:min-w-[70%] max-sm:max-w-[80%] sm:min-w-[40%] mx-auto py-5 px-3 rounded-lg border border-primary bg-background">
+    <div className="w-full max-w-md min-w-0 mx-auto py-6 px-4 sm:px-6 rounded-lg border border-primary bg-background/95 shadow-[0_2px_6px_rgba(18,35,60,0.05),0_24px_60px_rgba(18,35,60,0.12)] backdrop-blur-sm">
       <form className="w-full" action={loginHandler} onSubmit={onSubmit} noValidate>
         <h1 className="text-2xl sm:text-2xl text-[#444] dark:text-foreground">
           Sign In to Continue
@@ -109,7 +109,7 @@ const LoginSection = () => {
                   aria-invalid={!!show("email")}
                   aria-describedby="email-error"
                   placeholder="you@company.com"
-                  className="w-full py-2 outline-none ring-0 border-0 bg-transparent font-normal"
+                  className="w-full min-w-0 py-2 outline-none ring-0 border-0 bg-transparent font-normal"
                 />
               </div>
               {show("email") && (
@@ -171,10 +171,10 @@ const LoginSection = () => {
               </Button>
             </div>
 
-            <div className="w-full flex gap-5 justify-between items-center">
+            <div className="w-full flex flex-wrap gap-3 sm:gap-5 justify-between items-center">
               <Button
                 type="button"
-                className="flex-1 py-5 gap-3"
+                className="flex-1 basis-32 py-5 gap-3"
                 onClick={onGoogleAuth}
               >
                 <Image
@@ -187,7 +187,7 @@ const LoginSection = () => {
               </Button>
               <Button
                 type="button"
-                className="flex-1 py-5 gap-3"
+                className="flex-1 basis-32 py-5 gap-3"
                 onClick={() => notify.info("Redirecting to Microsoft…")}
               >
                 <Image

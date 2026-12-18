@@ -19,7 +19,7 @@ import { useViewer } from "@/context/viewerContext";
 import {
   createClientAction,
   updateClientAction,
-} from "@/actions/client-actions";
+} from "@/app/components/demo/actions";
 import type { Client, Person } from "@/types";
 
 type Props = {
@@ -181,7 +181,7 @@ export const ClientFormDrawer = ({
               onChange={(e) => setName(e.target.value)}
               onBlur={() => setTouched((t) => ({ ...t, name: true }))}
               aria-invalid={touched.name && !!errors.name}
-              placeholder="Globex Corporation"
+              placeholder="Harborview Insurance"
               className="h-9"
             />
           </Field>
@@ -191,7 +191,7 @@ export const ClientFormDrawer = ({
                 id="c-web"
                 name="website"
                 defaultValue={client?.website}
-                placeholder="globex.com"
+                placeholder="harborview.com"
                 className="h-9"
               />
             </Field>

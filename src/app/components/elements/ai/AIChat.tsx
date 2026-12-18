@@ -22,7 +22,9 @@ import { notify } from "@/lib/notify";
 import { cn } from "@/lib/utils";
 import type { AIMessage, AIProposedAction, AIScope } from "@/types";
 import { UserAvatar } from "@/app/components/generalUIcomp/UserAvatar";
-import { AIGeneratedLabel, AIMark } from "./AIMark";
+import { AIGeneratedLabel } from "./AIMark";
+import { CompanionOrb } from "@/app/components/marketing/Companion";
+import { Sparkle } from "@/app/components/marketing/Shapes";
 import { AIBlocks, CitationList } from "./AIBlocks";
 
 export const ContextIndicator = ({
@@ -59,9 +61,10 @@ const AssistantMessage = ({
   onAction: (a: AIProposedAction) => void;
 }) => (
   <div className="flex gap-3">
-    <AIMark
-      pulsing={m.status === "thinking" || m.status === "streaming"}
-      className="mt-0.5"
+    <CompanionOrb
+      size={28}
+      thinking={m.status === "thinking" || m.status === "streaming"}
+      className="mt-0.5 shrink-0"
     />
     <div className="min-w-0 flex-1 space-y-2">
       <div className="flex items-center gap-2">
@@ -214,7 +217,7 @@ export const AIChat = ({
   const empty = messages.length === 0;
 
   return (
-    <div className={cn("flex min-h-0 flex-col", className)}>
+    <div className={cn("mk-art flex min-h-0 flex-col", className)}>
       <div
         ref={scroller}
         className="min-h-0 flex-1 overflow-y-auto scrollbar-thin"
@@ -233,12 +236,12 @@ export const AIChat = ({
                 variant === "full" ? "pt-[8vh]" : "pt-6",
               )}
             >
-              <div className="relative mb-4">
-                <div
-                  className="absolute inset-0 -z-10 scale-[2.2] rounded-full bg-primary-gold/15 blur-2xl"
-                  aria-hidden
-                />
-                <AIMark size="md" className="size-12 [&_svg]:size-6" />
+              <div className="relative mb-5" aria-hidden>
+                <div className="absolute inset-0 -z-10 scale-[2.4] rounded-full bg-primary-gold/18 blur-2xl" />
+                {/* The companion greets you and follows the pointer */}
+                <CompanionOrb size={variant === "full" ? 84 : 64} track className="mk-bob" />
+                <Sparkle size={14} tone="gold" className="mk-twinkle absolute -top-1 -right-4" />
+                <Sparkle size={10} tone="gold" className="mk-twinkle absolute bottom-1 -left-5 [animation-delay:-1.2s]" />
               </div>
               <h2 className="font-heading text-lg font-semibold text-heading">
                 What can I help you with?
@@ -259,11 +262,11 @@ export const AIChat = ({
                   <button
                     key={s}
                     onClick={() => submit(s)}
-                    className="glass group/sug rounded-lg px-3.5 py-3 text-left text-sm text-foreground transition-all duration-150 hover:-translate-y-0.5 hover:lift"
+                    className="glass group/sug rounded-xl px-3.5 py-3 text-left text-sm text-foreground outline-none transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:lift hover:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--ai)_45%,transparent)] focus-visible:ring-2 focus-visible:ring-ai/50 active:translate-y-0 active:scale-[0.98]"
                   >
                     {s}
-                    <span className="mt-1 block text-xs text-muted-foreground group-hover/sug:text-primary">
-                      Ask →
+                    <span className="mt-1 flex items-center gap-1 text-xs text-muted-foreground transition-colors group-hover/sug:text-ai-ink">
+                      Ask <span className="transition-transform duration-200 group-hover/sug:translate-x-0.5">→</span>
                     </span>
                   </button>
                 ))}

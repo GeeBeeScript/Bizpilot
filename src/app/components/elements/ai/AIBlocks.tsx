@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/app/components/shell/AppLink";
 import { ClipboardCheck, Database, FileText, FolderOpen, ListClock, Sparkles, UserGroup, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { AIBlock, AICitation, AIProposedAction } from "@/types";

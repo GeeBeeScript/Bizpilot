@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { AreaEyebrow, AreaScene } from "./AreaArt";
 
 type PageHeaderProps = {
   title: React.ReactNode;
@@ -9,24 +10,72 @@ type PageHeaderProps = {
   actions?: React.ReactNode;
   className?: string;
   children?: React.ReactNode;
+  /** hero (default): colour-blocked panel in the current area's tint with a clay scene on lg+.
+   *  plain: the compact text header (dense tool pages). */
+  variant?: "hero" | "plain";
+  /** Pill above the title; defaults to the page's nav group (e.g. "Work") */
+  eyebrow?: React.ReactNode;
+  /** Hide the decorative background scene */
+  scene?: boolean;
 };
 
-export const PageHeader = ({ title, titleAddon, description, actions, className, children }: PageHeaderProps) => (
-  <div className={cn("flex flex-col gap-4 md:flex-row md:items-end md:justify-between", className)}>
-    <div className="min-w-0 space-y-1">
-      <div className="flex items-center gap-2">
-        <h1 className="font-heading text-xl font-semibold tracking-tight text-heading md:text-[1.4rem]">{title}</h1>
-        {titleAddon}
+/**
+ * Page header. The hero variant follows the marketing site's colour-blocked panels: the panel takes
+ * the area tint from <main data-area>, so Projects is blue, Clients purple, Documents red and so on,
+ * while titles, text and primary buttons stay in the brand palette.
+ */
+export const PageHeader = ({
+  title,
+  titleAddon,
+  description,
+  actions,
+  className,
+  children,
+  variant = "hero",
+  eyebrow,
+  scene = true,
+}: PageHeaderProps) => {
+  if (variant === "plain")
+    return (
+      <div className={cn("flex flex-col gap-4 md:flex-row md:items-end md:justify-between", className)}>
+        <div className="min-w-0 space-y-1">
+          <div className="flex items-center gap-2">
+            <h1 className="font-heading text-xl font-semibold tracking-tight text-heading md:text-[1.4rem]">{title}</h1>
+            {titleAddon}
+          </div>
+          {description && <p className="max-w-2xl text-sm text-muted-foreground">{description}</p>}
+          {children}
+        </div>
+        {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
       </div>
-      {description && <p className="max-w-2xl text-sm text-muted-foreground">{description}</p>}
-      {children}
-    </div>
-    {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
-  </div>
-);
+    );
+
+  return (
+    <section className={cn("bp-hero relative isolate overflow-hidden rounded-2xl px-5 py-5 sm:px-6 md:py-6", className)}>
+      {/* The clay scene sits in the background on the right; actions keep the far-right spot above it */}
+      {scene && <AreaScene />}
+      <div className="relative z-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div className="min-w-0 space-y-2">
+          <AreaEyebrow label={eyebrow} />
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="font-heading text-[1.45rem] leading-tight font-semibold tracking-tight text-heading md:text-[1.7rem]">
+              {title}
+            </h1>
+            {titleAddon}
+          </div>
+          {description && <p className="max-w-2xl text-sm text-muted-foreground">{description}</p>}
+          {children}
+        </div>
+        {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+      </div>
+    </section>
+  );
+};
 
 export const CountBadge = ({ children }: { children: React.ReactNode }) => (
-  <span className="tabular rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">{children}</span>
+  <span className="tabular rounded-full bg-card/80 px-2 py-0.5 text-xs font-medium text-area-ink shadow-[0_0_0_1px_var(--area-line)]">
+    {children}
+  </span>
 );
 
 /** Standard page padding inside the scrolling content region */

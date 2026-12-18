@@ -12,6 +12,7 @@ import {
   TabsTrigger,
 } from "@/app/components/ui/tabs";
 import { SectionCard } from "@/app/components/generalUIcomp/SectionCard";
+import { CountBadge, PageHeader } from "@/app/components/generalUIcomp/PageHeader";
 import { EmptyState } from "@/app/components/generalUIcomp/States";
 import { ActivityFeed } from "@/app/components/generalUIcomp/ActivityFeed";
 import { Chip } from "@/app/components/generalUIcomp/Chips";
@@ -89,16 +90,14 @@ export const PortalHome = ({
   const pending = deliverables.filter((d) => d.status === "awaiting");
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-heading text-xl font-semibold text-heading md:text-2xl">
-          Welcome back, {viewer.name.split(" ")[0]}
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          {pending.length
+      <PageHeader
+        title={`Welcome back, ${viewer.name.split(" ")[0]}`}
+        description={
+          pending.length
             ? `${pending.length} item${pending.length > 1 ? "s" : ""} waiting for your approval.`
-            : "Nothing needs your attention right now."}
-        </p>
-      </div>
+            : "Nothing needs your attention right now."
+        }
+      />
 
       <section className="space-y-3">
         <h2 className="font-heading text-sm font-semibold text-heading">
@@ -115,7 +114,7 @@ export const PortalHome = ({
             ))}
           </div>
         ) : (
-          <div className="surface rounded-lg">
+          <div className="surface rounded-xl">
             <EmptyState
               compact
               icon={FolderOpen}
@@ -168,9 +167,11 @@ export const PortalApprovals = () => {
   const decided = deliverables.filter((d) => d.status !== "awaiting");
   return (
     <div className="space-y-6">
-      <h1 className="font-heading text-xl font-semibold text-heading">
-        Approvals
-      </h1>
+      <PageHeader
+        title="Approvals"
+        titleAddon={awaiting.length > 0 && <CountBadge>{awaiting.length}</CountBadge>}
+        description="Deliverables waiting for your sign-off, and the decisions you've made."
+      />
       <SectionCard
         title={`Waiting for you · ${awaiting.length}`}
         bodyClassName="px-0 pb-1"
@@ -212,9 +213,11 @@ export const PortalApprovals = () => {
 
 export const PortalDocuments = ({ docs }: { docs: DocumentItem[] }) => (
   <div className="space-y-6">
-    <h1 className="font-heading text-xl font-semibold text-heading">
-      Shared documents
-    </h1>
+    <PageHeader
+      title="Shared documents"
+      titleAddon={<CountBadge>{docs.length}</CountBadge>}
+      description="Files your team has shared with you, newest first."
+    />
     <SectionCard title={`${docs.length} files`} bodyClassName="px-0 pb-1">
       <SharedDocs docs={docs} />
     </SectionCard>
@@ -278,19 +281,16 @@ export const PortalProject = ({
   return (
     <div className="space-y-5">
       <div className="space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="font-heading text-xl font-semibold text-heading md:text-2xl">
-            {p.name}
-          </h1>
-          <Chip
-            tone={p.status === "on-hold" ? "warning" : "info"}
-            dot
-            className="capitalize"
-          >
-            {p.status.replace("-", " ")}
-          </Chip>
-        </div>
-        <div className="glass grid gap-4 rounded-lg px-4 py-3 sm:grid-cols-3">
+        <PageHeader
+          title={p.name}
+          titleAddon={
+            <Chip tone={p.status === "on-hold" ? "warning" : "info"} dot className="capitalize">
+              {p.status.replace("-", " ")}
+            </Chip>
+          }
+          eyebrow="Project"
+        />
+        <div className="glass grid gap-4 rounded-xl px-4 py-3 sm:grid-cols-3">
           <div className="sm:col-span-2">
             <p className="mb-1 text-xs text-muted-foreground">Progress</p>
             <ProgressBar value={p.progress} size="md" />
@@ -329,12 +329,12 @@ export const PortalProject = ({
           </SectionCard>
         </TabsContent>
         <TabsContent value="milestones">
-          <div className="surface rounded-lg">
+          <div className="surface rounded-xl">
             <MilestoneList items={p.milestones} />
           </div>
         </TabsContent>
         <TabsContent value="deliverables">
-          <div className="surface rounded-lg">
+          <div className="surface rounded-xl">
             {mine.length ? (
               <ul className="divide-y divide-border/70">
                 {mine.map((d) => (
@@ -352,12 +352,12 @@ export const PortalProject = ({
           </div>
         </TabsContent>
         <TabsContent value="documents">
-          <div className="surface rounded-lg">
+          <div className="surface rounded-xl">
             <SharedDocs docs={docs} />
           </div>
         </TabsContent>
         <TabsContent value="messages">
-          <div className="surface flex flex-col rounded-lg">
+          <div className="surface flex flex-col rounded-xl">
             <ul className="space-y-4 p-4">
               {messages.length === 0 && (
                 <li>
@@ -435,7 +435,7 @@ export const PortalProject = ({
           </div>
         </TabsContent>
         <TabsContent value="approvals">
-          <div className="surface rounded-lg">
+          <div className="surface rounded-xl">
             {mine.length ? (
               <ul className="divide-y divide-border/70">
                 {mine.map((d) => (
@@ -468,9 +468,7 @@ export const PortalProfile = ({
   const { submitting, submit } = useSubmit();
   return (
     <div className="max-w-2xl space-y-4">
-      <h1 className="font-heading text-xl font-semibold text-heading">
-        Profile & security
-      </h1>
+      <PageHeader title="Profile & security" description="Your contact details and sign-in." scene={false} />
       <SectionCard title="Your details">
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Name" htmlFor="pp-name">

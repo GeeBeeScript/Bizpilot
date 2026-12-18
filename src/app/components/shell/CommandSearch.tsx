@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/app/components/shell/AppLink";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import {
   ArrowRight,
@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { SearchGroup, SearchResult } from "@/lib/search";
-import { searchAction } from "@/actions/search-actions";
+import { searchAction } from "@/app/components/demo/actions";
 import { useViewer } from "@/context/viewerContext";
 
 const RECENT_KEY = "bp-recent-searches";

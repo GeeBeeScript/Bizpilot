@@ -1,5 +1,8 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
+import { Hills } from '@/app/components/marketing/Shapes'
+
+const tones: Record<string, string> = { terms: 'mk-tone-lilac', privacy: 'mk-tone-mint', security: 'mk-tone-mint', docs: 'mk-tone-blue', help: 'mk-tone-peach' }
 
 // Lightweight info pages linked from the header, footer and auth forms. Replace copy with real content.
 const pages: Record<string, { title: string; intro: string; sections: { h: string; p: string }[] }> = {
@@ -38,20 +41,37 @@ const InfoPage = async ({ params }: PageProps<'/[slug]'>) => {
   const { slug } = await params
   const page = pages[slug]
   if (!page) notFound()
+  const tone = tones[slug] ?? 'mk-tone-blue'
   return (
-    <article className="mx-auto max-w-3xl px-4 py-16 md:px-6">
-      <h1 className="font-heading text-4xl font-semibold tracking-tight text-heading">{page.title}</h1>
-      <p className="mt-3 text-muted-foreground">{page.intro}</p>
-      <div className="surface mt-8 space-y-6 rounded-xl p-6">
-        {page.sections.map((s) => (
-          <section key={s.h}>
-            <h2 className="font-heading text-lg font-semibold text-heading">{s.h}</h2>
-            <p className="mt-1 text-sm leading-relaxed text-foreground">{s.p}</p>
-          </section>
-        ))}
-      </div>
-      <Link href="/" className="mt-6 inline-block text-sm text-primary hover:underline">← Back to home</Link>
-    </article>
+    <>
+      <section className={`mk-hero pb-16 ${tone}`} aria-labelledby="info-title">
+        <Hills className="mk-hills opacity-60" />
+        <div className="mk-container relative max-w-4xl!">
+          <p><span className="mk-eyebrow">{page.title.split(' ')[0]}</span></p>
+          <h1 id="info-title" className="mk-h1 mt-6 max-w-[16ch] text-[clamp(2.5rem,1.6rem+3vw,4.25rem)]!">{page.title}</h1>
+          <p className="mk-lead mt-5 max-w-2xl">{page.intro}</p>
+        </div>
+      </section>
+      <section className={`pb-[clamp(72px,10vw,128px)] ${tone}`}>
+        <div className="mk-container max-w-4xl!">
+          <ol className="grid gap-4">
+            {page.sections.map((s, i) => (
+              <li key={s.h} className="mk-card grid gap-3 p-7 sm:grid-cols-[64px_1fr] sm:p-8">
+                <span className="mk-mono pt-1.5 text-(--tone-ink)">{String(i + 1).padStart(2, '0')}</span>
+                <div>
+                  <h2 className="mk-h3">{s.h}</h2>
+                  <p className="mt-2 text-(--mk-text-2)">{s.p}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
+            <Link href="/" className="mk-link">← Back to home</Link>
+            <Link href="/signup" className="mk-btn mk-btn-ink">Start free trial</Link>
+          </div>
+        </div>
+      </section>
+    </>
   )
 }
 

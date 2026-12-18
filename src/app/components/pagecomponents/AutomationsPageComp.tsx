@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/app/components/shell/AppLink";
 import {
   ArrowRight,
   CircleCheck,
@@ -44,7 +44,7 @@ const AutomationCard = ({
 }) => (
   <article
     className={cn(
-      "surface group/auto flex flex-col gap-3 rounded-lg p-4",
+      "surface group/auto flex min-w-0 flex-col gap-3 rounded-xl p-4",
       !a.active && "opacity-80",
     )}
   >
@@ -196,7 +196,7 @@ const AutomationsPageComp = ({
         }
       />
       {items.length === 0 ? (
-        <div className="surface rounded-lg">
+        <div className="surface rounded-xl">
           <EmptyState
             icon={Workflow}
             title="No automations yet"
@@ -257,7 +257,7 @@ const AutomationsPageComp = ({
             ]}
           />
           {rows.length === 0 ? (
-            <div className="surface rounded-lg">
+            <div className="surface rounded-xl">
               <NoResults
                 query={search}
                 onClear={() => {

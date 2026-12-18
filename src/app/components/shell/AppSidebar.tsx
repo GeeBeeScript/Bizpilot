@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "@/app/components/shell/AppLink";
+import { usePathname } from "@/app/components/shell/AppLink";
 import { EllipsisVertical, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { Button } from "@/app/components/ui/button";
 import {
@@ -39,38 +39,39 @@ const NavLink = ({
     <Link
       href={item.href}
       onClick={onNavigate}
+      data-area={item.area ?? "brand"}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group/nav relative flex h-9 items-center gap-2.5 rounded-md px-2.5 text-[0.9rem] font-light text-sidebar-foreground transition-colors duration-150 outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring/50",
-        active &&
-          "bg-primary/10 font-normal text-primary dark:bg-primary/20 dark:text-info",
+        "group/nav relative flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[0.9rem] font-light text-sidebar-foreground transition-[background-color,color,transform] duration-150 outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-area/50 active:scale-[0.98]",
+        active && "bg-area-chip font-normal text-area-ink hover:bg-area-chip dark:bg-area-soft",
         collapsed && "justify-center px-0",
       )}
     >
       {/* Active indicator stays visible in both states */}
       <span
         className={cn(
-          "absolute top-1/2 -left-2 h-4 w-[3px] -translate-y-1/2 rounded-r-full bg-primary transition-opacity duration-150 dark:bg-info",
+          "absolute top-1/2 -left-2 h-4 w-[3px] -translate-y-1/2 rounded-r-full bg-area transition-opacity duration-150",
           active ? "opacity-100" : "opacity-0",
         )}
         aria-hidden
       />
+      {/* Icons carry the area colour, so each section is recognisable at a glance */}
       <Icon
         className={cn(
-          "size-[1.15rem] shrink-0",
-          active ? "stroke-[1.75]" : "stroke-[1.4]",
+          "size-[1.15rem] shrink-0 text-area transition-transform duration-150 group-hover/nav:scale-110",
+          active ? "stroke-[1.85]" : "stroke-[1.5] opacity-90",
         )}
         aria-hidden
       />
       {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
       {!collapsed && item.badge && (
-        <span className="tabular rounded-md bg-primary/12 px-1.5 text-[0.65rem] font-semibold text-primary dark:text-info">
+        <span className="tabular rounded-md bg-area/14 px-1.5 text-[0.65rem] font-semibold text-area-ink">
           {item.badge}
         </span>
       )}
       {collapsed && item.badge && (
         <span
-          className="absolute top-1.5 right-2 size-1.5 rounded-full bg-primary"
+          className="absolute top-1.5 right-2 size-1.5 rounded-full bg-area"
           aria-hidden
         />
       )}

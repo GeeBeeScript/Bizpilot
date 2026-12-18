@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/app/components/shell/AppLink";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight,

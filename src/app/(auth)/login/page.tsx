@@ -1,4 +1,5 @@
 import AuthNavigation from "@/app/components/elements/AuthNav";
+import AuthBackdrop, { AuthCardFrame } from "@/app/components/marketing/AuthBackdrop";
 import LoginSection from "@/app/components/elements/LoginSection";
 import React from "react";
 import { auth } from "../../../../auth";
@@ -16,10 +17,13 @@ const LoginPage = async () => {
   // if (session?.user) redirect("/u/dashboard");
 
   return (
-    <section className="flex flex-col w-screen min-h-screen">
+    <section className="mk-art relative isolate flex min-h-dvh flex-1 w-full min-w-0 flex-col overflow-x-clip">
+      <AuthBackdrop />
       <AuthNavigation />
-      <div className="bg-amber/5 font-noto font-bold flex-1 content-center overflow-y-auto py-6">
-        <LoginSection />
+      <div className="font-noto font-bold flex-1 content-center px-4 py-12 sm:py-16">
+        <AuthCardFrame variant="login" className="max-w-md">
+          <LoginSection />
+        </AuthCardFrame>
       </div>
     </section>
   );

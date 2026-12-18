@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/app/components/shell/AppLink";
+import { useRouter } from "@/app/components/shell/AppLink";
 import {
   CalendarDays,
   CircleCheck,
@@ -48,7 +48,7 @@ import { useQuickCreate } from "@/context/quickCreateContext";
 import { deadlineBucket, dueLabel, isOverdue } from "@/lib/date";
 import { cn } from "@/lib/utils";
 import { notify } from "@/lib/notify";
-import { updateProjectAction } from "@/actions/project-actions";
+import { updateProjectAction } from "@/app/components/demo/actions";
 import type { Project, ProjectStatus } from "@/types";
 import type { DemoState } from "./DashboardPageComp";
 
@@ -87,7 +87,7 @@ const ProjectCard = ({
 }) => (
   <article
     className={cn(
-      "surface elev-1 rounded-lg p-3 transition-all duration-150",
+      "surface elev-1 rounded-xl p-3 transition-all duration-150",
       overlay ? "elev-4 ring-2 ring-primary/40" : "hover:lift",
       justDropped && "ring-2 ring-success/60",
     )}
@@ -204,13 +204,13 @@ const ProjectsPageComp = ({
   const content = () => {
     if (demo === "loading")
       return (
-        <div className="surface rounded-lg">
+        <div className="surface rounded-xl">
           <SkeletonRows rows={8} />
         </div>
       );
     if (demo === "error")
       return (
-        <div className="surface rounded-lg">
+        <div className="surface rounded-xl">
           <ErrorState
             onRetry={() => router.replace("/u/projects")}
             reference="ERR-PRJ-500"
@@ -219,7 +219,7 @@ const ProjectsPageComp = ({
       );
     if (projects.length === 0)
       return (
-        <div className="surface rounded-lg">
+        <div className="surface rounded-xl">
           <EmptyState
             icon={FolderOpen}
             title="No projects yet"
@@ -234,7 +234,7 @@ const ProjectsPageComp = ({
       );
     if (rows.length === 0)
       return (
-        <div className="surface rounded-lg">
+        <div className="surface rounded-xl">
           <NoResults
             query={search}
             onClear={() => {

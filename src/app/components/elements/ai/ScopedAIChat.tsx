@@ -8,7 +8,7 @@ import { useAIConversation } from "./useAIConversation";
 export const ScopedAIChat = ({ scope, suggestions }: { scope: AIScope; suggestions: string[] }) => {
   const c = useAIConversation(scope);
   return (
-    <div className="glass dot-grid flex h-[calc(100dvh-var(--topbar-h)-14rem)] min-h-[32rem] flex-col overflow-hidden rounded-lg">
+    <div className="glass dot-grid flex h-[calc(100dvh-var(--topbar-h)-14rem)] min-h-[32rem] flex-col overflow-hidden rounded-xl">
       <AIChat
         variant="embedded"
         scope={scope}

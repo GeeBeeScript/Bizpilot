@@ -139,7 +139,7 @@ export const DocumentAIPanel = ({ doc }: { doc: DocumentItem }) => {
           result: [
             {
               type: "paragraph",
-              text: "Security baseline for the Globex portal: SSO for users [1], encrypted data that stays in the EU [2], and an independent penetration test before go-live [3].",
+              text: "Security baseline for the Harborview portal: SSO for users [1], encrypted data that stays in the EU [2], and an independent penetration test before go-live [3].",
             },
           ],
         },
@@ -152,7 +152,7 @@ export const DocumentAIPanel = ({ doc }: { doc: DocumentItem }) => {
             {
               type: "found",
               items: [
-                "OAuth 2.0 client credentials from Globex IT; 60-minute tokens [1]",
+                "OAuth 2.0 client credentials from Harborview IT; 60-minute tokens [1]",
                 "TLS 1.2+ in transit, AES-256 at rest [2]",
                 "Pen test ≥10 working days before go-live [3]",
               ],
@@ -198,7 +198,7 @@ export const DocumentAIPanel = ({ doc }: { doc: DocumentItem }) => {
             {
               type: "recommended",
               items: [
-                "Credentials dependency on Globex IT may delay integration [1]",
+                "Credentials dependency on Harborview IT may delay integration [1]",
                 "Pen test timing leaves little room before UAT [3]",
               ],
             },
@@ -221,7 +221,7 @@ export const DocumentAIPanel = ({ doc }: { doc: DocumentItem }) => {
             {
               type: "paragraph",
               text: specific
-                ? "Service-to-service calls must use OAuth 2.0 client credentials issued by Globex IT, with tokens expiring after 60 minutes [1]."
+                ? "Service-to-service calls must use OAuth 2.0 client credentials issued by Harborview IT, with tokens expiring after 60 minutes [1]."
                 : `The answer is on page 2 of ${doc.name}, which covers scope and responsibilities [1].`,
             },
           ],

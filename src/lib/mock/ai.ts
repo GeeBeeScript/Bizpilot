@@ -4,10 +4,10 @@ import { daysFromNow, hoursAgo, minutesAgo } from "@/lib/date";
 export const conversations: AIConversation[] = [
   { id: "cv1", title: "What is blocking the Customer Portal?", updatedAt: minutesAgo(14), scope: { kind: "project", label: "Customer Portal" } },
   { id: "cv2", title: "Prioritize my day", updatedAt: hoursAgo(3) },
-  { id: "cv3", title: "Prep for Acme escalation call", updatedAt: hoursAgo(26), scope: { kind: "client", label: "Acme Retail" } },
+  { id: "cv3", title: "Prep for Brightline escalation call", updatedAt: hoursAgo(26), scope: { kind: "client", label: "Brightline Retail" } },
   { id: "cv4", title: "Summarize Security Requirements.pdf", updatedAt: daysFromNow(-3), scope: { kind: "document", label: "Security Requirements.pdf" } },
   { id: "cv5", title: "Q3 renewal risks", updatedAt: daysFromNow(-6) },
-  { id: "cv6", title: "Draft Globex status update", updatedAt: daysFromNow(-12), scope: { kind: "client", label: "Globex Corporation" } },
+  { id: "cv6", title: "Draft Harborview status update", updatedAt: daysFromNow(-12), scope: { kind: "client", label: "Harborview Insurance" } },
 ];
 
 export const workspaceSuggestions = [
@@ -43,29 +43,29 @@ export const aiStages = [
 export const businessBrief = {
   generatedAt: minutesAgo(32),
   summary:
-    "Delivery is broadly healthy, but two client engagements need attention this week. Globex's Customer Portal is blocked on an external dependency and Acme's Storefront is past its checkout milestone.",
+    "Delivery is broadly healthy, but two client engagements need attention this week. Harborview's Customer Portal is blocked on an external dependency and Brightline's Storefront is past its checkout milestone.",
   risks: [
     { text: "Customer Portal API milestone likely to slip 4–6 days", href: "/u/projects/customer-portal" },
     { text: "Storefront Platform is 3 days overdue; budget 82% spent", href: "/u/projects/storefront" },
-    { text: "Umbrella Health: no contact in 9 days, renewal in 30", href: "/u/clients/umbrella" },
+    { text: "Meridian Health: no contact in 9 days, renewal in 30", href: "/u/clients/meridian" },
   ],
   opportunities: [
-    { text: "Globex CR#4 adds ~$18k in scope if approved this week", href: "/u/clients/globex" },
-    { text: "Initech migration finishing early — propose phase 2", href: "/u/projects/data-migration" },
+    { text: "Harborview CR#4 adds ~$18k in scope if approved this week", href: "/u/clients/harborview" },
+    { text: "Kestrel Software migration finishing early — propose phase 2", href: "/u/projects/data-migration" },
   ],
   actions: [
-    "Escalate API credentials with Raj Patel (Globex IT)",
-    "Schedule Umbrella check-in before Friday",
+    "Escalate API credentials with Raj Patel (Harborview IT)",
+    "Schedule Meridian check-in before Friday",
     "Re-plan Storefront checkout with Elena",
   ],
 };
 
 const citations: Record<string, AICitation> = {
-  task: { id: "ci1", label: "Resolve Globex API authentication", kind: "task", href: "/u/projects/customer-portal?tab=tasks", detail: "BP-101 · Blocked" },
+  task: { id: "ci1", label: "Resolve Harborview API authentication", kind: "task", href: "/u/projects/customer-portal?tab=tasks", detail: "BP-101 · Blocked" },
   doc: { id: "ci2", label: "Security Requirements.pdf", kind: "document", href: "/u/documents/d2#page-2", detail: "p. 4 · §2.3 Auth" },
   activity: { id: "ci3", label: "Priya changed health to At risk", kind: "activity", href: "/u/projects/customer-portal?tab=activity", detail: "Yesterday" },
   project: { id: "ci4", label: "Customer Portal", kind: "project", href: "/u/projects/customer-portal" },
-  client: { id: "ci5", label: "Globex Corporation", kind: "client", href: "/u/clients/globex" },
+  client: { id: "ci5", label: "Harborview Insurance", kind: "client", href: "/u/clients/harborview" },
 };
 
 export type MockAIResponse = { blocks: AIBlock[]; citations: AICitation[] };
@@ -81,7 +81,7 @@ export function mockRespond(prompt: string, scope?: AIScope): MockAIResponse {
     return {
       citations: [citations.task, citations.doc, citations.activity],
       blocks: [
-        { type: "paragraph", text: `The main blocker in ${where} is the Globex API authentication dependency. Three downstream tasks cannot start until OAuth credentials are issued by Globex IT.` },
+        { type: "paragraph", text: `The main blocker in ${where} is the Harborview API authentication dependency. Three downstream tasks cannot start until OAuth credentials are issued by Harborview IT.` },
         {
           type: "status-cards",
           items: [
@@ -91,8 +91,8 @@ export function mockRespond(prompt: string, scope?: AIScope): MockAIResponse {
           ],
         },
         { type: "found", title: "Found in your data", items: [
-          "BP-101 “Resolve Globex API authentication” has been blocked for 8 days [1]",
-          "Security Requirements §2.3 requires client-credential OAuth, which only Globex IT can provision [2]",
+          "BP-101 “Resolve Harborview API authentication” has been blocked for 8 days [1]",
+          "Security Requirements §2.3 requires client-credential OAuth, which only Harborview IT can provision [2]",
           "Project health was changed to At risk yesterday for the same reason [3]",
         ] },
         { type: "recommended", title: "Recommended next step", items: [
@@ -126,12 +126,12 @@ export function mockRespond(prompt: string, scope?: AIScope): MockAIResponse {
       blocks: [
         { type: "paragraph", text: "You have 5 open items today. Two are client-facing and time-sensitive, so I'd start there." },
         { type: "table", columns: ["Priority", "Item", "Context", "Due"], rows: [
-          ["1", "Escalation call with Acme checkout team", "Storefront Platform", "Today"],
-          ["2", "Review Globex change request #4", "Customer Portal", "Today"],
-          ["3", "Follow up on compliance review", "Umbrella Health", "2d overdue"],
+          ["1", "Escalation call with Brightline checkout team", "Storefront Platform", "Today"],
+          ["2", "Review Harborview change request #4", "Customer Portal", "Today"],
+          ["3", "Follow up on compliance review", "Meridian Health", "2d overdue"],
           ["4", "Approve invoice template copy", "Nipe Corporation", "Tomorrow"],
         ] },
-        { type: "recommended", title: "Recommended next step", items: ["Block 30 minutes before the Acme call to review the checkout re-plan", "Delegate the Nipe copy review to Alex"] },
+        { type: "recommended", title: "Recommended next step", items: ["Block 30 minutes before the Brightline call to review the checkout re-plan", "Delegate the Nipe copy review to Alex"] },
       ],
     };
   }
@@ -148,9 +148,9 @@ export function mockRespond(prompt: string, scope?: AIScope): MockAIResponse {
             id: `act-${Date.now()}`,
             kind: "send-email",
             title: "Send this update to John Smith",
-            description: "Email from sarah@cornucopia.studio to john.smith@globex.com",
+            description: "Email from sarah@cornucopia.studio to john.smith@harborview.com",
             fields: [
-              { label: "To", value: "John Smith (Globex)" },
+              { label: "To", value: "John Smith (Harborview)" },
               { label: "Subject", value: "Customer Portal — weekly update" },
             ],
             state: "pending",
@@ -163,8 +163,8 @@ export function mockRespond(prompt: string, scope?: AIScope): MockAIResponse {
   return {
     citations: [citations.client, citations.project],
     blocks: [
-      { type: "paragraph", text: `Here's a summary for ${where}. Globex is your largest active relationship ($184k), with two engagements and 18 open tasks. Sentiment is positive, but approvals are taking longer than usual.` },
-      { type: "found", title: "Found in your data", items: ["2 approvals pending from Globex for more than 48h", "Renewal is in 64 days", "Last client activity was 20 minutes ago"] },
+      { type: "paragraph", text: `Here's a summary for ${where}. Harborview is your largest active relationship ($184k), with two engagements and 18 open tasks. Sentiment is positive, but approvals are taking longer than usual.` },
+      { type: "found", title: "Found in your data", items: ["2 approvals pending from Harborview for more than 48h", "Renewal is in 64 days", "Last client activity was 20 minutes ago"] },
       { type: "recommended", title: "Recommended next step", items: ["Propose a standing weekly approval slot with John Smith"] },
     ],
   };

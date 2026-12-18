@@ -4,7 +4,7 @@ import { documents, projects } from "./workspace";
 import type { ActivityItem } from "@/types";
 
 /** The signed-in client contact and what they're allowed to see */
-export const portalViewer = { person: p.john, clientId: "globex", clientName: "Globex Corporation", provider: "The Cornucopia" };
+export const portalViewer = { person: p.john, clientId: "harborview", clientName: "Harborview Insurance", provider: "The Cornucopia" };
 
 export type Deliverable = {
   id: string;
@@ -26,8 +26,8 @@ export const deliverables: Deliverable[] = [
   { id: "dv4", projectId: "claims-api", name: "API contract draft", kind: "docx", version: 1, submittedAt: daysFromNow(-6), submittedBy: "James Okafor", note: "Endpoints for claims submission and status.", status: "changes-requested" },
 ];
 
-export const portalProjects = projects.filter((pr) => pr.client.id === "globex" && pr.clientCollaboration);
-export const portalDocuments = documents.filter((d) => d.clientName === "Globex Corporation" && d.clientVisible);
+export const portalProjects = projects.filter((pr) => pr.client.id === "harborview" && pr.clientCollaboration);
+export const portalDocuments = documents.filter((d) => d.clientName === "Harborview Insurance" && d.clientVisible);
 
 /** Only client-visible activity */
 export const portalActivity: ActivityItem[] = [

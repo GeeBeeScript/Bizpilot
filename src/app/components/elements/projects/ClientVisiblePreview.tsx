@@ -80,7 +80,7 @@ export const ClientVisiblePreview = ({
             </Chip>
           </div>
           <div className="grid gap-4 md:grid-cols-3">
-            <div className="glass space-y-2 rounded-lg p-4 md:col-span-2">
+            <div className="glass space-y-2 rounded-xl p-4 md:col-span-2">
               <p className="text-xs font-semibold text-heading">Progress</p>
               <ProgressBar value={p.progress} size="md" />
               <p className="text-sm text-muted-foreground">
@@ -88,7 +88,7 @@ export const ClientVisiblePreview = ({
                 progress.
               </p>
             </div>
-            <div className="glass space-y-2 rounded-lg p-4">
+            <div className="glass space-y-2 rounded-xl p-4">
               <p className="text-xs font-semibold text-heading">
                 Pending approvals
               </p>
@@ -113,7 +113,7 @@ export const ClientVisiblePreview = ({
             </div>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
-            <div className="surface rounded-lg p-4">
+            <div className="surface rounded-xl p-4">
               <p className="mb-2 text-xs font-semibold text-heading">
                 Milestones
               </p>
@@ -135,7 +135,7 @@ export const ClientVisiblePreview = ({
                 ))}
               </ul>
             </div>
-            <div className="surface rounded-lg p-4">
+            <div className="surface rounded-xl p-4">
               <p className="mb-2 text-xs font-semibold text-heading">
                 Shared documents
               </p>

@@ -27,6 +27,7 @@ import { ClientLogo } from "@/app/components/generalUIcomp/ClientLogo";
 import { UserAvatar } from "@/app/components/generalUIcomp/UserAvatar";
 import { Chip, type Tone } from "@/app/components/generalUIcomp/Chips";
 import { cn } from "@/lib/utils";
+import { AuthBackdropSoft, SoftCardFrame } from "@/app/components/marketing/AuthBackdrop";
 import type { Invite, InviteKind, Role } from "@/types";
 import {
   acceptInviteAction,
@@ -79,8 +80,9 @@ const InviteLandingComp = ({
   const [confirmDecline, setConfirmDecline] = useState(false);
 
   return (
-    <section className="flex min-h-screen flex-col">
-      <nav className="w-full border-b border-b-ring">
+    <section className="mk-art relative isolate flex min-h-dvh w-full min-w-0 flex-col overflow-x-clip">
+      <AuthBackdropSoft />
+      <nav className="w-full border-b border-b-ring bg-background/60 backdrop-blur-md">
         <div className="mx-auto flex max-w-300 items-center justify-between px-4 py-2">
           <Logo className="text-2xl rounded-md px-3 py-2 bg-gray-100 dark:bg-muted" />
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -89,8 +91,9 @@ const InviteLandingComp = ({
         </div>
       </nav>
 
-      <div className="flex-1 bg-amber/5 px-4 py-8 sm:py-12">
-        <div className="mx-auto w-full max-w-xl">
+      <div className="flex-1 px-4 pt-16 pb-10 sm:pt-20 sm:pb-14">
+        <SoftCardFrame variant="invite" className="max-w-xl">
+        <div className="w-full min-w-0">
           {!invite || invite.state === "revoked" ? (
             <InviteStatus
               icon={Link2Off}
@@ -175,6 +178,7 @@ const InviteLandingComp = ({
             BizPilot never asks for your password by email. Only open invitation links from people you work with.
           </p>
         </div>
+        </SoftCardFrame>
       </div>
     </section>
   );

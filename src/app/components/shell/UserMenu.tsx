@@ -10,10 +10,10 @@ import {
   DropdownMenuTrigger,
 } from "@/app/components/ui/dropdown-menu";
 import { BellRing, LogOut, ShieldCheck, UserRound } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/app/components/shell/AppLink";
 import { UserAvatar } from "@/app/components/generalUIcomp/UserAvatar";
 import { ThemeSwitcher } from "./ThemeSwitcher";
-import { signOutHandler } from "@/actions/auth-actions";
+import { signOutHandler } from "@/app/components/demo/actions";
 import { useViewer } from "@/context/viewerContext";
 
 /** Profile menu (§4.2). `trigger` lets the sidebar footer and top bar render different triggers. */

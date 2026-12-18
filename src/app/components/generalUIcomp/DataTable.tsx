@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/app/components/shell/AppLink";
 import {
   ArrowDown,
   ArrowUp,
@@ -130,7 +130,7 @@ export function DataTable<T>({
   if (rows.length === 0 && empty) return <>{empty}</>;
 
   return (
-    <div className={cn("surface overflow-hidden rounded-lg", className)}>
+    <div className={cn("surface overflow-hidden rounded-xl", className)}>
       {/* Desktop/tablet table */}
       <div
         className={cn(

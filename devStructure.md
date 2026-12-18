@@ -54,10 +54,12 @@ Route-level files in `/u`: `layout.tsx` (shell, reads the sidebar cookie), `load
 
 | URL | Component | Notes |
 |---|---|---|
-| `/` | `HomeSections` → `HomePage` (Hero, Command palette, BizPilot AI, Integrations, Requests, Stats, Privacy, Pricing, FAQ, Final CTA) | Nimble (gitnimble.com) clone. `(marketing)` layout wraps everything in `.mk` (light-only) with `MarketingHeader` + `MarketingFooter` + `RevealObserver` |
-| `/pricing` | `PricingSections` | Monthly/annual, selectable plan, comparison table, FAQ |
+| `/` | `HomeSections` → `HomePage` (Hero + `Showcase` tabs, logo/stat marquee, `AICompanion`, colour-blocked feature panels, `ControlSection` dark band, testimonials, resources, `FinalCTA`) | Clay-led design (clay.com primary, launchdarkly.com secondary; layout and feel only, no copied assets). `(marketing)` layout wraps everything in `.mk` with `MarketingHeader` + `MarketingFooter` (dark, giant wordmark) + `RevealObserver`. Customer names/quotes/stats are placeholders |
+| `/pricing` | `PricingSections` + `FinalCTA` | Home-style hero (left at xl + companion cluster), monthly/annual toggle with AI tip, plan cards on pastel art stages (Growth in ink), Enterprise strip, "Included in every plan" tiles, grouped comparison table, FAQ |
 | `/terms`, `/privacy`, `/security`, `/docs`, `/help` | `(marketing)/[slug]` | Lightweight info pages (replace copy) |
-| `/login`, `/signup` | `LoginSection`, `SignupSection` | **Owner's original look — only subtle additions allowed** (validation, show/hide, strength meter, terms checkbox, links) |
+| 404 (`app/not-found.tsx`, `(marketing)/not-found.tsx`) | `NotFoundSection` | Unmatched URLs get the public shell (header/footer) + giant "4 [companion] 4" (orb as the zero, puzzled, eyes follow the pointer), lost work objects, home/dashboard buttons, four popular destinations. Unknown marketing slugs use the marketing layout's shell. `/u` and `/admin` keep their in-app not-found pages |
+| `/login`, `/signup` | `LoginSection`, `SignupSection` in `AuthCardFrame` + `AuthBackdrop` | Owner's original form and fonts kept. Art hugs the card border (objects behind the edges, companion on the top-right corner, speech bubble from xl); the screen layer is only the gradient/dot grid/glows plus a few far accents. Cards are `w-full max-w-md/lg`, no horizontal overflow |
+| `/login/verifytoken`, `/signup/verifytoken`, `/forgot-password`, `/reset-password` | `VerifyTokenPage`, `ForgotPasswordSection`, `ResetPasswordSection` in `SoftCardFrame` + `AuthBackdropSoft` | Subtle version: dimmed base, one 3D object + two icons per screen tucked at the card edges (otp: envelope/key/shield · forgot: envelope/padlock/key · reset: keyring/shield/padlock), companion on the corner (no bubble) |
 | `/login/verifytoken`, `/signup/verifytoken` | `VerifyTokenPage` | `?email=`; countdown, resend after 30s, change email, auto-verify; "000000" demos an invalid code; signup → `/onboarding`, login → `/u/dashboard` |
 | `/forgot-password`, `/reset-password` | `PasswordResetSection` | Request → "check inbox"; new password → success |
 | `/onboarding` | `OnboardingComp` | Organization → Team → First client → Finish |
@@ -97,10 +99,19 @@ src/
 │   ├── ui/                      shadcn/base-ui primitives (+ tabs.tsx, switch.tsx added)
 │   ├── providers/AppProviders   Theme, motion, tooltip, toast providers
 │   ├── shell/                   App shell (variants "app" | "admin"): sidebar, top bar, search, menus, quick create
-│   ├── marketing/               Public site (Nimble-style): header/footer, home & pricing sections
-│   │   ├── marketing.css        `.mk` scoped design system: Nimble tokens (`--mk-*`, Inter via `--font-inter`), light-only, resets in `:where()`; `mk-*` classes
-│   │   ├── GitTree.tsx          Coloured background lines: orthogonal hero routes + scroll-drawn trunk/branches (clipPath reveal, head dots). Hooks: `data-tree="window|h1|lede|cta|micro|logo"`, `data-tree-feature` per section, `data-tree-end`. Hidden <800px; scroll parts hidden 800–1200px
-│   │   ├── Mockups.tsx          Product mockups (Workspace, CommandPalette, AIWindow, Integrations, Requests) sized with `cqi` container units
+│   ├── marketing/               Public site (Clay-led, light with dark bands): header/footer, home & pricing sections
+│   │   ├── marketing.css        `.mk` scoped design system: brand tokens, pastel tones (`.mk-tone-blue|mint|peach|gold|lilac` → `--tone-bg/chip/ink`; gold = AI only), type (`mk-h1/h2/h3`, `mk-serif` = Fraunces soft italic accent, `mk-mono` = Space Mono labels), buttons, eyebrow pills, panels/stages, dark band, pricing/auth-agnostic bits live in `art.css`
+│   │   ├── Shapes.tsx           SVG primitives with studio lighting: Ball, Cube, Ring, Pill, Arch, Sparkle, Sheets, Shadow, Hills (+ `TONES`, `Svg`)
+│   │   ├── art.css              Shared art layer, scoped `:is(.mk, .mk-art)`: bob/float, companion orb, loaders, tip bubble; motion off under reduced motion
+│   │   ├── AuthBackdrop.tsx     Auth art: `AuthBackdrop` / `AuthBackdropSoft` (screen layer), `AuthCardFrame` (login/signup) and `SoftCardFrame` (OTP, forgot/reset password) arrange art around the card's border per breakpoint
+│   │   ├── NotFoundSection.tsx  404 content (used by app/not-found.tsx and (marketing)/not-found.tsx)
+│   │   ├── Objects.tsx          Clay-style work objects (extruded): ContractDoc, TaskTile, Board, Calendar, Gear, Bolt, Envelope, Folder, ClientBadge, IconToken (app icon on a glass tile)
+│   │   ├── Companion.tsx        BizPilot AI companion: `CompanionOrb` (breathes, blinks, looks at targets/cursor, orbiting sparkle), `SparkLoader` (3D flip + star morph), `OrbitLoader`, `ThinkingText` (shimmer), `CompanionTip` (thinks, then speaks when scrolled into view)
+│   │   ├── AICompanion.tsx      `#ai` centrepiece: orb surrounded by work satellites it visits in turn (working → found → suggested action), capability cards, `AskBox`
+│   │   ├── Showcase.tsx         Hero tabs (Projects & tasks, Contracts & docs, BizPilot AI, Automations, Client portal) switching code-built product screens + floating cards + companion tip
+│   │   ├── Scenes.tsx           Feature-panel stages (objects + UI card + icon token + companion tip)
+│   │   ├── ControlSection.tsx   Dark "Stay in control" band: sticky heading; cards pin and stack (lg+), and the active number switches exactly when a card locks in
+│   │   ├── AskBox.tsx           "Ask BizPilot AI" prompt → `/signup?ask=`
 │   │   └── RevealObserver.tsx   Adds `is-in` to `.mk [data-reveal]` on intersection
 │   ├── portal/                  Client portal shell, approval context/drawer, sign in
 │   ├── generalUIcomp/           Shared app-level building blocks (cards, chips, tables…)
@@ -199,7 +210,7 @@ Shadows compose with Tailwind rings (they write `--tw-shadow`), so `ring-*` focu
 | Numbers / KPIs | Instrument Sans (bold figures → Poppins) | `tabular` or `font-num` |
 | Keys, IDs | Geist Mono | `font-mono` |
 
-Marketing (`.mk`) is excluded and keeps Inter. Legacy classes on the auth screens (`font-noto`, `font-open-sans`, `font-geist-sans`, `font-montserrat`, `font-work`) are remapped to this pair in `@theme`.
+Marketing (`.mk`) uses Poppins + Instrument Sans too, plus Fraunces (soft italic accent words) and Space Mono (labels), both loaded in `ui/fonts.ts`. Legacy classes on the auth screens (`font-noto`, `font-open-sans`, `font-geist-sans`, `font-montserrat`, `font-work`) are remapped to this pair in `@theme`.
 
 ### 4.5 Shape, spacing and motion
 
@@ -225,6 +236,9 @@ Marketing (`.mk`) is excluded and keeps Inter. Legacy classes on the auth screen
 | `MobileNav` | Bottom bar (Dashboard, Clients, Projects, AI, More). |
 | `nav.ts` | Single source of navigation items and groups for both variants (`navGroups`, `adminNavGroups`, `shellNav(variant)`). |
 | `context/shellContext` | `ShellVariantProvider` / `useShellNav()` — sidebar, top bar breadcrumbs and mobile nav read their nav from here. |
+| Area identities | `shell/nav.ts` `areaFor(pathname)` → `<main data-area>` in `AppShell`. `globals.css` defines `--area`, `--area-ink`, `--area-soft`, `--area-chip`, `--area-line` per area (Tailwind: `bg-area`, `text-area-ink`, `bg-area-soft`, `bg-area-chip`, `ring-area-line`). Projects blue, Clients purple, Tasks tangerine, Documents red, Automations green, AI gold, Reports indigo, Team teal; Dashboard/Billing/Settings stay brand. Put `data-area="…"` on any element to recolour it locally (quick-action tiles, KPI cards). Primary buttons stay brand blue. Utilities: `bp-hero`, `bp-stage-dots`, `bp-page-in`. |
+| Demo workspace | `/demo/u/**` mirrors every `/u` route with `src/lib/mock` data (shared viewer/options in `app/demo/u/data.ts`, floating `components/demo/DemoBadge`). No session or DB. `shell/AppLink` replaces `next/link` + `useRouter`/`usePathname` in product UI: inside `/demo` it prefixes `/u/…` links, reports `/u/…` pathnames and makes `router.refresh()` a no-op; outside it behaves like Next's own. Product UI imports server actions from `components/demo/actions` (a guard: real action in `/u`; in `/demo` edits "keep", creates/deletes "block" with `DEMO_NOTE`, which `notify` shows as a friendly toast). **Add new UI-called actions there.** Homepage "Try demo" → `DEMO_HREF` (`/demo/u/dashboard`). |
+| Admin & portal areas | Admin: Overview brand, Organizations purple (`clients`), AI Quality gold. Portal (`portalNavGroups` in nav.ts): Home brand, Approvals tangerine (`tasks`), Documents red, projects blue; `PortalShell` sets `<main data-area>`. Portal login, invite landing and onboarding use `AuthBackdropSoft` + `SoftCardFrame` (variants portal/invite/onboarding). Dashboards (product + admin overview) stay brand-only: no per-area tints. |
 
 ---
 
@@ -232,9 +246,10 @@ Marketing (`.mk`) is excluded and keeps Inter. Legacy classes on the auth screen
 
 | Component | Purpose |
 |---|---|
-| `PageHeader`, `CountBadge`, `PageContainer` | Page title row, count, standard padding/width |
-| `SectionCard` | Module container (`solid` / `glass` / `ai` variants; icon, description, link, actions, footer) |
-| `MetricCard` | KPI tile (value, delta, trend, tone, optional drill-down) — no charts |
+| `PageHeader`, `CountBadge`, `PageContainer` | Page hero (`variant="hero"` default: area-tinted `bp-hero` panel + eyebrow + clay scene on lg+; `"plain"` for a bare title row), count, standard padding/width |
+| `AreaArt` | `useArea()`, `AreaEyebrow` (area icon + nav group pill), `AreaScene` (per-area clay objects for heroes) |
+| `SectionCard` | Module container (`solid` / `glass` / `ai` variants; icon sits on an area-tinted tile, description, link, actions, footer) |
+| `MetricCard` | KPI tile (value, delta, trend, tone, optional `area` colouring, optional drill-down) — no charts |
 | `Chips` | `Chip` + `HealthChip`, `PriorityChip`, `PriorityBars`, `TaskStatusChip`, `ProjectStatusChip`, `ClientStatusChip`, `DocumentStatusChip`, `ExternalBadge` |
 | `UserAvatar`, `AvatarStack`, `PersonLabel` | People. External collaborators get a gold ring + label. |
 | `ClientLogo` | Tinted initials tile per client tone |
@@ -315,7 +330,7 @@ Generic over item type. Live cross-column preview, muted source card, valid-colu
 
 - **Types:** `src/types/index.ts` — `Client`, `Contact`, `Project`, `Milestone`, `Task`, `DocumentItem`, `ActivityItem` (with `clientId` for grouping), `AttentionItem`, `Deadline`, `Kpi`, `AutomationSummary`, `NotificationItem`, `Person` (`external` marks client-side people), AI types (`AIMessage`, `AIBlock`, `AICitation`, `AIProposedAction`, `AIScope`, `AIConversation`).
 - **Fixtures:** `lib/mock/people.ts`, `workspace.ts` (+ lookup helpers such as `getClient`, `tasksForProject`), `activity.ts`, `ai.ts` (`mockRespond`, suggestions, brief), `search.ts` (`searchAll`), `documents.ts` (pages, versions), `automations.ts` (workflows, runs, node library), `organization.ts` (team, roles/permissions, plans, usage, invoices, integrations, sessions), `reports.ts` (report series).
-- **Pass 3 fixtures:** `marketing.ts` (capabilities, workflow, comparison rows, FAQs), `portal.ts` (viewer, deliverables, client-visible activity, messages), `admin.ts` (orgs, platform KPIs, MRR/AI series, ops health, failed jobs, AI generations).
+- **Pass 3 fixtures:** `marketing.ts` (feature panels, placeholder customer logos/stats/testimonials, grouped pricing comparison, FAQs), `portal.ts` (viewer, deliverables, client-visible activity, messages), `admin.ts` (orgs, platform KPIs, MRR/AI series, ops health, failed jobs, AI generations).
 - **More types:** `Automation`, `AutomationNode`, `AutomationEdge`, `AutomationRun`, `TeamMember`, `Role`, `Plan`, `Invoice`, `UsageMeterData`, `Integration`, `Session`, `DocumentPage`, `DocumentVersion`.
 - **Where to swap:**
   1. `app/**/page.tsx` — replace mock imports with fetches; keep the prop shapes.

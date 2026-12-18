@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { poppins, instrumentSans, geistMono, inter } from "./ui/fonts";
+import { poppins, instrumentSans, geistMono, fraunces, spaceMono } from "./ui/fonts";
 import AppProviders from "@/app/components/providers/AppProviders";
 
 export const metadata: Metadata = {
@@ -13,7 +13,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${poppins.variable} ${instrumentSans.variable} ${geistMono.variable} ${inter.variable} h-full antialiased`}
+      className={`${poppins.variable} ${instrumentSans.variable} ${geistMono.variable} ${fraunces.variable} ${spaceMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <AppProviders>{children}</AppProviders>

@@ -39,14 +39,24 @@ export const SectionCard = ({
   children,
   as: Tag = "section",
 }: SectionCardProps) => (
-  <Tag className={cn("flex min-w-0 flex-col rounded-lg text-card-foreground", variants[variant], className)}>
+  <Tag className={cn("flex min-w-0 flex-col rounded-xl text-card-foreground", variants[variant], className)}>
     <header className="flex items-start justify-between gap-3 px-4 pt-4 pb-3">
-      <div className="min-w-0">
-        <h2 className="flex items-center gap-1.5 font-heading text-[0.9rem] font-semibold text-heading">
-          {Icon && <Icon className={cn("size-4.5 shrink-0", variant === "ai" ? "text-ai" : "text-primary-blue dark:text-info")} aria-hidden />}
-          <span className="truncate">{title}</span>
-        </h2>
-        {description && <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>}
+      <div className="flex min-w-0 items-start gap-2.5">
+        {Icon && (
+          // Icon on a tile in the area's tint (gold for AI modules)
+          <span
+            className={cn(
+              "grid size-7 shrink-0 place-items-center rounded-lg",
+              variant === "ai" ? "bg-ai/16 text-ai" : "bg-area-chip text-area-ink",
+            )}
+          >
+            <Icon className="size-4" aria-hidden />
+          </span>
+        )}
+        <div className="min-w-0">
+          <h2 className="truncate pt-0.5 font-heading text-[0.92rem] font-semibold text-heading">{title}</h2>
+          {description && <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>}
+        </div>
       </div>
       <div className="flex shrink-0 items-center gap-1">
         {actions}

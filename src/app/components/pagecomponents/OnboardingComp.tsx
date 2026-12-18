@@ -29,6 +29,7 @@ import {
 } from "@/app/components/generalUIcomp/LoadingButton";
 import Logo from "@/app/components/elements/Logo";
 import { cn } from "@/lib/utils";
+import { AuthBackdropSoft, SoftCardFrame } from "@/app/components/marketing/AuthBackdrop";
 import { onboard, validateOnboardNavigation } from "@/actions/auth-actions";
 
 
@@ -382,7 +383,7 @@ const OnboardingComp = ({ firstName }: { firstName?: string }) => {
               onChange={(e) =>
                 setClient({ ...client, company: e.target.value })
               }
-              placeholder="Globex Corporation"
+              placeholder="Harborview Insurance"
               className="h-10"
             />
           </Field>
@@ -520,7 +521,8 @@ const OnboardingComp = ({ firstName }: { firstName?: string }) => {
   );
 
   return (
-    <div className="app-canvas flex min-h-screen flex-col">
+    <div className="app-canvas mk-art relative isolate flex min-h-dvh w-full min-w-0 flex-col overflow-x-clip">
+      <AuthBackdropSoft />
       <header className="flex items-center justify-between px-4 py-4 md:px-8">
         <Logo className="text-xl" />
        
@@ -532,7 +534,8 @@ const OnboardingComp = ({ firstName }: { firstName?: string }) => {
           </p>
         )}
         <StepIndicator step={step} />
-        <div className="surface mt-6 w-full max-w-lg overflow-hidden rounded-xl p-6 elev-2">
+        <SoftCardFrame variant="onboarding" className="mt-8 max-w-lg">
+        <div className="surface w-full min-w-0 overflow-hidden rounded-xl p-5 elev-2 sm:p-6">
           <AnimatePresence mode="wait" custom={dir} initial={false}>
             {panel}
           </AnimatePresence>
@@ -562,6 +565,7 @@ const OnboardingComp = ({ firstName }: { firstName?: string }) => {
             </div>
           </div>
         </div>
+        </SoftCardFrame>
       </main>
     </div>
   );

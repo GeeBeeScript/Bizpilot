@@ -25,7 +25,7 @@ export const SkeletonCard = ({
   lines?: number;
 }) => (
   <div
-    className={cn("surface space-y-3 rounded-lg p-4", className)}
+    className={cn("surface space-y-3 rounded-xl p-4", className)}
     aria-hidden
   >
     <div className="flex items-center justify-between">
@@ -67,7 +67,7 @@ export const SkeletonMetricRow = ({ count = 5 }: { count?: number }) => (
     aria-hidden
   >
     {Array.from({ length: count }).map((_, i) => (
-      <div key={i} className="glass space-y-2 rounded-lg px-4 py-3.5">
+      <div key={i} className="glass space-y-2 rounded-xl px-4 py-3.5">
         <Skeleton className="h-3 w-24" />
         <Skeleton className="h-6 w-16" />
         <Skeleton className="h-2.5 w-20" />
@@ -79,12 +79,14 @@ export const SkeletonMetricRow = ({ count = 5 }: { count?: number }) => (
 /** Generic page skeleton used by route-level loading.tsx */
 export const PageSkeleton = () => (
   <div className="space-y-6" role="status" aria-label="Loading page">
-    <div className="space-y-2">
-      <Skeleton className="h-6 w-48" />
-      <Skeleton className="h-3.5 w-72" />
+    {/* Same footprint as the PageHeader hero, so nothing jumps when the page arrives */}
+    <div className="bp-hero space-y-3 rounded-2xl px-5 py-5 sm:px-6 md:py-6">
+      <Skeleton className="h-5 w-20 rounded-full" />
+      <Skeleton className="h-7 w-48" />
+      <Skeleton className="h-3.5 w-full max-w-72" />
     </div>
     <SkeletonMetricRow count={4} />
-    <div className="surface rounded-lg">
+    <div className="surface rounded-xl">
       <SkeletonRows rows={7} />
     </div>
   </div>
@@ -96,6 +98,6 @@ export const RouteProgress = () => (
     className="pointer-events-none fixed inset-x-0 top-0 z-50 h-0.5 overflow-hidden"
     aria-hidden
   >
-    <div className="h-full w-1/2 origin-left animate-route rounded-full bg-linear-to-r from-primary-blue via-primary-gold to-primary-blue" />
+    <div className="h-full w-1/2 origin-left animate-route rounded-full bg-linear-to-r from-area via-primary-gold to-area" />
   </div>
 );

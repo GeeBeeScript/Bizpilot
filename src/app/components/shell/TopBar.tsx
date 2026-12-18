@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import Link from "@/app/components/shell/AppLink";
+import { usePathname, useRouter } from "@/app/components/shell/AppLink";
 import { useState } from "react";
 import {
   BookOpen,

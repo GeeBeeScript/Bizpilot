@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/app/components/shell/AppLink";
 import { AnimatePresence, motion } from "motion/react";
 import {
   AtSign,
@@ -16,7 +16,7 @@ import {
   UserGroup,
   type LucideIcon,
 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/app/components/shell/AppLink";
 import { Button, buttonVariants } from "@/app/components/ui/button";
 import { Switch } from "@/app/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/app/components/ui/tabs";
@@ -116,7 +116,7 @@ const NotificationsPageComp = ({
         </label>
       </div>
 
-      <div className="surface overflow-hidden rounded-lg">
+      <div className="surface overflow-hidden rounded-xl">
         {shown.length === 0 ? (
           <EmptyState
             icon={BellOff}

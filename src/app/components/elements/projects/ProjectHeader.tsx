@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/app/components/shell/AppLink";
+import { useRouter } from "@/app/components/shell/AppLink";
 import {
   Brain,
   CalendarClock,
@@ -43,7 +43,7 @@ import { cn } from "@/lib/utils";
 import { useViewer } from "@/context/viewerContext";
 import { useQuickCreate } from "@/context/quickCreateContext";
 import { can } from "@/server/auth/permissions";
-import { archiveProjectAction } from "@/actions/project-actions";
+import { archiveProjectAction } from "@/app/components/demo/actions";
 import type { Client, Project } from "@/types";
 
 type Props = {
@@ -86,7 +86,7 @@ export const ProjectHeader = ({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+      <div className="bp-hero relative isolate flex flex-col gap-4 overflow-hidden rounded-2xl px-5 py-5 sm:px-6 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0 space-y-1.5">
           <Link
             href={`/u/clients/${p.client.id}`}
@@ -165,7 +165,7 @@ export const ProjectHeader = ({
       </div>
 
       {/* Key facts strip */}
-      <div className="glass grid gap-4 rounded-lg px-4 py-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="glass grid gap-4 rounded-xl px-4 py-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-1.5 sm:col-span-2 lg:col-span-1">
           <p className="text-[0.7rem] font-medium text-muted-foreground">
             Progress

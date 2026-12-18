@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/app/components/shell/AppLink";
 import { useTheme } from "next-themes";
 import {
   AlertTriangle,
@@ -818,7 +818,7 @@ export const IntegrationSettings = ({
     notify.success(msg, { onUndo: () => setItems(prev) });
   };
   const Card = ({ i }: { i: Integration }) => (
-    <article className="surface flex flex-col gap-3 rounded-lg p-4">
+    <article className="surface flex flex-col gap-3 rounded-xl p-4">
       <div className="flex items-start gap-3">
         <span className="grid size-9 shrink-0 place-items-center rounded-md bg-muted font-heading text-sm font-bold text-heading">
           {i.name[0]}
@@ -888,7 +888,7 @@ export const IntegrationSettings = ({
             ))}
           </div>
         ) : (
-          <div className="surface rounded-lg">
+          <div className="surface rounded-xl">
             <EmptyState
               compact
               icon={Plug}

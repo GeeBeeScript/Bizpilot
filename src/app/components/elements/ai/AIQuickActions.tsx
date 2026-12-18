@@ -53,7 +53,7 @@ export const AIQuickActions = ({
   const current = actions.find((a) => a.id === running);
 
   return (
-    <div className={cn("glass-ai rounded-lg p-3.5", className)}>
+    <div className={cn("glass-ai rounded-xl p-3.5", className)}>
       <div className="mb-2.5 flex items-center justify-between gap-2">
         <span className="flex items-center gap-2 text-sm font-semibold text-heading">
           <AIMark size="xs" /> BizPilot AI

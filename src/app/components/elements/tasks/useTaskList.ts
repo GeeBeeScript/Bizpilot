@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { updateTaskAction } from "@/actions/task-actions";
+import { useRouter } from "@/app/components/shell/AppLink";
+import { updateTaskAction } from "@/app/components/demo/actions";
 import { notify } from "@/lib/notify";
 import type { Task } from "@/types";
 

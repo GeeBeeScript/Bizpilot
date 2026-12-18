@@ -58,7 +58,7 @@ export const InternalNotes = ({ initial = seed }: { initial?: Note[] }) => {
       </div>
 
       <form
-        className="surface rounded-lg p-3"
+        className="surface rounded-xl p-3"
         onSubmit={(e) => {
           e.preventDefault();
           if (!draft.trim()) return;

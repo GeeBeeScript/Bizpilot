@@ -360,7 +360,7 @@ const ProjectWorkspaceComp = ({
               onTasksChange={setTasks}
             />
           ) : (
-            <div className="surface rounded-lg">
+            <div className="surface rounded-xl">
               <EmptyState
                 icon={GanttChart}
                 title="Nothing to schedule yet"
@@ -410,7 +410,7 @@ const ProjectWorkspaceComp = ({
         </TabsContent>
 
         <TabsContent value="activity">
-          <div className="surface rounded-lg p-2">
+          <div className="surface rounded-xl p-2">
             <ActivityFeed items={activity} variant="timeline" />
           </div>
         </TabsContent>

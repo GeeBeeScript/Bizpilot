@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/app/components/shell/AppLink";
 import { useEdgesState, useNodesState, type Edge } from "@xyflow/react";
 import { AnimatePresence, motion } from "motion/react";
 import {
@@ -207,14 +207,15 @@ const AutomationBuilderComp = ({ automation, runs, isNew }: Props) => {
         ]}
       />
 
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      {/* Compact hero: the canvas below needs the height */}
+      <div className="bp-hero relative isolate flex flex-col gap-4 overflow-hidden rounded-2xl px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0 space-y-1.5">
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
             aria-label="Automation name"
             placeholder="Untitled automation"
-            className="w-full rounded-md bg-transparent font-heading text-xl font-semibold tracking-tight text-heading outline-none hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/40 md:text-[1.4rem]"
+            className="w-full rounded-md bg-transparent font-heading text-xl font-semibold tracking-tight text-heading outline-none hover:bg-card/60 focus-visible:bg-card/80 focus-visible:ring-2 focus-visible:ring-area/40 md:text-[1.4rem]"
           />
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <Chip tone={active ? "success" : "neutral"} dot>
@@ -273,12 +274,12 @@ const AutomationBuilderComp = ({ automation, runs, isNew }: Props) => {
         <TabsContent value="workflow">
           <div className="relative grid h-[calc(100dvh-var(--topbar-h)-15rem)] min-h-[30rem] gap-3 lg:grid-cols-[15rem_minmax(0,1fr)]">
             <aside
-              className="glass hidden overflow-y-auto rounded-lg scrollbar-thin lg:block"
+              className="glass hidden overflow-y-auto rounded-xl scrollbar-thin lg:block"
               aria-label="Step library"
             >
               <NodePalette onAdd={addNode} hasTrigger={hasTrigger} />
             </aside>
-            <div className="surface relative overflow-hidden rounded-lg">
+            <div className="surface relative overflow-hidden rounded-xl">
               <WorkflowCanvas
                 nodes={nodes}
                 edges={edges}
@@ -291,7 +292,7 @@ const AutomationBuilderComp = ({ automation, runs, isNew }: Props) => {
 
               {nodes.length === 0 && (
                 <div className="pointer-events-none absolute inset-0 grid place-items-center">
-                  <div className="glass max-w-xs rounded-lg p-5 text-center">
+                  <div className="glass max-w-xs rounded-xl p-5 text-center">
                     <Zap
                       className="mx-auto mb-2 size-6 text-info"
                       aria-hidden

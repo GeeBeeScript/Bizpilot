@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/app/components/shell/AppLink";
 import { Diamond, Ellipsis, Plus } from "lucide-react";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
@@ -41,7 +41,7 @@ import {
   createMilestoneAction,
   deleteMilestoneAction,
   updateMilestoneAction,
-} from "@/actions/milestone-actions";
+} from "@/app/components/demo/actions";
 import { formatLongDate } from "@/lib/date";
 import { notify } from "@/lib/notify";
 import { cn } from "@/lib/utils";

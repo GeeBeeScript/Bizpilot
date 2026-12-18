@@ -180,7 +180,7 @@ const BillingPageComp = ({
 
         <TabsContent value="overview" className="space-y-5">
           <div className="grid gap-4 lg:grid-cols-3">
-            <section className="glass-ai space-y-3 rounded-lg p-5 lg:col-span-2">
+            <section className="glass-ai space-y-3 rounded-xl p-5 lg:col-span-2">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="text-xs font-medium text-muted-foreground">
                   Current plan
@@ -471,7 +471,7 @@ const BillingPageComp = ({
               </Button>
             )}
             empty={
-              <div className="surface rounded-lg">
+              <div className="surface rounded-xl">
                 <EmptyState
                   icon={Receipt}
                   title="No invoices yet"

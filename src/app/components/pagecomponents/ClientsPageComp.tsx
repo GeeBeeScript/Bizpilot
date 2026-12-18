@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/app/components/shell/AppLink";
+import { useRouter } from "@/app/components/shell/AppLink";
 import {
   Archive,
   Columns3,
@@ -57,7 +57,7 @@ import { ClientFormDrawer } from "@/app/components/elements/create/ClientFormDra
 import {
   archiveClientAction,
   updateClientAction,
-} from "@/actions/client-actions";
+} from "@/app/components/demo/actions";
 import { useQuickCreate } from "@/context/quickCreateContext";
 import { timeAgo } from "@/lib/date";
 import { notify } from "@/lib/notify";
@@ -304,13 +304,13 @@ const ClientsPageComp = ({
   const body = () => {
     if (demo === "loading")
       return (
-        <div className="surface rounded-lg">
+        <div className="surface rounded-xl">
           <SkeletonRows rows={8} />
         </div>
       );
     if (demo === "error")
       return (
-        <div className="surface rounded-lg">
+        <div className="surface rounded-xl">
           <ErrorState
             onRetry={() => router.replace("/u/clients")}
             reference="ERR-CLI-500"
@@ -319,7 +319,7 @@ const ClientsPageComp = ({
       );
     if (clients.length === 0)
       return (
-        <div className="surface rounded-lg">
+        <div className="surface rounded-xl">
           <EmptyState
             icon={UserGroup}
             title="No clients yet"
@@ -352,7 +352,7 @@ const ClientsPageComp = ({
         onSelectedChange={setSelected}
         rowHref={(c) => `/u/clients/${c.id}`}
         empty={
-          <div className="surface rounded-lg">
+          <div className="surface rounded-xl">
             <NoResults
               query={search}
               onClear={() => {

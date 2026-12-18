@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/app/components/shell/AppLink";
+import { useRouter } from "@/app/components/shell/AppLink";
 import {
   CalendarClock,
   CircleCheck,
@@ -27,7 +27,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/app/components/ui/alert-dialog";
-import { createTaskAction, deleteTaskAction } from "@/actions/task-actions";
+import { createTaskAction, deleteTaskAction } from "@/app/components/demo/actions";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -74,7 +74,7 @@ const aiActions: AIQuickAction[] = [
         type: "recommended",
         title: "Implementation plan",
         items: [
-          "Confirm required OAuth scopes with Globex IT",
+          "Confirm required OAuth scopes with Harborview IT",
           "Stub the auth client behind an interface",
           "Add contract tests against the sandbox",
           "Swap in real credentials and run smoke tests",

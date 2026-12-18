@@ -114,7 +114,7 @@ export const RunHistory = ({ runs }: { runs: AutomationRun[] }) => {
         getRowId={(r) => r.id}
         onRowClick={setOpen}
         empty={
-          <div className="surface rounded-lg">
+          <div className="surface rounded-xl">
             <EmptyState
               icon={History}
               title="No runs yet"

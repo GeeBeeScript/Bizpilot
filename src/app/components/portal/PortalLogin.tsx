@@ -9,6 +9,7 @@ import Logo from "@/app/components/elements/Logo";
 import { ClientLogo } from "@/app/components/generalUIcomp/ClientLogo";
 import { UserAvatar } from "@/app/components/generalUIcomp/UserAvatar";
 import { cn } from "@/lib/utils";
+import { AuthBackdropSoft, SoftCardFrame } from "@/app/components/marketing/AuthBackdrop";
 import type { Client, Person } from "@/types";
 
 /** Client portal sign in (§25.1) — same card language as the main sign-in, plus invitation context */
@@ -54,8 +55,9 @@ const PortalLogin = ({
   };
 
   return (
-    <section className="flex min-h-screen flex-col">
-      <nav className="w-full border-b border-b-ring">
+    <section className="mk-art relative isolate flex min-h-dvh w-full min-w-0 flex-col overflow-x-clip">
+      <AuthBackdropSoft />
+      <nav className="w-full border-b border-b-ring bg-background/60 backdrop-blur-md">
         <div className="mx-auto flex max-w-300 items-center justify-between px-4 py-2">
           <Logo className="text-2xl rounded-md px-3 py-2 bg-gray-100 dark:bg-muted" />
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -63,8 +65,9 @@ const PortalLogin = ({
           </span>
         </div>
       </nav>
-      <div className="flex-1 content-center bg-amber/5 py-6 font-noto">
-        <div className="mx-auto w-fit rounded-lg border border-primary bg-background px-3 py-5 max-sm:max-w-[85%] max-sm:min-w-[75%] sm:max-w-md sm:min-w-[40%]">
+      <div className="flex-1 content-center px-4 py-12 font-noto sm:py-16">
+        <SoftCardFrame variant="portal" className="max-w-md">
+        <div className="w-full min-w-0 rounded-lg border border-primary bg-background px-3 py-5 shadow-[0_2px_6px_rgba(18,35,60,0.04),0_18px_44px_rgba(18,35,60,0.08)] sm:px-5">
           {/* Invitation context */}
           <div className="mb-5 flex items-center gap-3 rounded-md bg-muted/60 p-3">
             <ClientLogo client={client} />
@@ -195,6 +198,7 @@ const PortalLogin = ({
             </form>
           )}
         </div>
+        </SoftCardFrame>
       </div>
     </section>
   );

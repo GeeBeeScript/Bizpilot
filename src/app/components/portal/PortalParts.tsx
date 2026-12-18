@@ -252,7 +252,7 @@ export const PortalProjectCard = ({
 }) => (
   <Link
     href={`/portal/projects/${p.id}`}
-    className="surface group/pp flex flex-col gap-3 rounded-lg p-4 transition-all duration-150 hover:lift"
+    className="surface group/pp flex flex-col gap-3 rounded-xl p-4 transition-all duration-150 hover:lift"
   >
     <div className="flex items-start justify-between gap-2">
       <h3 className="font-heading font-semibold text-heading group-hover/pp:text-primary">

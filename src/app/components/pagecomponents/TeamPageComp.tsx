@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/app/components/shell/AppLink";
 import {
   Check,
   ClipboardCheck,
@@ -58,7 +58,7 @@ import {
   resendInviteAction,
   revokeInviteAction,
   setMemberStatusAction,
-} from "@/actions/team-actions";
+} from "@/app/components/demo/actions";
 import { announceInvite } from "@/lib/inviteLink";
 import { dueLabel, isOverdue, timeAgo } from "@/lib/date";
 import { notify } from "@/lib/notify";
@@ -343,7 +343,7 @@ const TeamPageComp = ({
       />
 
       {members.length <= 1 && demo === "empty" ? (
-        <div className="surface rounded-lg">
+        <div className="surface rounded-xl">
           <EmptyState
             icon={UsersRound}
             title="It's just you so far"
@@ -356,7 +356,7 @@ const TeamPageComp = ({
           />
         </div>
       ) : rows.length === 0 ? (
-        <div className="surface rounded-lg">
+        <div className="surface rounded-xl">
           <NoResults
             query={search}
             onClear={() => {

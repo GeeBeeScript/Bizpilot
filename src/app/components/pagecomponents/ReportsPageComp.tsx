@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/app/components/shell/AppLink";
 import {
   BrainCircuit,
   Calendar,
@@ -629,7 +629,7 @@ const ReportsPageComp = (d: Props) => {
               blocks={[
                 {
                   type: "paragraph",
-                  text: "Revenue grew 41% over 12 months and has plateaued for the last quarter at about $67–69k per month [1]. Globex accounts for 32% of monthly revenue — healthy, but concentrated.",
+                  text: "Revenue grew 41% over 12 months and has plateaued for the last quarter at about $67–69k per month [1]. Harborview accounts for 32% of monthly revenue — healthy, but concentrated.",
                 },
                 {
                   type: "found",
@@ -643,8 +643,8 @@ const ReportsPageComp = (d: Props) => {
                   type: "recommended",
                   items: [
                     "Rebalance James's work to Daniel and Tom before the Customer Portal UAT",
-                    "Open a scope conversation with Acme on Storefront budget",
-                    "Schedule renewal check-ins for Umbrella Health and Globex",
+                    "Open a scope conversation with Brightline on Storefront budget",
+                    "Schedule renewal check-ins for Meridian Health and Harborview",
                   ],
                 },
               ]}

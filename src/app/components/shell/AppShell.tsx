@@ -4,7 +4,9 @@ import { SidebarProvider } from "@/context/sidebarContext";
 import { BreadcrumbProvider } from "@/context/breadcrumbContext";
 import { QuickCreateProvider } from "@/context/quickCreateContext";
 import { ShellVariantProvider } from "@/context/shellContext";
-import type { ShellVariant } from "./nav";
+import { areaFor, type ShellVariant } from "./nav";
+import { usePathname } from "@/app/components/shell/AppLink";
+import "../marketing/art.css";
 import AppSidebar from "./AppSidebar";
 import TopBar from "./TopBar";
 import MobileNav from "./MobileNav";
@@ -20,6 +22,23 @@ const NO_OPTIONS: OrgOptions = { clients: [], projects: [], members: [] };
  * The viewport never scrolls; only <main id="content"> does. The sidebar and top bar
  * therefore stay fixed, and the glass top bar sits over the content scrolling beneath it.
  */
+/** The scrolling content region. data-area colours everything inside by the current section. */
+const Content = ({ children }: { children: React.ReactNode }) => {
+  const pathname = usePathname();
+  return (
+    <main
+      id="content"
+      data-area={areaFor(pathname)}
+      className="h-full overflow-y-auto overscroll-contain pt-(--topbar-h) scrollbar-thin [scroll-padding-top:calc(var(--topbar-h)+1rem)] max-md:pb-16"
+    >
+      {/* Re-keyed per route so each page eases in */}
+      <div key={pathname} className="bp-page-in">
+        {children}
+      </div>
+    </main>
+  );
+};
+
 const AppShell = ({ children, defaultSidebarOpen, variant = "app", viewer, options = NO_OPTIONS }: { children: React.ReactNode; defaultSidebarOpen: boolean; variant?: ShellVariant, viewer: Viewer; options?: OrgOptions }) => (
   <ViewerProvider value={viewer}>
   <OrgOptionsProvider value={options}>
@@ -27,16 +46,11 @@ const AppShell = ({ children, defaultSidebarOpen, variant = "app", viewer, optio
   <SidebarProvider defaultOpen={defaultSidebarOpen}>
     <BreadcrumbProvider>
       <QuickCreateProvider>
-        <div className="app-canvas flex h-dvh w-full overflow-hidden">
+        <div className="app-canvas mk-art flex h-dvh w-full overflow-hidden">
           <AppSidebar />
           <div className="relative flex min-w-0 flex-1 flex-col">
             <TopBar />
-            <main
-              id="content"
-              className="h-full overflow-y-auto overscroll-contain pt-(--topbar-h) scrollbar-thin [scroll-padding-top:calc(var(--topbar-h)+1rem)] max-md:pb-16"
-            >
-              {children}
-            </main>
+            <Content>{children}</Content>
           </div>
         </div>
         <MobileNav />

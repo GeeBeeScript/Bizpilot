@@ -63,7 +63,7 @@ export const TaskCalendar = ({
     .sort((a, b) => +new Date(a.dueDate) - +new Date(b.dueDate));
 
   return (
-    <div className="surface overflow-hidden rounded-lg">
+    <div className="surface overflow-hidden rounded-xl">
       <div className="flex items-center gap-2 border-b border-border px-4 py-2.5">
         <h3 className="font-heading text-sm font-semibold text-heading">
           {format(month, "MMMM yyyy")}

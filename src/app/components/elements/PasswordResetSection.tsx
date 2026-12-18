@@ -8,9 +8,9 @@ import { cn } from "@/lib/utils";
 import { notify } from "@/lib/notify";
 import { PasswordStrength } from "./PasswordStrength";
 
-const card = "w-fit max-sm:min-w-[70%] max-sm:max-w-[80%] sm:min-w-[40%] sm:max-w-md mx-auto py-5 px-3 rounded-lg border border-primary bg-background";
-const field = "flex items-center gap-2 px-2 border border-ring rounded-md transition-colors focus-within:ring-2 focus-within:ring-ring/30";
-const input = "w-full py-2 outline-none ring-0 border-0 bg-transparent font-normal";
+const card = "w-full max-w-md min-w-0 mx-auto py-6 px-4 sm:px-6 rounded-lg border border-primary bg-background/95 shadow-[0_2px_6px_rgba(18,35,60,0.05),0_24px_60px_rgba(18,35,60,0.12)] backdrop-blur-sm";
+const field = "flex min-w-0 items-center gap-2 px-2 border border-ring rounded-md transition-colors focus-within:ring-2 focus-within:ring-ring/30";
+const input = "w-full min-w-0 py-2 outline-none ring-0 border-0 bg-transparent font-normal";
 
 /** Password reset — request state (§10.4). Same card language as sign in / sign up. */
 export const ForgotPasswordSection = () => {

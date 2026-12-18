@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/app/components/shell/AppLink";
 import { AnimatePresence, motion } from "motion/react";
 import { FileText, RotateCw, X } from "lucide-react";
 import { Button } from "@/app/components/ui/button";
 import { ProgressBar } from "@/app/components/generalUIcomp/ProgressBar";
 import { StepProgress, type Step } from "@/app/components/loaders/StepProgress";
-import { completeUploadAction, requestUploadAction } from "@/actions/document-actions";
+import { completeUploadAction, requestUploadAction } from "@/app/components/demo/actions";
 import { validateDocument } from "@/lib/upload-validation";
 import { cn } from "@/lib/utils";
 

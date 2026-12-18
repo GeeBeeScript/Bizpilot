@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/app/components/shell/AppLink";
+import { useRouter } from "@/app/components/shell/AppLink";
 import {
   Activity,
   Building2,
@@ -481,7 +481,7 @@ export const AdminOrganizations = ({ orgs }: { orgs: AdminOrg[] }) => {
         ]}
       />
       {rows.length === 0 ? (
-        <div className="surface rounded-lg">
+        <div className="surface rounded-xl">
           {orgs.length ? (
             <NoResults
               query={search}
@@ -552,8 +552,8 @@ export const AdminOrgDetail = ({
           { label: org.name },
         ]}
       />
-      <div className="flex flex-wrap items-center gap-3">
-        <ClientLogo client={org} size="lg" />
+      <div className="bp-hero relative isolate flex flex-wrap items-center gap-3 overflow-hidden rounded-2xl px-5 py-5 sm:px-6">
+        <ClientLogo client={org} size="lg" className="shadow-[0_0_0_3px_var(--card),0_6px_16px_-6px_var(--area)]" />
         <div className="min-w-0 flex-1">
           <h1 className="font-heading text-xl font-semibold text-heading md:text-2xl">
             {org.name}
@@ -861,7 +861,7 @@ export const AIQuality = ({
           onRowClick={setOpen}
         />
       ) : (
-        <div className="surface rounded-lg">
+        <div className="surface rounded-xl">
           <NoResults onClear={() => setFilters({})} />
         </div>
       )}

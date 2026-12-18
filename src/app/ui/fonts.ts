@@ -1,4 +1,4 @@
-import { Geist_Mono, Inter, Instrument_Sans, Poppins } from "next/font/google";
+import { Geist_Mono, Instrument_Sans, Fraunces, Poppins, Space_Mono } from "next/font/google";
 
 /** Product display face: headings, top bar and every bold/semibold run of text */
 export const poppins = Poppins({
@@ -19,8 +19,17 @@ export const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-/** Marketing site typeface (Nimble-style public pages) */
-export const inter = Inter({
-  variable: "--font-inter",
+/** Marketing only: accent words inside headlines (soft, rounded italic serif: friendly but polished) */
+export const fraunces = Fraunces({
+  variable: "--font-fraunces",
   subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["opsz", "SOFT", "WONK"],
+});
+
+/** Marketing only: eyebrow labels, badges and small caps-style metadata */
+export const spaceMono = Space_Mono({
+  variable: "--font-space-mono",
+  subsets: ["latin"],
+  weight: ["400", "700"],
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/app/components/shell/AppLink";
 import { Check } from "lucide-react";
 import { Input } from "@/app/components/ui/input";
 import { Textarea } from "@/app/components/ui/textarea";
@@ -12,7 +12,7 @@ import {
   SidePanel,
 } from "@/app/components/generalUIcomp/SidePanel";
 import { LoadingButton } from "@/app/components/generalUIcomp/LoadingButton";
-import { createInviteAction } from "@/actions/team-actions";
+import { createInviteAction } from "@/app/components/demo/actions";
 import { announceInvite } from "@/lib/inviteLink";
 import { cn } from "@/lib/utils";
 

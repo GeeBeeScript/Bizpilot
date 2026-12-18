@@ -23,9 +23,9 @@ import type { AIConversation, AIMessage, AIScope } from "@/types";
 
 const scopes: AIScope[] = [
   { kind: "workspace", label: "All of The Cornucopia" },
-  { kind: "client", label: "Globex Corporation" },
-  { kind: "client", label: "Acme Retail" },
-  { kind: "project", label: "Globex Corporation / Customer Portal" },
+  { kind: "client", label: "Harborview Insurance" },
+  { kind: "client", label: "Brightline Retail" },
+  { kind: "project", label: "Harborview Insurance / Customer Portal" },
   { kind: "document", label: "Security Requirements.pdf" },
 ];
 

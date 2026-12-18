@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/app/components/shell/AppLink";
 import {
   Brain,
   Ellipsis,
@@ -35,7 +35,7 @@ import {
   AlertDialogTitle,
 } from "@/app/components/ui/alert-dialog";
 import { notify } from "@/lib/notify";
-import { archiveClientAction } from "@/actions/client-actions";
+import { archiveClientAction } from "@/app/components/demo/actions";
 import type { Client } from "@/types";
 
 type Props = {
@@ -84,9 +84,9 @@ export const ClientHeader = ({
 
   return (
     <>
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+      <div className="bp-hero relative isolate flex flex-col gap-4 overflow-hidden rounded-2xl px-5 py-5 sm:px-6 lg:flex-row lg:items-start lg:justify-between">
         <div className="flex min-w-0 items-start gap-4">
-          <ClientLogo client={c} size="lg" />
+          <ClientLogo client={c} size="lg" className="shadow-[0_0_0_3px_var(--card),0_6px_16px_-6px_var(--area)]" />
           <div className="min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="font-heading text-xl font-semibold tracking-tight text-heading md:text-[1.45rem]">

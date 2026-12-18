@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/app/components/shell/AppLink";
 import { CircleCheck, CircleX, Loader, RotateCw, Workflow } from "lucide-react";
 import { buttonVariants } from "@/app/components/ui/button";
 import { EmptyState } from "@/app/components/generalUIcomp/States";

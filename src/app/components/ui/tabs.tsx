@@ -25,7 +25,7 @@ function TabsList({ className, children, ...props }: TabsPrimitive.List.Props) {
       {...props}
     >
       {children}
-      <TabsPrimitive.Indicator className="absolute bottom-0 left-0 -z-10 h-0.5 w-(--active-tab-width) translate-x-(--active-tab-left) rounded-full bg-primary transition-all duration-200 ease-out" />
+      <TabsPrimitive.Indicator className="absolute bottom-0 left-0 -z-10 h-0.5 w-(--active-tab-width) translate-x-(--active-tab-left) rounded-full bg-area transition-all duration-200 ease-out" />
     </TabsPrimitive.List>
   )
 }

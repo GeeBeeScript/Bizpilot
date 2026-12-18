@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/app/components/shell/AppLink";
 import {
   CalendarDays,
   ClipboardCheck,
@@ -117,13 +117,13 @@ const TasksPageComp = ({
   const content = () => {
     if (demo === "loading")
       return (
-        <div className="surface rounded-lg">
+        <div className="surface rounded-xl">
           <SkeletonRows rows={8} />
         </div>
       );
     if (demo === "error")
       return (
-        <div className="surface rounded-lg">
+        <div className="surface rounded-xl">
           <ErrorState
             onRetry={() => router.replace("/u/tasks")}
             reference="ERR-TSK-500"
@@ -132,7 +132,7 @@ const TasksPageComp = ({
       );
     if (tasks.length === 0)
       return (
-        <div className="surface rounded-lg">
+        <div className="surface rounded-xl">
           <EmptyState
             icon={ClipboardCheck}
             title="No tasks yet"
@@ -147,7 +147,7 @@ const TasksPageComp = ({
       );
     if (rows.length === 0) {
       return search || Object.values(filters).some((v) => v.length) ? (
-        <div className="surface rounded-lg">
+        <div className="surface rounded-xl">
           <NoResults
             query={search}
             onClear={() => {
@@ -157,7 +157,7 @@ const TasksPageComp = ({
           />
         </div>
       ) : (
-        <div className="surface rounded-lg">
+        <div className="surface rounded-xl">
           <EmptyState
             icon={ClipboardCheck}
             title={

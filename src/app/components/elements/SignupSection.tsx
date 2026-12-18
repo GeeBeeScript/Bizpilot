@@ -60,11 +60,11 @@ const SignupSection = () => {
     console.log(signup)
   }
 
-  const field = "flex items-center gap-2 px-2 border border-ring rounded-md transition-colors focus-within:ring-2 focus-within:ring-ring/30";
-  const input = "w-full py-2 outline-none ring-0 border-0 bg-transparent font-normal";
+  const field = "flex min-w-0 items-center gap-2 px-2 border border-ring rounded-md transition-colors focus-within:ring-2 focus-within:ring-ring/30";
+  const input = "w-full min-w-0 py-2 outline-none ring-0 border-0 bg-transparent font-normal";
 
   return (
-    <div className="w-fit max-sm:min-w-[70%] max-sm:max-w-[80%] sm:min-w-[40%] mx-auto py-5 px-3 rounded-lg border border-primary bg-background">
+    <div className="w-full max-w-lg min-w-0 mx-auto py-6 px-4 sm:px-6 rounded-lg border border-primary bg-background/95 shadow-[0_2px_6px_rgba(18,35,60,0.05),0_24px_60px_rgba(18,35,60,0.12)] backdrop-blur-sm">
       <form action={signupHandler} className="w-full" onSubmit={onSubmit} noValidate>
         <h1 className="mb-4 text-2xl sm:text-2xl text-[#444] dark:text-foreground">
           {!urlParamsStatus && "Sign Up"}
@@ -74,7 +74,7 @@ const SignupSection = () => {
 
         <div>
           <div className="flex flex-col space-y-4">
-            <div className="my-2 grid grid-cols-2 gap-3">
+            <div className="my-2 grid grid-cols-1 min-[400px]:grid-cols-2 gap-3">
               <div className="flex flex-col space-y-3">
                 <label htmlFor="first">First name</label>
                 <div className={cn(field, show("first") && "border-danger")}>
@@ -144,8 +144,8 @@ const SignupSection = () => {
               </Button>
             </div>
 
-            <div className="w-full flex gap-5 justify-between items-center">
-              <Button type="button" className="flex-1 py-5 gap-3" onClick={() => notify.info("Redirecting to Google…")}>
+            <div className="w-full flex flex-wrap gap-3 sm:gap-5 justify-between items-center">
+              <Button type="button" className="flex-1 basis-32 py-5 gap-3" onClick={() => notify.info("Redirecting to Google…")}>
                 <Image
                   src="/icons/google-icon.svg"
                   alt="Google icon"
@@ -154,7 +154,7 @@ const SignupSection = () => {
                 />
                 <span>Google</span>
               </Button>
-              <Button type="button" className="flex-1 py-5 gap-3" onClick={() => notify.info("Redirecting to Microsoft…")}>
+              <Button type="button" className="flex-1 basis-32 py-5 gap-3" onClick={() => notify.info("Redirecting to Microsoft…")}>
                 <Image
                   src="/icons/microsoft-svg.svg"
                   alt="Microsoft icons"

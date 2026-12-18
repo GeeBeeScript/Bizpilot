@@ -124,7 +124,7 @@ export const ProjectTimeline = ({
   };
 
   return (
-    <div className="surface overflow-hidden rounded-lg">
+    <div className="surface overflow-hidden rounded-xl">
       <div className="overflow-x-auto scrollbar-thin">
         <div className="min-w-[56rem]">
           {/* Week header */}

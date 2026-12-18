@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/app/components/shell/AppLink";
 import {
   BrainCircuit,
   Ellipsis,
@@ -111,7 +111,8 @@ const DocumentViewerComp = ({
         ]}
       />
 
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      {/* Compact hero: the viewer below needs the height */}
+      <div className="bp-hero relative isolate flex flex-col gap-4 overflow-hidden rounded-2xl px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex min-w-0 items-center gap-3">
           <FileTypeIcon type={doc.kind} className="size-11 [&_svg]:size-5" />
           <div className="min-w-0">
@@ -222,7 +223,7 @@ const DocumentViewerComp = ({
           <DocumentPreview pages={pages} name={doc.name} />
         </div>
 
-        <aside className="surface flex min-h-0 flex-col rounded-lg xl:h-[calc(100dvh-var(--topbar-h)-12rem)]">
+        <aside className="surface flex min-h-0 flex-col rounded-xl xl:h-[calc(100dvh-var(--topbar-h)-12rem)]">
           <Tabs
             value={tab}
             onValueChange={(v) => setTab(v as string)}

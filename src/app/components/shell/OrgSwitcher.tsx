@@ -10,12 +10,12 @@ import {
   DropdownMenuTrigger,
 } from "@/app/components/ui/dropdown-menu";
 import { Check, ChevronsUpDown, Loader2, Plus, Settings } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/app/components/shell/AppLink";
 import { cn } from "@/lib/utils";
 import { notify } from "@/lib/notify";
 import { useViewer } from "@/context/viewerContext";
 import { useTransition } from "react";
-import { switchOrg } from "@/actions/org-actions";
+import { switchOrg } from "@/app/components/demo/actions";
 
 const OrgTile = ({
   initials,

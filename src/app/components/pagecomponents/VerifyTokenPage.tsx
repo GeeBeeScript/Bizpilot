@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CircleCheck, Loader2, OctagonX } from "lucide-react";
 import AuthNavigation from "../elements/AuthNav";
+import { AuthBackdropSoft, SoftCardFrame } from "../marketing/AuthBackdrop";
 import { notify } from "@/lib/notify";
 import { completeLogin, completeSignup, resendOTPandSetCookieAction } from "@/actions/auth-actions";
 
@@ -83,13 +84,15 @@ const VerifyTokenPageComp = ({ email, flow }: { email?: string; flow: "login" | 
   const expired = left === 0;
 
   return (
-    <section className="w-screen h-screen font-geist-mono text-[#444] dark:text-foreground flex flex-col">
+    <section className="mk-art relative isolate flex min-h-dvh flex-1 w-full min-w-0 flex-col overflow-x-clip font-geist-mono text-[#444] dark:text-foreground">
+      <AuthBackdropSoft />
       <AuthNavigation />
-      <div className="flex-1 w-full content-center">
-       <div className="w-fit flex flex-col items-start px-4 py-6 gap-3 max-sm:min-w-[70%] max-sm:max-w-[90%] sm:min-w-[40%] mx-auto bg-gray-200/70 dark:bg-muted/60">
+      <div className="flex-1 w-full content-center px-4 py-12 sm:py-16">
+       <SoftCardFrame variant="otp" className="max-w-md">
+       <div className="w-full max-w-md min-w-0 flex flex-col items-start px-4 py-6 sm:px-6 gap-3 mx-auto rounded-lg bg-gray-200/70 backdrop-blur-sm shadow-[0_2px_6px_rgba(18,35,60,0.04),0_18px_44px_rgba(18,35,60,0.08)] dark:bg-muted/60">
          <h1 className="font-bold text-xl">One-time Password</h1>
-        <p className="text-sm w-[80%]">A token was sent to, <span className="font-semibold">{email || "your email"}</span></p>
-        <form className="flex justify-between items-center w-[70%]" onSubmit={(e) => { e.preventDefault(); if (code.length === 6) verify(code); }}>
+        <p className="text-sm w-full sm:w-[80%]">A token was sent to, <span className="font-semibold wrap-anywhere">{email || "your email"}</span></p>
+        <form className="flex justify-between items-center w-full sm:w-[70%]" onSubmit={(e) => { e.preventDefault(); if (code.length === 6) verify(code); }}>
           <label htmlFor="otp" className="sr-only">6-digit code</label>
           <input
             id="otp"
@@ -103,7 +106,7 @@ const VerifyTokenPageComp = ({ email, flow }: { email?: string; flow: "login" | 
             aria-invalid={status === "invalid"}
             aria-describedby="otp-status"
             placeholder="e.g, 123456"
-            className={`py-3 px-2 border-b w-full outline-none ring-0 bg-transparent tracking-[0.3em] ${status === "invalid" ? "border-danger" : "border-primary-blue"}`}
+            className={`py-3 px-2 border-b w-full min-w-0 outline-none ring-0 bg-transparent tracking-[0.3em] ${status === "invalid" ? "border-danger" : "border-primary-blue"}`}
           />
         </form>
         <div id="otp-status" aria-live="polite" className="min-h-5 text-sm">
@@ -116,7 +119,7 @@ const VerifyTokenPageComp = ({ email, flow }: { email?: string; flow: "login" | 
             <div className="text-sm">
               {expired ? <span className="text-danger">Code expired</span> : <><span>Expires in</span> <span className="tabular-nums">{fmt(left)}</span></>}
             </div>
-            <div className="flex items-center gap-4 text-sm">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
               {sentAgo < RESEND_AFTER && !expired ? (
                 <span className="text-muted-foreground">Resend in {RESEND_AFTER - sentAgo}s</span>
               ) : (
@@ -126,6 +129,7 @@ const VerifyTokenPageComp = ({ email, flow }: { email?: string; flow: "login" | 
             </div>
         </div>
        </div>
+       </SoftCardFrame>
       </div>
     </section>
   );

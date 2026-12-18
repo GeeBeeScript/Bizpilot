@@ -1,247 +1,268 @@
 import Link from "next/link";
-import { BadgeCheck, ChevronDown, Download, EyeOff, Hash, Inbox, KeyRound, Lock, Mail, MessageSquareText, FileText, Network, ShieldCheck, Sparkles, Zap, Search, Check } from "lucide-react";
-import { GitTree } from "./GitTree";
-import { AIWindowMock, CommandPaletteMock, IntegrationsMock, RequestsMock, WorkspaceMock } from "./Mockups";
-import { faqs } from "@/lib/mock/marketing";
+import { ArrowRight, BookOpen, LifeBuoy, Quote, ShieldCheck } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { AICompanion } from "./AICompanion";
+import { CompanionOrb } from "./Companion";
+import { DEMO_HREF } from "./MarketingHeader";
+import { ControlSection } from "./ControlSection";
+import { scenes } from "./Scenes";
+import { Showcase } from "./Showcase";
+import { Hills } from "./Shapes";
+import { Bolt, Calendar, ContractDoc, Gear, TaskTile } from "./Objects";
+import { customerLogos, customerStats, panels, testimonials } from "@/lib/mock/marketing";
 
-const CheckItem = ({ children }: { children: React.ReactNode }) => (
-  <li><span className="mk-ok" aria-hidden><Check strokeWidth={3.2} /></span> <span>{children}</span></li>
-);
+/* ---------- Hero ---------- */
 
 const Hero = () => (
-  <section className="mk-hero">
-    <div className="mk-container mk-hero-copy" data-tree="hero-container">
-      <h1 className="mk-display-xl" data-tree="h1">The client workspace<br />built for&nbsp;AI.</h1>
-      <p className="mk-lede mk-hero-lede" data-tree="lede">
-        BizPilot is one workspace for clients, projects and documents, built to live alongside your AI. Ask about any client,
-        get an answer with sources, then approve the next step without breaking flow. No tool sprawl, no clutter.
+  <section className="mk-hero pb-20 sm:pb-28" aria-labelledby="hero-title">
+    <Hills className="mk-hills" />
+
+    {/* Right-hand cluster on large screens: the AI companion among the work it helps with (decorative) */}
+    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 hidden h-[640px] xl:block">
+      <div className="absolute right-[max(4%,calc(50%-600px))] top-[150px] h-[420px] w-[460px]">
+        <CompanionOrb size={170} track className="mk-bob absolute left-[34%] top-[26%]" />
+        <ContractDoc size={92} className="mk-bob-slow absolute left-[2%] top-[4%]" style={{ ["--r" as string]: "-9deg" }} />
+        <Calendar size={80} tone="peach" day="28" className="mk-bob absolute right-[2%] top-[2%]" style={{ ["--r" as string]: "8deg" }} />
+        <TaskTile size={112} tone="mint" className="mk-bob absolute left-[0%] bottom-[8%]" style={{ ["--r" as string]: "6deg" }} />
+        <Gear size={78} tone="blue" className="mk-bob-slow absolute right-[4%] bottom-[12%]" />
+        <Bolt size={44} className="mk-bob absolute right-[30%] bottom-[0%]" style={{ ["--r" as string]: "-10deg" }} />
+      </div>
+    </div>
+
+    <div className="mk-container relative text-center xl:text-left">
+      <h1 id="hero-title" data-reveal style={{ ["--i" as string]: 1 }} className="mk-h1 mx-auto max-w-[14ch] xl:mx-0">
+        Run your client work from <span className="mk-serif text-(--mk-blue)">one</span> place.
+      </h1>
+      <p data-reveal style={{ ["--i" as string]: 2 }} className="mk-lead mx-auto mt-6 max-w-[36rem] xl:mx-0">
+        Clients, projects, documents and automations in a single workspace, with an AI assistant that answers from
+        your own records and asks before it acts.
       </p>
-      <div className="mk-hero-cta" data-tree="cta">
-        <Link href="/signup" className="mk-btn mk-btn-primary mk-btn-lg mk-squircle"><Sparkles className="size-[18px]" aria-hidden /> Start free trial</Link>
-        <Link href="/pricing" className="mk-btn mk-btn-secondary mk-btn-lg mk-squircle">Plans from $29</Link>
+      <div data-reveal style={{ ["--i" as string]: 3 }} className="mt-8 flex flex-wrap justify-center gap-3 xl:justify-start">
+        <Link href="/signup" className="mk-btn mk-btn-ink mk-btn-lg">
+          Start free trial <ArrowRight className="mk-arrow" aria-hidden />
+        </Link>
+        <Link href={DEMO_HREF} className="mk-btn mk-btn-white mk-btn-lg">
+          Try demo
+        </Link>
       </div>
-      <p className="mk-hero-micro" data-tree="micro">Free 14-day trial · No card required · EU or US data regions · Cancel anytime</p>
-    </div>
-    <div className="mk-container-wide mk-hero-mockup" data-reveal>
-      <div className="mk-window-frame mk-hero-window" data-tree="window">
-        <WorkspaceMock />
-      </div>
-    </div>
-  </section>
-);
+      <p data-reveal style={{ ["--i" as string]: 4 }} className="mt-4 text-sm text-(--mk-text-3)">
+        14-day trial · No card required
+      </p>
 
-const CommandSection = () => (
-  <section id="workflow" className="mk-section mk-band" data-tree-feature>
-    <div className="mk-container-wide">
-      <header className="mk-section-head" data-reveal>
-        <h2 className="mk-display">Your entire business,<br />one command palette.</h2>
-        <p className="mk-lede mk-section-sub">
-          Press <kbd className="mk-kbd">⌘K</kbd> to jump to any client, project or document, or ask BizPilot AI straight in. Create tasks,
-          upload files, switch clients, find an invoice and much more, all without leaving the keyboard.
-        </p>
-      </header>
-      <div className="mk-palette-visual" data-reveal>
-        <CommandPaletteMock />
+      <div data-reveal style={{ ["--i" as string]: 5 }} className="mt-16 text-left">
+        <Showcase />
       </div>
     </div>
   </section>
 );
 
-const AISection = () => (
-  <section className="mk-section" data-tree-feature>
-    <div className="mk-container-wide">
-      <header className="mk-section-head" data-reveal>
-        <h2 className="mk-display">BizPilot AI already knows<br />the right client.</h2>
-        <p className="mk-lede mk-section-sub" style={{ maxWidth: "60ch" }}>
-          Ask from a client email, a Slack thread or a contract. BizPilot identifies the client and project and opens with the right
-          context already selected. AI proposes the next steps, then <kbd className="mk-kbd">⇧Tab</kbd> approves them. No copy-pasting.
-          No tab switching.
-        </p>
-      </header>
-      <div className="mk-ai-visual">
-        <div className="mk-ai-stage">
-          <div className="mk-chips">
-            <span className="mk-chip mk-chip-lg mk-squircle" style={{ ["--rot" as string]: "-9deg", ["--dur" as string]: "6.5s", top: "16%", left: -44, background: "#d97757" }}><Mail /></span>
-            <span className="mk-chip mk-chip-lg mk-squircle" style={{ ["--rot" as string]: "8deg", ["--dur" as string]: "7.5s", ["--delay" as string]: "-2.5s", top: "42%", right: -44, background: "#10a37f" }}><MessageSquareText /></span>
-            <span className="mk-chip mk-chip-lg mk-squircle" style={{ ["--rot" as string]: "-7deg", ["--dur" as string]: "8s", ["--delay" as string]: "-4.5s", bottom: -46, left: "30%", background: "linear-gradient(135deg,#4285f4,#9b72cb,#d96570)" }}><FileText /></span>
-          </div>
-          <div data-reveal><AIWindowMock /></div>
-        </div>
-      </div>
-    </div>
-  </section>
-);
+/* ---------- Social proof (pill logos mixed with stats, LaunchDarkly-style) ---------- */
 
-const IntegrationsSection = () => (
-  <section className="mk-section mk-band" data-tree-feature>
-    <div className="mk-container mk-split">
-      <div data-reveal>
-        <h2 className="mk-display-lg">Google, Slack and Stripe, built in.</h2>
-        <p className="mk-lede">
-          Work with the tools your team already lives in without breaking your flow. Calendar, files, messages and payments are part
-          of the same connected workspace as everything else in BizPilot.
-        </p>
-        <ul className="mk-check-list">
-          <CheckItem>Attach Drive files and Gmail threads to any client</CheckItem>
-          <CheckItem>Get approvals and alerts in Slack</CheckItem>
-          <CheckItem>Search invoices quickly from the <kbd className="mk-kbd">⌘K</kbd> command palette</CheckItem>
-          <CheckItem>Trigger automations when a payment fails</CheckItem>
-        </ul>
+const LogoStrip = () => {
+  const items = customerLogos.flatMap((l, i) => {
+    const stat = customerStats[i % customerStats.length];
+    return i % 3 === 1 ? [{ kind: "logo" as const, ...l }, { kind: "stat" as const, ...stat, key: `${stat.value}-${i}` }] : [{ kind: "logo" as const, ...l }];
+  });
+  const track = (hidden?: boolean) => (
+    <ul className="mk-marquee-track" aria-hidden={hidden || undefined}>
+      {items.map((it, i) =>
+        it.kind === "logo" ? (
+          <li key={`${it.name}-${i}`} className="mk-logo-pill">
+            <span className={cn("text-[1.15rem] tracking-tight", it.className)}>{it.name}</span>
+          </li>
+        ) : (
+          <li key={it.key} className={cn("mk-stat-pill", it.tone)}>
+            <span className="font-heading text-xl font-semibold tracking-tight">{it.value}</span>
+            <span className="text-[0.78rem] leading-tight opacity-80">{it.label}</span>
+          </li>
+        ),
+      )}
+    </ul>
+  );
+  return (
+    <section className="pt-4 pb-6" aria-label="Customers">
+      <p className="mk-mono mb-6 text-center text-(--mk-text-3)">Trusted by 2,000+ service teams</p>
+      <div className="mk-marquee">
+        {track()}
+        {track(true)}
       </div>
-      <div className="mk-integration mk-visual-first" data-reveal>
-        <IntegrationsMock />
-        <span className="mk-chip mk-chip-sm mk-squircle" style={{ ["--rot" as string]: "-8deg", ["--dur" as string]: "7s", top: -30, right: "17%", background: "#4a154b" }}><Hash /></span>
-        <span className="mk-chip mk-chip-sm mk-squircle" style={{ ["--rot" as string]: "-7deg", ["--dur" as string]: "8s", ["--delay" as string]: "-4s", left: "17%", bottom: -30, background: "#635bff", fontWeight: 800, fontSize: 28 }}>S</span>
-      </div>
-    </div>
-  </section>
-);
+    </section>
+  );
+};
 
-const RequestsSection = () => (
-  <section className="mk-section" data-tree-feature>
-    <div className="mk-container mk-split">
-      <div className="mk-integration mk-visual-first" data-reveal>
-        <RequestsMock />
-        <span className="mk-chip mk-chip-sm mk-squircle" style={{ ["--rot" as string]: "8deg", ["--dur" as string]: "7.5s", ["--delay" as string]: "-2s", top: "40%", left: -30, background: "#18181a" }}><Inbox /></span>
-      </div>
-      <div data-reveal>
-        <h2 className="mk-display-lg">Turn client requests into tasks.</h2>
-        <p className="mk-lede">Keep requests close to the work. Capture one from an email or the client portal, or pick an existing request and start a correctly scoped task from it.</p>
-        <ul className="mk-check-list">
-          <CheckItem>Capture requests without leaving BizPilot</CheckItem>
-          <CheckItem>Find an existing request from <kbd className="mk-kbd">⌘K</kbd></CheckItem>
-          <CheckItem>Create a task with the right project, owner and due date</CheckItem>
-        </ul>
-      </div>
-    </div>
-  </section>
-);
+/* ---------- Colour-blocked feature panels (Clay-style) ---------- */
 
-const stats = [
-  { icon: Zap, k: "Instant", v: "search across everything" },
-  { icon: Network, k: "Connected", v: "clients, projects, docs & AI" },
-  { icon: Search, k: "Grounded", v: "AI answers with sources" },
-  { icon: ShieldCheck, k: "Zero", v: "AI actions without approval" },
-];
-
-const StatsSection = () => (
-  <section className="mk-section mk-band" data-tree-feature>
-    <div className="mk-container mk-split">
-      <div className="mk-stat-grid" data-reveal>
-        {stats.map((s, i) => (
-          <div key={s.k} className="mk-stat" style={{ ["--i" as string]: i }}>
-            <s.icon className="size-6" strokeWidth={1.75} aria-hidden />
-            <span className="mk-stat-k">{s.k}</span>
-            <span className="mk-stat-v">{s.v}</span>
-          </div>
-        ))}
-      </div>
-      <div data-reveal>
-        <h2 className="mk-display-lg">Not five tools stitched together.</h2>
-        <p className="mk-lede">
-          BizPilot is one connected workspace, so clients, projects, documents and AI share the same data and nothing is copied between
-          tools. No sync jobs. No stale dashboards. Just open a client and everything&apos;s there.
-        </p>
-      </div>
-    </div>
-  </section>
-);
-
-const privacy = [
-  { icon: KeyRound, title: "Encrypted everywhere", body: "TLS in transit and AES-256 at rest, with keys managed per region." },
-  { icon: BadgeCheck, title: "Permission-aware AI", body: "AI only reads what the person asking can see. Nothing leaks across roles." },
-  { icon: EyeOff, title: "Client isolation", body: "Client contacts see only what you share. Internal notes never leave your team." },
-  { icon: Download, title: "Export anytime", body: "Your data is yours. Export everything as CSV and original files in one click." },
-];
-
-const PrivacySection = () => (
-  <section className="mk-section" data-tree-feature>
+const Panels = () => (
+  <section id="product" className="scroll-mt-24 pb-6" aria-labelledby="panels-title">
     <div className="mk-container">
-      <header className="mk-section-head" data-reveal>
-        <h2 className="mk-display">Your data stays yours.</h2>
-        <p className="mk-lede mk-section-sub">No training on your data. No surprises. Your clients see only what you choose to share.</p>
-      </header>
-      <div className="mk-feature-grid" data-reveal>
-        {privacy.map((c) => (
-          <div key={c.title} className="mk-cell">
-            <c.icon className="size-6" strokeWidth={1.6} aria-hidden />
-            <h3 className="mk-cell-title">{c.title}</h3>
-            <p className="mk-cell-body">{c.body}</p>
-          </div>
-        ))}
-      </div>
+      <h2 id="panels-title" data-reveal className="mk-h2 mx-auto mb-12 max-w-3xl text-center">
+        Everything your client work needs, <span className="mk-serif text-(--mk-blue)">in one place</span>.
+      </h2>
+      {panels.map((p) => {
+        const Scene = scenes[p.id];
+        return (
+          <article key={p.id} id={p.id} data-reveal className={cn("mk-panel scroll-mt-24", p.tone)} aria-labelledby={`${p.id}-title`}>
+            <div className="flex flex-col">
+              <p>
+                <span className="mk-eyebrow">{p.eyebrow}</span>
+              </p>
+              <h3 id={`${p.id}-title`} className="mk-h2 mt-6 max-w-[16ch]">
+                {p.title} <span className="mk-accent">{p.accent}</span>
+              </h3>
+              <p className="mt-5 max-w-md text-[1.02rem] text-(--mk-text-2)">{p.body}</p>
+              <ul className="mt-6 space-y-2 text-[0.95rem] text-(--mk-text-1)">
+                {p.points.map((pt) => (
+                  <li key={pt} className="flex gap-2.5">
+                    <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-(--tone-ink)" />
+                    {pt}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-auto pt-10">
+                <div className="mk-proof">
+                  <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-white font-heading text-sm font-semibold text-(--tone-ink) shadow-[inset_0_0_0_1px_var(--mk-line)]">
+                    {p.proof.company.slice(0, 1)}
+                  </span>
+                  <p>
+                    <b>{p.proof.company}</b> {p.proof.result}
+                  </p>
+                </div>
+                <div className="mt-6 flex flex-wrap gap-2.5">
+                  <Link href="/signup" className="mk-btn mk-btn-tone">
+                    Start free trial <ArrowRight className="mk-arrow" aria-hidden />
+                  </Link>
+                  <Link href={p.more.href} className="mk-btn mk-btn-white">
+                    {p.more.label}
+                  </Link>
+                </div>
+              </div>
+            </div>
+            <div className="mk-stage" aria-hidden>
+              <Scene />
+            </div>
+          </article>
+        );
+      })}
     </div>
   </section>
 );
 
-const PricingSection = () => (
-  <section className="mk-section mk-band" data-tree-end>
-    <div className="mk-container mk-pricing">
-      <div data-reveal>
-        <h2 className="mk-display-lg">Simple pricing.<br />Everything included.</h2>
-        <p className="mk-lede" style={{ marginTop: 20 }}>BizPilot AI, the client portal and automations on every team plan.</p>
+/* ---------- Testimonials ---------- */
+
+const Testimonials = () => (
+  <section className="mk-section overflow-hidden" aria-labelledby="quotes-title">
+    <div className="mk-container">
+      <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
+        <h2 id="quotes-title" data-reveal className="mk-h2 max-w-xl">
+          Hear from teams that <span className="mk-serif text-(--mk-blue)">run</span> on BizPilot.
+        </h2>
+        <Link href="/signup" className="mk-link">
+          Start your free trial <ArrowRight className="size-4" aria-hidden />
+        </Link>
       </div>
-      <div data-reveal>
-        <div className="mk-price-card mk-squircle">
-          <div className="mk-price-head"><span className="mk-price-amount">$99</span><span className="mk-price-term">per month</span></div>
-          <p className="mk-price-note">Growth plan · 20 team members · 10,000 AI credits · unlimited projects</p>
-          <div className="mk-price-actions">
-            <Link href="/signup?plan=growth" className="mk-btn mk-btn-primary mk-btn-lg mk-btn-block mk-squircle">Start your free trial</Link>
-            <Link href="/pricing" className="mk-btn mk-btn-secondary mk-btn-lg mk-btn-block mk-squircle">Or compare all plans</Link>
-          </div>
-          <p className="mk-price-guarantee"><Check className="size-4" aria-hidden /> 14-day free trial · cancel anytime</p>
-          <p className="mk-price-trust"><Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden /> <span>Secure checkout by Stripe · VAT &amp; sales tax handled · cards &amp; bank transfer</span></p>
+      <ul className="mk-scroller" aria-label="Customer stories">
+        {testimonials.map((t) => (
+          <li key={t.name} className={cn("mk-card flex flex-col p-7", t.tone)}>
+            <div className="flex items-center justify-between">
+              <span className="font-heading text-lg font-semibold tracking-tight">{t.company}</span>
+              <Quote className="size-6 text-(--tone-ink) opacity-60" aria-hidden />
+            </div>
+            <blockquote className="mt-5 flex-1 text-[1.05rem] leading-relaxed text-(--mk-text-1)">“{t.quote}”</blockquote>
+            <div className="mt-6 rounded-2xl bg-(--tone-bg) p-4 text-(--tone-ink)">
+              <p className="font-heading text-3xl font-semibold tracking-tight">{t.stat.value}</p>
+              <p className="text-sm">{t.stat.label}</p>
+            </div>
+            <p className="mt-5 text-sm">
+              <b className="font-semibold">{t.name}</b>
+              <span className="text-(--mk-text-3)"> · {t.role}</span>
+            </p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+);
+
+/* ---------- Resources ---------- */
+
+const resources = [
+  { href: "/docs", label: "Docs", title: "Get set up in an afternoon", body: "Guides for clients, projects, AI and automations.", icon: BookOpen, tone: "mk-tone-blue" },
+  { href: "/security", label: "Security", title: "How we protect your data", body: "Encryption, permissions, regions and audit trails.", icon: ShieldCheck, tone: "mk-tone-mint" },
+  { href: "/help", label: "Help center", title: "Answers when you need them", body: "Billing, accounts and a real person when you need one.", icon: LifeBuoy, tone: "mk-tone-peach" },
+];
+
+const Resources = () => (
+  <section className="pb-[clamp(72px,10vw,128px)]" aria-labelledby="res-title">
+    <div className="mk-container">
+      <h2 id="res-title" data-reveal className="mk-h2 mb-10 text-center">
+        Learn more about <span className="mk-serif text-(--mk-blue)">BizPilot</span>
+      </h2>
+      <ul className="grid gap-4 md:grid-cols-3">
+        {resources.map((r, i) => (
+          <li key={r.href} data-reveal style={{ ["--i" as string]: i }}>
+            <Link href={r.href} className={cn("mk-card mk-card-hover group flex h-full flex-col p-6", r.tone)}>
+              <span className="grid size-11 place-items-center rounded-xl bg-(--tone-bg) text-(--tone-ink)">
+                <r.icon className="size-5" aria-hidden />
+              </span>
+              <span className="mk-mono mt-6 text-(--mk-text-3)">{r.label}</span>
+              <span className="mk-h3 mt-2">{r.title}</span>
+              <span className="mt-2 text-(--mk-text-2)">{r.body}</span>
+              <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-(--tone-ink)">
+                Read more <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+);
+
+/* ---------- Closing call to action (shared with pricing) ---------- */
+
+export const FinalCTA = () => (
+  <section className="mk-container pb-[clamp(72px,10vw,128px)]" aria-labelledby="cta-title">
+    <div
+      data-reveal
+      className="relative overflow-hidden rounded-[clamp(24px,3vw,40px)] px-6 py-20 text-center text-white sm:px-12"
+      style={{ background: "radial-gradient(80% 90% at 50% 0%, #3a7fd0 0%, #1f4f84 48%, #0c2a4a 100%)" }}
+    >
+      <div aria-hidden className="mk-grid-bg absolute inset-0 opacity-[0.18]" />
+      <ContractDoc size={86} className="mk-bob-slow absolute top-12 left-[7%] hidden md:block" style={{ ["--r" as string]: "-8deg" }} />
+      <TaskTile size={104} tone="mint" className="mk-bob absolute bottom-12 left-[12%] hidden lg:block" />
+      <Gear size={80} tone="peach" className="mk-bob-slow absolute right-[9%] bottom-10 hidden md:block" />
+      <CompanionOrb size={110} track className="mk-bob absolute top-10 right-[10%] hidden lg:block" />
+      <div className="relative">
+        <h2 id="cta-title" className="mk-h2 mx-auto max-w-3xl text-white!">
+          Your whole client business, <span className="mk-serif text-[#f3dca6]">finally</span> in one place.
+        </h2>
+        <p className="mx-auto mt-5 max-w-lg text-[1.08rem] text-white/75">
+          Set up your workspace in minutes. Bring your clients, projects and documents with you.
+        </p>
+        <div className="mt-9 flex flex-wrap justify-center gap-3">
+          <Link href="/signup" className="mk-btn mk-btn-light mk-btn-lg">
+            Start free trial <ArrowRight className="mk-arrow" aria-hidden />
+          </Link>
+          <Link href="/pricing" className="mk-btn mk-btn-outline-dark mk-btn-lg">
+            See pricing
+          </Link>
         </div>
       </div>
     </div>
   </section>
 );
 
-const FAQSection = () => (
-  <section className="mk-section">
-    <div className="mk-container-prose">
-      <header className="mk-section-head mk-section-head-left" data-reveal>
-        <h2 className="mk-display">Frequently Asked Questions</h2>
-      </header>
-      <div>
-        {faqs.map((f) => (
-          <details key={f.q} className="mk-faq-item">
-            <summary><span>{f.q}</span><ChevronDown className="size-5" aria-hidden /></summary>
-            <p>{f.a}</p>
-          </details>
-        ))}
-      </div>
-    </div>
-  </section>
-);
-
-const FinalCTA = () => (
-  <section className="mk-section mk-band">
-    <div className="mk-container mk-final mk-squircle" data-reveal>
-      <h2 className="mk-display-lg">Give your clients the workspace they deserve.</h2>
-      <p className="mk-lede">Start your free trial, or see which plan fits your team.</p>
-      <div className="mk-hero-cta">
-        <Link href="/signup" className="mk-btn mk-btn-primary mk-btn-lg mk-squircle">Start free trial</Link>
-        <Link href="/pricing" className="mk-btn mk-btn-secondary mk-btn-lg mk-squircle">See pricing</Link>
-      </div>
-      <p className="mk-hero-micro">Free 14-day trial · No card required · Cancel anytime</p>
-    </div>
-  </section>
-);
-
-/** Home page. Direct children are sections so the git tree can read their backgrounds. */
 export const HomePage = () => (
-  <div className="relative">
-    <GitTree />
+  <>
     <Hero />
-    <CommandSection />
-    <AISection />
-    <IntegrationsSection />
-    <RequestsSection />
-    <StatsSection />
-    <PrivacySection />
-    <PricingSection />
-    <FAQSection />
+    <LogoStrip />
+    <AICompanion />
+    <Panels />
+    <div className="py-[clamp(48px,6vw,80px)]">
+      <ControlSection />
+    </div>
+    <Testimonials />
+    <Resources />
     <FinalCTA />
-  </div>
+  </>
 );

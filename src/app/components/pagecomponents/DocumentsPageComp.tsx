@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/app/components/shell/AppLink";
+import { useRouter } from "@/app/components/shell/AppLink";
 import {
   Eye,
   EyeOff,
@@ -155,13 +155,13 @@ const DocumentsPageComp = ({
   const content = () => {
     if (demo === "loading")
       return (
-        <div className="surface rounded-lg">
+        <div className="surface rounded-xl">
           <SkeletonRows rows={8} />
         </div>
       );
     if (demo === "error")
       return (
-        <div className="surface rounded-lg">
+        <div className="surface rounded-xl">
           <ErrorState
             onRetry={() => router.replace("/u/documents")}
             reference="ERR-DOC-500"
@@ -170,7 +170,7 @@ const DocumentsPageComp = ({
       );
     if (documents.length === 0)
       return (
-        <div className="surface space-y-6 rounded-lg p-6">
+        <div className="surface space-y-6 rounded-xl p-6">
           <EmptyState
             icon={FileText}
             title="No documents yet"
@@ -185,7 +185,7 @@ const DocumentsPageComp = ({
       );
     if (rows.length === 0)
       return (
-        <div className="surface rounded-lg">
+        <div className="surface rounded-xl">
           <NoResults
             query={search}
             onClear={() => {
@@ -225,7 +225,7 @@ const DocumentsPageComp = ({
       {inFlight.length > 0 && demo !== "loading" && (
         <section
           aria-label="Processing"
-          className="glass space-y-2 rounded-lg p-3"
+          className="glass space-y-2 rounded-xl p-3"
         >
           <p className="px-1 text-xs font-semibold text-heading">
             Processing · {inFlight.length}

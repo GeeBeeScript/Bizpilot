@@ -202,7 +202,7 @@ export const TaskTable = ({
         onRowClick={setOpen}
         pageSize={12}
         empty={
-          <div className="surface rounded-lg">
+          <div className="surface rounded-xl">
             <EmptyState
               compact
               icon={ClipboardCheck}

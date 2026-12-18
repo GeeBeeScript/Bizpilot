@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/app/components/shell/AppLink";
 import {
   Activity,
   BrainCircuit,
@@ -397,14 +397,14 @@ const ClientWorkspaceComp = ({
         </TabsContent>
 
         <TabsContent value="activity">
-          <div className="surface rounded-lg p-2">
+          <div className="surface rounded-xl p-2">
             <ActivityFeed items={activity} variant="timeline" />
           </div>
         </TabsContent>
 
         <TabsContent value="notes">
           <div className="max-w-3xl">
-            <InternalNotes initial={c.id === "globex" ? undefined : []} />
+            <InternalNotes initial={c.id === "harborview" ? undefined : []} />
           </div>
         </TabsContent>
 

@@ -145,7 +145,7 @@ export const DocumentTable = ({
       getRowId={(d) => d.id}
       rowHref={(d) => `/u/documents/${d.id}`}
       empty={
-        <div className="surface rounded-lg">
+        <div className="surface rounded-xl">
           <EmptyState
             compact
             icon={FileText}

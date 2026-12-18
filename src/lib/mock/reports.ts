@@ -8,19 +8,19 @@ export const revenueTrend = [
 ];
 
 export const revenueByClient = [
-  { id: "globex", name: "Globex Corporation", value: 21400 },
-  { id: "umbrella", name: "Umbrella Health", value: 14200 },
-  { id: "acme", name: "Acme Retail", value: 11900 },
-  { id: "initech", name: "Initech", value: 8600 },
+  { id: "harborview", name: "Harborview Insurance", value: 21400 },
+  { id: "meridian", name: "Meridian Health", value: 14200 },
+  { id: "brightline", name: "Brightline Retail", value: 11900 },
+  { id: "kestrel", name: "Kestrel Software", value: 8600 },
   { id: "nipe", name: "Nipe Corporation", value: 7258 },
   { id: "gale", name: "Gale Logistics", value: 4500 },
 ];
 
 export const revenueByProject = [
-  { id: "customer-portal", name: "Customer Portal", client: "Globex Corporation", value: 16900, margin: 31 },
-  { id: "patient-intake", name: "Patient Intake Redesign", client: "Umbrella Health", value: 14200, margin: 27 },
-  { id: "storefront", name: "Storefront Platform", client: "Acme Retail", value: 11900, margin: 12 },
-  { id: "data-migration", name: "Data Warehouse Migration", client: "Initech", value: 8600, margin: 38 },
+  { id: "customer-portal", name: "Customer Portal", client: "Harborview Insurance", value: 16900, margin: 31 },
+  { id: "patient-intake", name: "Patient Intake Redesign", client: "Meridian Health", value: 14200, margin: 27 },
+  { id: "storefront", name: "Storefront Platform", client: "Brightline Retail", value: 11900, margin: 12 },
+  { id: "data-migration", name: "Data Warehouse Migration", client: "Kestrel Software", value: 8600, margin: 38 },
   { id: "tracking-invoicing", name: "Tracking & Invoicing", client: "Nipe Corporation", value: 7258, margin: 34 },
 ];
 

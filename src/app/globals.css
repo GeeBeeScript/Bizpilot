@@ -76,8 +76,16 @@
     --color-danger: var(--danger);
     --color-info: var(--info);
     --color-ai: var(--ai);
+    --color-ai-ink: var(--ai-ink);
     --color-heading: var(--heading);
     --color-subtle: var(--subtle);
+
+    /* Area identity (see "Area identities" below): bg-area-soft, text-area-ink, ring-area-line … */
+    --color-area: var(--area);
+    --color-area-ink: var(--area-ink);
+    --color-area-soft: var(--area-soft);
+    --color-area-chip: var(--area-chip);
+    --color-area-line: var(--area-line);
 
     --radius-sm: calc(var(--radius) * 0.6);
     --radius-md: calc(var(--radius) * 0.8);
@@ -125,7 +133,7 @@
     --chart-3: #169f6e;
     --chart-4: #6250d6;
     --chart-5: #123A63;
-    --radius: 0.5rem;
+    --radius: 0.625rem;
     --sidebar: rgb(220 227 236 / 0.5);
     --sidebar-foreground: #172333;
     --sidebar-primary: #2563A8;
@@ -142,6 +150,7 @@
     --danger: #C74747;
     --info: #2563A8;
     --ai: #C9A45C;
+    --ai-ink: #85652A;
 
     /* Glass surfaces */
     --glass-bg: rgb(255 255 255 / 0.86);
@@ -210,6 +219,7 @@
     --danger: #E77B7B;
     --info: #5B9BE0;
     --ai: #D9B877;
+    --ai-ink: #E6CD94;
 
     --glass-bg: rgb(14 38 68 / 0.82);
     --glass-bg-strong: rgb(14 38 68 / 0.94);
@@ -228,6 +238,44 @@
     --ai-tint: 22%;
     --ai-spark: 12%;
 }
+
+/* ---------- Area identities ----------
+   Each product area has a subtle accent inside the brand palette. Set data-area on any element and
+   everything inside inherits it: --area (accent), --area-ink (readable text/icon), --area-soft (pastel
+   panel), --area-chip (icon tile), --area-line (hairline). Primary actions stay brand blue.
+   Gold is reserved for AI. The shell sets data-area on <main> from the URL (see shell/nav.ts). */
+:root, [data-area] {
+    --area: #2563A8;
+    --area-ink: #1F5596;
+}
+:root, [data-area] {
+    --area-soft: color-mix(in oklab, var(--area) 7%, var(--card));
+    --area-chip: color-mix(in oklab, var(--area) 14%, var(--card));
+    --area-line: color-mix(in oklab, var(--area) 20%, transparent);
+}
+.dark, .dark [data-area] {
+    --area-soft: color-mix(in oklab, var(--area) 13%, var(--card));
+    --area-chip: color-mix(in oklab, var(--area) 24%, var(--card));
+    --area-line: color-mix(in oklab, var(--area) 28%, transparent);
+}
+[data-area="brand"]       { --area: #123A63; --area-ink: #123A63; }
+[data-area="projects"]    { --area: #2563A8; --area-ink: #1F5596; }
+[data-area="clients"]     { --area: #6B4FC8; --area-ink: #5537A6; }
+[data-area="tasks"]       { --area: #D9772B; --area-ink: #A85512; }
+[data-area="documents"]   { --area: #CF4B5B; --area-ink: #AD3343; }
+[data-area="automations"] { --area: #22955F; --area-ink: #157A4B; }
+[data-area="ai"]          { --area: #C9A45C; --area-ink: #85652A; }
+[data-area="reports"]     { --area: #4F5BD5; --area-ink: #3B45B0; }
+[data-area="team"]        { --area: #138A92; --area-ink: #0D6E75; }
+.dark [data-area="brand"]       { --area: #5B9BE0; --area-ink: #A9CBF2; }
+.dark [data-area="projects"]    { --area: #4B8FE0; --area-ink: #A3C7F2; }
+.dark [data-area="clients"]     { --area: #9A84EC; --area-ink: #C9BCF8; }
+.dark [data-area="tasks"]       { --area: #E99148; --area-ink: #F5C397; }
+.dark [data-area="documents"]   { --area: #E46F7E; --area-ink: #F3B0B9; }
+.dark [data-area="automations"] { --area: #3DB97C; --area-ink: #9BE0BD; }
+.dark [data-area="ai"]          { --area: #D9B877; --area-ink: #EBD5A6; }
+.dark [data-area="reports"]     { --area: #7C86EA; --area-ink: #BCC2F6; }
+.dark [data-area="team"]        { --area: #34B3BB; --area-ink: #9EDDE1; }
 
 @layer base {
   * {
@@ -340,6 +388,23 @@
   box-shadow: var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
 
+/* Colour-blocked hero panel (marketing "in one place" panels): area tint, a soft glow in the
+   top-right where the clay scene sits, a dot grid fading out, and an area hairline */
+@utility bp-hero {
+  background-color: var(--area-soft);
+  background-image:
+    radial-gradient(26rem 14rem at 100% 0%, color-mix(in oklab, var(--area) 16%, transparent), transparent 70%),
+    radial-gradient(18rem 10rem at 0% 100%, color-mix(in oklab, var(--area) 7%, transparent), transparent 70%);
+  box-shadow: inset 0 0 0 1px var(--area-line), inset 0 1px 0 0 rgb(255 255 255 / 0.5);
+}
+
+/* Dot field behind a hero's clay scene, fading towards the text */
+@utility bp-stage-dots {
+  background-image: radial-gradient(color-mix(in oklab, var(--area) 26%, transparent) 1px, transparent 1.3px);
+  background-size: 14px 14px;
+  mask-image: radial-gradient(ellipse 80% 90% at 70% 50%, black 30%, transparent 75%);
+}
+
 /* Miro-style canvas */
 @utility dot-grid {
   background-image: radial-gradient(var(--dot) 1px, transparent 1.2px);
@@ -393,6 +458,13 @@
   0% { transform: translateX(-100%) scaleX(0.3); }
   50% { transform: translateX(10%) scaleX(0.6); }
   100% { transform: translateX(110%) scaleX(0.3); }
+}
+
+/* Page enter: a short fade-up when a route mounts. "backwards" fill leaves no transform behind
+   afterwards (a lingering transform would trap position:fixed toolbars inside the page). */
+.bp-page-in { animation: bp-page-in 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes bp-page-in {
+  from { opacity: 0; transform: translateY(6px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

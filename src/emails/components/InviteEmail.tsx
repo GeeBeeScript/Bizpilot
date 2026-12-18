@@ -82,7 +82,7 @@ InviteEmail.PreviewProps = {
     orgName: "The Cornucopia",
     inviterName: "Priya Nair",
     role: "manager",
-    message: "Excited to have you on the Globex account. Your first project is ready for you.",
+    message: "Excited to have you on the Harborview account. Your first project is ready for you.",
     url: "https://bizpilot.app/invite/sample-token",
     expiresAt: new Date(Date.now() + 7 * 864e5).toISOString(),
   },

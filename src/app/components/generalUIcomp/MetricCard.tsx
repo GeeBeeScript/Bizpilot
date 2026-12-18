@@ -1,7 +1,8 @@
-import Link from "next/link";
+import Link from "@/app/components/shell/AppLink";
 import { cn } from "@/lib/utils";
 import { ArrowRight, Minus, TrendingDown, TrendingUp, type LucideIcon } from "lucide-react";
 import type { Tone } from "./Chips";
+import type { Area } from "@/app/components/shell/nav";
 
 type MetricCardProps = {
   label: string;
@@ -13,6 +14,8 @@ type MetricCardProps = {
   tone?: Exclude<Tone, "neutral" | "sapphire">;
   href?: string;
   variant?: "glass" | "solid";
+  /** Colour the card by a product area (e.g. "clients" → purple). Overrides tone for the icon. */
+  area?: Area;
   className?: string;
 };
 
@@ -41,6 +44,7 @@ export const MetricCard = ({
   tone = "info",
   href,
   variant = "glass",
+  area,
   className,
 }: MetricCardProps) => {
   const TrendIcon = trend === "up" ? TrendingUp : trend === "down" ? TrendingDown : Minus;
@@ -48,11 +52,16 @@ export const MetricCard = ({
     <>
       <div className="flex items-start justify-between gap-2">
         <p className="text-[0.8rem] font-semibold text-muted-foreground">{label}</p>
-        <span className={cn("grid size-8 place-items-center rounded-full", iconTones[tone])}>
+        <span
+          className={cn(
+            "grid size-8 place-items-center rounded-lg transition-transform duration-200 group-hover/metric:-rotate-6 group-hover/metric:scale-105",
+            area ? "bg-area-chip text-area-ink" : iconTones[tone],
+          )}
+        >
           <Icon className="size-4" aria-hidden />
         </span>
       </div>
-      <div className="tabular mt-1 text-2xl font-semibold text-heading">{value}</div>
+      <div className="tabular mt-1 text-[1.6rem] leading-tight font-semibold tracking-tight text-heading">{value}</div>
       {delta && (
         <div className={cn("mt-1 flex items-center gap-1 text-xs", sentimentText[sentiment])}>
           <TrendIcon className="size-3.5" aria-hidden />
@@ -69,17 +78,19 @@ export const MetricCard = ({
   );
 
   const classes = cn(
-    "group/metric relative block min-w-0 rounded-lg px-4 py-3.5 font-num transition-all duration-150",
+    "group/metric relative block min-w-0 overflow-hidden rounded-xl px-4 py-3.5 font-num transition-[transform,box-shadow] duration-200 ease-out",
     variant === "glass" ? "glass" : "surface",
-    href && "hover:-translate-y-0.5 hover:lift focus-visible:ring-3 focus-visible:ring-ring/40 outline-none",
+    // A faint wash of the area colour from the icon corner
+    area && "bg-[radial-gradient(14rem_7rem_at_100%_0%,color-mix(in_oklab,var(--area)_11%,transparent),transparent_70%)]",
+    href && "hover:-translate-y-0.5 hover:lift active:translate-y-0 active:scale-[0.99] focus-visible:ring-3 focus-visible:ring-ring/40 outline-none",
     className,
   );
 
   return href ? (
-    <Link href={href} className={classes} aria-label={`${label}: ${value}. ${delta ?? ""}`}>
+    <Link href={href} data-area={area} className={classes} aria-label={`${label}: ${value}. ${delta ?? ""}`}>
       {body}
     </Link>
   ) : (
-    <div className={classes}>{body}</div>
+    <div data-area={area} className={classes}>{body}</div>
   );
 };

@@ -405,7 +405,6 @@ model Organization {
   activities ActiviyItem[]
   attentionItems AttentionItem[]
   deadlines Deadline[]
-  automationSummaries AutomationSummary[]
   notificationItems NotificationItem[]
   kpis Kpi[]
   aiScopes AIScope[]
@@ -413,8 +412,6 @@ model Organization {
   aiProposedActions AIProposedAction[]
   aiConversations AIConversation[]
   documentPages DocumentPage[]
-  automationNodes AutomationNode[]
-  automationEdges AutomationEdge[]
   automationRun AutomationRun[]
   automation Automation[]
   teamMembers TeamMember[]
@@ -675,19 +672,6 @@ model Deadline {
   updatedAt DateTime @updatedAt
 }
 
-model AutomationSummary {
-  id SingletonId @id @default(SINGLETON)
-  active Int
-  failedRuns Int
-  awaitingRetry Int
-  lastSuccess String
-  recent Json
-  orgId String
-  org Organization @relation(fields: [orgId], references: [id])
-  
-  createdAt DateTime @default(now())
-}
-
 model NotificationItem {
   id String @id @default(cuid())
   category NotificationCategory
@@ -793,72 +777,46 @@ model DocumentPage {
 
 // Automations
 
-model AutomationNode {
+model Automation {
   id String @id @default(cuid())
-  kind AutomationNodeKind
-  type String
-  label String
-  detail String
-  position Json
-  automationId String
-  automation Automation @relation(fields: [automationId], references: [id])
+  name String
+  description String?
+  creatorId String
+  creator User @relation(fields: [creatorId], references: [id])
+  automationRuns AutomationRun[]
+  active Boolean @default(false)
+  trigger String
+  conditions Json
+  actions Json
   orgId String
   org Organization @relation(fields: [orgId], references: [id])
-
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-}
 
-model AutomationEdge {
-  id String @id @default(cuid())
-  source String
-  target String
-  label String?
-  automationId String
-  automation Automation @relation(fields: [automationId], references: [id])
-  orgId String
-  org Organization @relation(fields: [orgId], references: [id])
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  @@index([orgId, trigger, active])
 }
 
 model AutomationRun {
   id String @id @default(cuid())
   automationId String
+  automation Automation @relation(fields: [automationId], references: [id], onDelete: Cascade)
   durationMs Int
   status AutomationRunStatus
   trigger String
-  startedAt String
   label Json[]
+  eventId String
   orgId String
   org Organization @relation(fields: [orgId], references: [id])
-
+  steps Json
+  error String?
+  startedAt DateTime
+  finishedAt DateTime?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@unique([automationId, eventId])
 }
 
-model Automation {
-  id String @id @default(cuid())
-  name String
-  description String
-  active Boolean
-  triggerLabel String
-  triggerType AutomationTriggerType
-  actionsSummary String[]
-  creatorId String
-  createdBy User @relation(fields: [creatorId], references: [id])
-  lastRun String
-  successCount Int
-  failureCount Int
-  nodes AutomationNode[]
-  edges AutomationEdge[]
-  orgId String
-  org Organization @relation(fields: [orgId], references: [id])
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
 
 // Team models
 

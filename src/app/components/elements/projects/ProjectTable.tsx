@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/app/components/shell/AppLink";
 import { Ellipsis, FolderOpen, SquareArrowOutUpRight } from "lucide-react";
 import { Button, buttonVariants } from "@/app/components/ui/button";
 import {
@@ -163,7 +163,7 @@ export const ProjectTable = ({
       onSelectedChange={onSelectedChange}
       empty={
         empty ?? (
-          <div className="surface rounded-lg">
+          <div className="surface rounded-xl">
             <EmptyState
               compact
               icon={FolderOpen}

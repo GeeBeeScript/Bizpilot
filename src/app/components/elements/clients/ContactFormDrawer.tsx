@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/app/components/shell/AppLink";
 import { Input } from "@/app/components/ui/input";
 import { Button } from "@/app/components/ui/button";
 import {
@@ -15,7 +15,7 @@ import { getInitials } from "@/lib/utilitymethods";
 import {
   createContactAction,
   updateContactAction,
-} from "@/actions/contact-actions";
+} from "@/app/components/demo/actions";
 import type { Contact } from "@/types";
 
 type Props = {

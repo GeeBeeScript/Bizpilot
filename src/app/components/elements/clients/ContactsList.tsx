@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/app/components/shell/AppLink";
 import {
   Contact as ContactIcon,
   Ellipsis,
@@ -27,8 +27,8 @@ import { Chip, ExternalBadge } from "@/app/components/generalUIcomp/Chips";
 import { ContactFormDrawer } from "@/app/components/elements/clients/ContactFormDrawer";
 import { cn } from "@/lib/utils";
 import { notify } from "@/lib/notify";
-import { setContactActiveAction } from "@/actions/contact-actions";
-import { updateClientAction } from "@/actions/client-actions";
+import { setContactActiveAction } from "@/app/components/demo/actions";
+import { updateClientAction } from "@/app/components/demo/actions";
 import type { Contact } from "@/types";
 
 type ActionResult = { error: string } | object | void | undefined | null;
@@ -88,7 +88,7 @@ export const ContactsList = ({
 
   if (contacts.length === 0)
     return (
-      <div className="surface rounded-lg">
+      <div className="surface rounded-xl">
         <EmptyState
           icon={ContactIcon}
           title="No contacts yet"
@@ -110,7 +110,7 @@ export const ContactsList = ({
           <Plus /> Add contact
         </Button>
       </div>
-      <div className="surface overflow-hidden rounded-lg">
+      <div className="surface overflow-hidden rounded-xl">
         <ul className="divide-y divide-border">
           {contacts.map((c) => {
             const isPrimary = c.id === primaryContactId;
