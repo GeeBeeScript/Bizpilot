@@ -9,8 +9,87 @@ import { kindFromMime, validateDocument } from "@/lib/upload-validation"
 import { deleteObject, presignDownload, presignedUpload, statObject } from "../storage"
 import { Prisma } from "@/app/generated/prisma/client"
 import { notFound } from "next/navigation"
-import { safeName } from "@/lib/utilitymethods"
+import { formatBytes, getInitials, safeName } from "@/lib/utilitymethods"
+import type { DocumentItem } from "@/types"
 import { createId } from "@paralleldrive/cuid2"
+import { inngest } from "../jobs/client"
+
+export type documentRow = Prisma.DocumentItemGetPayload<typeof documentSelect>
+
+const documentSelect = {
+    select: {
+        id: true,
+        name: true,
+        description: true,
+        key: true,
+        kind: true,
+        size: true,
+        client: {
+            select: { id: true, name: true }
+        },
+        project: {
+            select: { id: true, name: true }
+        },
+        uploadedBy: {
+                select: {
+                    id: true,
+                    name: true,
+                    initials: true,
+                    image: true
+                }
+        },
+        status: true,
+        indexed: true,
+        clientVisible: true,
+        addedAt: true
+    }
+}
+
+export async function getDocument(id: string) {
+    const { role, activeOrgId: orgId } = await requireMembership()
+    assertCan(role, "documents:download")
+    const doc = await prisma.documentItem.findFirst({
+        where: { id, orgId },
+        ...documentSelect
+    })
+    if (!doc) return null
+    // Ids for the viewer's client/project links; the shared DocumentItem shape only carries names
+    return { ...toDocument(doc), clientId: doc.client.id, projectId: doc.project.id }
+} 
+
+export async function listDocuments(filter: { projectId?: string; clientId?: string } = {}): Promise<DocumentItem[]> {
+    const { activeOrgId:orgId } = await requireMembership()
+    const docs = await prisma.documentItem.findMany({
+        where: { orgId, ...filter },
+        orderBy: {
+            addedAt: "desc"
+        },
+        ...documentSelect
+    })
+    return docs.map((d) => toDocument(d))
+}
+
+function toDocument(d: documentRow): DocumentItem {
+    return {
+        id: d.id,
+        name: d.name,
+        kind: d.kind,
+        size: formatBytes(d.size),
+        clientName: d.client.name,
+        projectName: d.project.name,
+        uploadedBy: {
+            id: d.uploadedBy.id,
+            name: d.uploadedBy.name,
+            initials: d.uploadedBy.initials ?? getInitials(d.uploadedBy.name),
+            avatarUrl: d.uploadedBy.image ?? undefined,
+        },
+        uploadedAt: d.addedAt.toISOString(),
+        status: d.status,
+        indexed: d.indexed,
+        clientVisible: d.clientVisible
+    }
+}
+
 
 export async function requestUpload({ fileName, fileDescription, projectId, indexed, clientVisible, contentType, size }: z.infer<typeof uploadFileSchema>) {
     const { userId, role, activeOrgId: orgId } = await requireMembership()
@@ -58,11 +137,11 @@ export async function requestUpload({ fileName, fileDescription, projectId, inde
 
 
 export async function completeUpload(docId: string) {
-    const { role, activeOrgId: orgId } = await requireMembership()
+    const { userId, role, activeOrgId: orgId } = await requireMembership()
     assertCan(role, 'documents:upload')
     const doc = await prisma.documentItem.findFirst({
         where: { id: docId, orgId },
-        select: { id: true, key: true }
+        select: { id: true, key: true, kind: true }
     })
     if (!doc) return { error: "Document was not found" }
     const stat = await statObject(doc.key)
@@ -79,9 +158,22 @@ export async function completeUpload(docId: string) {
         const docStatusUpdate = await prisma.documentItem.update({
             where: { id: doc.id, orgId },
             data: {
-                status: "ready", size: stat.size,
+                // PDF/Word go on to the indexing job, which sets "ready" when it's done.
+                // Starting at "processing" lets the page see the document is still busy.
+                status: doc.kind === "pdf" || doc.kind === "docx" ? "processing" : "ready",
+                size: stat.size,
             }
         })
+        // The upload already succeeded, so a failed send is only logged
+        try {
+            await inngest.send({
+                name: "document/uploaded",
+                data: { orgId, documentId: docStatusUpdate.id, actorId: userId, source: "user" }
+            })
+        } catch (error) {
+            console.error("[jobs] document/uploaded not sent", error)
+        }
+
         return { valid, stat }
     } catch (error) {
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") return notFound()
@@ -93,7 +185,8 @@ export async function downloadDocument(docId: string, inline: boolean) {
     const { role, activeOrgId: orgId } = await requireMembership()
     assertCan(role, 'documents:download')
     const doc = await prisma.documentItem.findFirst({
-        where: { id: docId, orgId, status: "ready" },
+        // A failed index doesn't mean the file is broken; only half-finished uploads are off limits
+        where: { id: docId, orgId, status: { not: "uploading" } },
         select: { name: true, key: true }
     })
     if (!doc) return { error: "Document does not exist" }

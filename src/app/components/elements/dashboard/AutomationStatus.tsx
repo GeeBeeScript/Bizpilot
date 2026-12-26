@@ -1,5 +1,5 @@
 import Link from "@/app/components/shell/AppLink";
-import { CircleCheck, CircleX, Loader, RotateCw, Workflow } from "lucide-react";
+import { CircleCheck, CircleMinus, CircleX, Loader, RotateCw, Workflow } from "lucide-react";
 import { buttonVariants } from "@/app/components/ui/button";
 import { EmptyState } from "@/app/components/generalUIcomp/States";
 import { SectionCard } from "@/app/components/generalUIcomp/SectionCard";
@@ -11,6 +11,7 @@ const runIcon = {
   success: { icon: CircleCheck, cls: "text-success", label: "Succeeded" },
   failed: { icon: CircleX, cls: "text-danger", label: "Failed" },
   retrying: { icon: RotateCw, cls: "text-warning", label: "Retrying" },
+  skipped: { icon: CircleMinus, cls: "text-muted-foreground", label: "Skipped" },
   running: {
     icon: Loader,
     cls: "text-ai animate-spin [animation-duration:2s]",
@@ -70,12 +71,14 @@ const AutomationStatus = ({ summary }: { summary: AutomationSummary }) => (
           />
           <Stat
             value={summary.awaitingRetry}
-            label="Awaiting retry"
-            tone={summary.awaitingRetry ? "text-warning" : undefined}
+            label="Running now"
+            tone={summary.awaitingRetry ? "text-ai" : undefined}
           />
         </div>
         <p className="mt-3 mb-1 text-xs text-muted-foreground">
-          Last successful run {timeAgo(summary.lastSuccess)}
+          {summary.lastSuccess
+            ? `Last successful run ${timeAgo(summary.lastSuccess)}`
+            : "No successful runs yet"}
         </p>
         <ul className="space-y-0.5">
           {summary.recent.map((r) => {

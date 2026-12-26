@@ -20,6 +20,19 @@ export const requireMembership = cache(async () => {
     }
 })
 
+export const requireMembershipOrNull = cache(async () => {
+    const session = await auth()
+    const user = session?.user
+    if (!user?.id) return null
+    if (!user.activeOrgId || !user.role || !user.kind) return null
+    return {
+        userId: user.id,
+        activeOrgId: user.activeOrgId,
+        role: user.role,
+        kind: user.kind
+    }
+})
+
 export const requireFreshMembership = async () => {
     const memberData = await requireMembership()
     const membership = await prisma.membership.findUnique({

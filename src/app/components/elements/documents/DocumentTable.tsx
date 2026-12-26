@@ -27,6 +27,11 @@ import { timeAgo } from "@/lib/date";
 import { notify } from "@/lib/notify";
 import type { DocumentItem } from "@/types";
 import { FileTypeIcon } from "./DocumentRow";
+import { downloadDocumentFile } from "./documentFile";
+import { useProductBase } from "@/app/components/shell/AppLink";
+
+/** Only these kinds have a text extractor in the indexing job */
+const SEARCHABLE = new Set<DocumentItem["kind"]>(["pdf", "docx"]);
 
 /** Document library rows (§17.1) */
 export const DocumentTable = ({
@@ -38,6 +43,7 @@ export const DocumentTable = ({
   hideContext?: boolean;
   onUpload?: () => void;
 }) => {
+  const live = useProductBase() === "";
   const columns: Column<DocumentItem>[] = [
     {
       id: "name",
@@ -113,6 +119,12 @@ export const DocumentTable = ({
           <Chip tone="ai" icon={Sparkles}>
             Indexed
           </Chip>
+        ) : d.status === "processing" || d.status === "indexing" ? (
+          <Chip>Indexing…</Chip>
+        ) : !SEARCHABLE.has(d.kind) ? (
+          <Chip title="Only PDF and Word files are searchable by BizPilot AI">
+            Not supported
+          </Chip>
         ) : (
           <Chip>Not yet</Chip>
         ),
@@ -167,7 +179,9 @@ export const DocumentTable = ({
             variant="ghost"
             size="icon-sm"
             aria-label={`Download ${d.name}`}
-            onClick={() => notify.success("Download started")}
+            onClick={() =>
+              live ? downloadDocumentFile(d.id) : notify.success("Download started")
+            }
           >
             <Download />
           </Button>

@@ -32,7 +32,7 @@ All authenticated pages live under `src/app/(product)/u/` and share the app shel
 |---|---|---|
 | `/u` | redirect | → `/u/dashboard` |
 | `/u/dashboard` | `DashboardPageComp` | Customizable module grid |
-| `/u/ai` | `AIAssistantComp` | `?q=` sends a prompt on load |
+| `/u/ai` | `AIAssistantComp` | Live: conversations, client/project scopes and the viewer from the DAL; replies stream from `POST /api/chat`. `?q=` sends a prompt on load. The demo passes no `live` prop and uses the mock. |
 | `/u/clients` | `ClientsPageComp` | |
 | `/u/clients/[clientId]` | `ClientWorkspaceComp` | `?tab=overview\|projects\|contacts\|tasks\|documents\|activity\|notes\|ai` |
 | `/u/projects` | `ProjectsPageComp` | List / Board view |
@@ -40,7 +40,7 @@ All authenticated pages live under `src/app/(product)/u/` and share the app shel
 | `/u/tasks` | `TasksPageComp` | My / Team / All · List, Board, Calendar |
 | `/u/documents` | `DocumentsPageComp` | List / Grid, processing strip, upload |
 | `/u/documents/[documentId]` | `DocumentViewerComp` | Viewer + AI / Details / Versions; `#page-N` deep links |
-| `/u/automations` | `AutomationsPageComp` | Workflow cards with on/off |
+| `/u/automations` | `AutomationsPageComp` | Workflow cards with on/off (real data; owners/admins manage, others view) |
 | `/u/automations/new`, `/u/automations/[automationId]` | `AutomationBuilderComp` | Builder (Workflow · Run history · Configuration) |
 | `/u/reports` | `ReportsPageComp` | Charts allowed here; AI analysis panel |
 | `/u/team` | `TeamPageComp` | Member drawer with work, activity, permissions |
@@ -125,7 +125,7 @@ src/
 │   │   ├── board/               Generic Kanban (dnd-kit)
 │   │   ├── ai/                  AI chat, blocks, citations, proposed actions, history
 │   │   ├── create/              Create/edit drawers (client, project, task, upload, invite)
-│   │   ├── automations/         React Flow canvas, node palette, run history
+│   │   ├── automations/         React Flow canvas, node palette, step settings panel, run history
 │   │   ├── reports/             Chart primitives (recharts) + chart/table toggle
 │   │   ├── settings/            Settings sections
 │   │   ├── team/                Workload bar
@@ -297,23 +297,24 @@ Generic over item type. Live cross-column preview, muted source card, valid-colu
 ### AI (`elements/ai`)
 | Piece | Role |
 |---|---|
-| `useAIConversation` | Message state: thinking → streaming → done / error / stopped; retry keeps the prompt; stop. **Swap `mockRespond` for your endpoint here.** |
+| `useAIConversation` | Message state: thinking → streaming → done / error / stopped; retry keeps the prompt; stop. With `live` it reads newline-delimited JSON from `/api/chat` (`text`, `tool`, `done`, `error`) and `getConversationId` creates the conversation on the first message; without it, `mockRespond` (demo). |
+| `AIMarkdown` | Renders live replies (markdown + GFM tables, no raw HTML) |
 | `AIChat` | Message stream, empty state with suggestions, composer (Enter / Shift+Enter, stop, attach, context chip) |
 | `AIBlocks` | Structured answers: paragraph, **Found in your data** (facts), **Recommended next step** (suggestions), status cards, table, proposed action. Inline `[n]` citations link to records. |
 | `ProposedActionCard` | Pending → Approved (executed) / Dismissed; Review opens an editable drawer. Nothing runs without approval. |
 | `AIQuickActions` | Contextual AI buttons with inline results (task panel, project overview) |
-| `ScopedAIChat` | AI tab inside client/project workspaces with inherited context |
-| `ConversationHistory`, `AIContextPanel` | AI Assistant side columns (become drawers below lg/xl) |
-| `AIMark`, `AIGeneratedLabel` | AI identity marks |
+| `ScopedAIChat` | AI tab inside client/project workspaces with inherited context. Live in the real app (needs `scope.id`): the first message saves a conversation scoped to the record, which then shows in the AI Assistant history; the demo uses the mock. |
+| `ConversationHistory`, `AIContextPanel` | AI Assistant side columns (become drawers below lg/xl). Live: rename/delete go through `actions/ai-actions.ts`; archive is hidden (no backend). |
+| `AIMark`, `AIGeneratedLabel` | AI identity marks (the mark is a spark over square glasses; the `CompanionOrb` avatar wears matching glasses) |
 
 ### Tasks (page)
 `TasksPageComp` scopes My / Team / All, shares filters across `TaskTable`, `TaskBoard` and `TaskCalendar` (month grid → agenda list on mobile). Edits from a filtered view merge back into the full list.
 
 ### Documents
-`DocumentsPageComp` (filters, list/grid, persistent processing strip with `StepProgress`, empty state with inline dropzone). `DocumentViewerComp`: `DocumentPreview` (page nav, zoom, find-in-document with highlights, fullscreen, download; pages have `id="page-N"`), `DocumentAIPanel` (quick actions + ask box; answers cite `#page-N`), details with processing steps + activity, version history with open/compare.
+`DocumentsPageComp` (filters, list/grid, persistent processing strip with `StepProgress`, empty state with inline dropzone). `DocumentViewerComp`: `DocumentPreview` (page nav, zoom, find-in-document with highlights, fullscreen, download; pages have `id="page-N"`), `DocumentAIPanel` (quick actions + ask box; answers cite `#page-N`), details with processing steps + activity, version history with open/compare. **Live mode** (`live` prop, real app only): `FilePreview` shows the stored file (PDFs in the browser's own viewer, images directly, other kinds download-only) using a signed link fetched on mount via `documentFile.ts` (`getDocumentUrl`, `downloadDocumentFile`; links last 60s, so they're never kept in page data); the AI tab is a document-scoped `ScopedAIChat`; delete opens a confirm dialog and calls `deleteDocumentAction`; the page polls while the file is still processing. Versions show only v1 and activity is empty until those tables exist. `DocumentTable`'s download button uses `downloadDocumentFile` in the real app.
 
 ### Automations
-`WorkflowCanvas` (React Flow): custom `StepNode` coloured by kind (trigger/condition/action/AI), hover `NodeToolbar` (configure / duplicate / delete), connection validation (no edges into triggers, no self-loops, duplicates or cycles; handles turn green/red while connecting), dot-grid background, controls, minimap. `NodePalette` supports drag-in and click/Enter. `AutomationBuilderComp` adds the configure drawer, an animated **test run** (nodes light up in execution order + step panel), active toggle with undo, run history (`RunHistory` + run drawer with retry) and configuration (retry policy, approval, danger zone).
+`WorkflowCanvas` (React Flow): custom `StepNode` coloured by kind (trigger/condition/action/AI), hover `NodeToolbar` (configure / duplicate / delete), connection validation (no edges into triggers, no self-loops, duplicates or cycles; handles turn green/red while connecting), dot-grid background, controls, minimap, `readOnly` for viewers. `NodePalette` lists the real steps from `lib/automation-flow.ts` `PALETTE` (AI steps shown as "Soon"). The canvas is drawn as a graph but saved as a **linear rule** (one trigger → conditions → actions): `graphToRule` / `ruleToGraph` in `lib/automation-flow.ts` convert between them and reject branches, loose steps and conditions after actions. `StepSettings` (side panel) edits each step's real config (trigger picker; condition field/operator/value with member/project/client pickers from `useOrgOptions`; Create task / Update task / Notify user fields). `AutomationBuilderComp` saves through `createAutomationAction` / `updateAutomationAction` (zod messages name the step to fix), toggles and deletes for real, and keeps the animated **test run** as a preview. Run history (`RunHistory`) shows success / failed / skipped runs with their steps. Rule shapes, labels and per-trigger field whitelists live in `lib/schemas/automations.ts`.
 
 ### Reports
 `elements/reports/Charts.tsx`: `TrendChart` (area + 2px line, crosshair tooltip), `RankedBars` (sorted horizontal bars, value at tip, click to drill down, optional reference line), `ColumnChart` (1–n series, legend for ≥2), `ChartFrame` (Chart / Table toggle). Series colours are `--chart-1…4`, validated with the dataviz validator against the card surface in both themes: light `#2563A8 #eb6834 #169f6e #6250d6`, dark `#3987e5 #d95926 #199e70 #9085e9`. Use them in that order; never status colours or AI gold for series. Stat tiles drill down to filtered lists. "Analyze this report with AI" opens an AI side panel.
@@ -335,8 +336,8 @@ Generic over item type. Live cross-column preview, muted source card, valid-colu
 - **Where to swap:**
   1. `app/**/page.tsx` — replace mock imports with fetches; keep the prop shapes.
   2. `useSubmit` (`generalUIcomp/LoadingButton.tsx`) — form saves.
-  3. `useUploadQueue` (`elements/documents/UploadQueue.tsx`) — upload progress + processing status.
-  4. `useAIConversation` (`elements/ai/useAIConversation.ts`) — AI streaming.
+  3. `useUploadQueue` (`elements/documents/UploadQueue.tsx`) — upload progress + processing status. Uploads send `indexed: false`; the indexing job sets it. The project, client and `/u/documents` pages load real rows from `listDocuments` (`server/dal/document.ts`) and their page components call `useRefreshWhileProcessing` (same folder), which runs `router.refresh()` every 4s while any row is uploading, processing or indexing (live app only). Its "AI index" column shows Indexed, Indexing…, Not supported (not PDF/Word) or Not yet.
+  4. `useAIConversation` (`elements/ai/useAIConversation.ts`) — AI streaming (live on `/u/ai` and the client/project AI tabs; mock in the demo).
   5. `searchAll` (`lib/mock/search.ts`) — global search.
   6. `notify(...)` calls — keep them; call your mutation first and use `onUndo` to revert.
 - **Client state that should move server-side later:** dashboard layout (`localStorage`), sidebar preference (cookie), notification read state.

@@ -1,7 +1,7 @@
 "use client";
 
 import "@xyflow/react/dist/style.css";
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useMemo, useRef, useSyncExternalStore } from "react";
 import {
   Background,
   BackgroundVariant,
@@ -41,6 +41,7 @@ import { Button } from "@/app/components/ui/button";
 import { notify } from "@/lib/notify";
 import { cn } from "@/lib/utils";
 import type { AutomationNodeKind } from "@/types";
+import { defaultConfig, describeNode } from "@/lib/automation-flow";
 
 export type RunState = "done" | "active" | "pending" | "failed";
 export type FlowNodeData = {
@@ -49,6 +50,8 @@ export type FlowNodeData = {
   label: string;
   detail: string;
   runState?: RunState;
+  /** The step's settings (see lib/automation-flow) */
+  config?: Record<string, unknown>;
 };
 export type FlowNode = Node<FlowNodeData, "step">;
 
@@ -202,6 +205,7 @@ type CanvasProps = {
 };
 
 export const PALETTE_MIME = "application/bizpilot-node";
+const noop = () => () => {};
 
 const Canvas = ({
   nodes,
@@ -214,6 +218,8 @@ const Canvas = ({
   readOnly,
 }: CanvasProps) => {
   const { resolvedTheme } = useTheme();
+  // The server can't know the theme: render light first, switch after hydration (no mismatch)
+  const hydrated = useSyncExternalStore(noop, () => true, () => false);
   const { screenToFlowPosition } = useReactFlow();
   const counter = useRef(100);
 
@@ -302,10 +308,10 @@ const Canvas = ({
         id: `n${counter.current}`,
         type: "step",
         position,
-        data: {
-          ...item,
-          detail: "Not configured yet — double-click to configure",
-        },
+        data: (() => {
+          const config = defaultConfig(item.kind, item.type);
+          return { ...item, config, ...describeNode(item.kind, item.type, config) };
+        })(),
       },
     ]);
     notify.success(`${item.label} added`, {
@@ -327,7 +333,7 @@ const Canvas = ({
         e.preventDefault();
         e.dataTransfer.dropEffect = "copy";
       }}
-      colorMode={resolvedTheme === "dark" ? "dark" : "light"}
+      colorMode={hydrated && resolvedTheme === "dark" ? "dark" : "light"}
       nodesDraggable={!readOnly}
       nodesConnectable={!readOnly}
       elementsSelectable={!readOnly}

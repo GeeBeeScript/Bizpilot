@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useRouter } from "@/app/components/shell/AppLink";
 import { useEdgesState, useNodesState, type Edge } from "@xyflow/react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   History,
+  Info,
   Library,
   Play,
   Save,
@@ -19,10 +20,6 @@ import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { Textarea } from "@/app/components/ui/textarea";
 import { Switch } from "@/app/components/ui/switch";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/app/components/ui/native-select";
 import {
   Tabs,
   TabsContent,
@@ -57,8 +54,18 @@ import {
 } from "@/app/components/elements/automations/WorkflowCanvas";
 import { NodePalette } from "@/app/components/elements/automations/NodePalette";
 import { RunHistory } from "@/app/components/elements/automations/RunHistory";
+import { StepSettings } from "@/app/components/elements/automations/StepSettings";
+import {
+  createAutomationAction,
+  deleteAutomationAction,
+  setAutomationActiveAction,
+  updateAutomationAction,
+} from "@/app/components/demo/actions";
 import { PageCrumbs } from "@/context/breadcrumbContext";
-import { nodeLibrary } from "@/lib/mock/automations";
+import { useOrgOptions } from "@/context/orgOptionsContext";
+import { defaultConfig, describeNode, graphToRule, isTriggerKey } from "@/lib/automation-flow";
+import { createAutomationSchema } from "@/lib/schemas/automations";
+import { isDemoPath } from "@/lib/demo";
 import { timeAgo } from "@/lib/date";
 import { notify } from "@/lib/notify";
 import type { Automation, AutomationNodeKind, AutomationRun } from "@/types";
@@ -68,7 +75,7 @@ const toFlow = (a: Automation) => ({
     id: n.id,
     type: "step",
     position: n.position,
-    data: { kind: n.kind, type: n.type, label: n.label, detail: n.detail },
+    data: { kind: n.kind, type: n.type, label: n.label, detail: n.detail, config: n.config },
   })),
   edges: a.edges.map<Edge>((e) => ({
     id: e.id,
@@ -93,10 +100,19 @@ const runOrder = (nodes: FlowNode[], edges: Edge[]) => {
   return order;
 };
 
-type Props = { automation: Automation; runs: AutomationRun[]; isNew?: boolean };
+type Props = {
+  automation: Automation;
+  runs: AutomationRun[];
+  isNew?: boolean;
+  /** Owners and admins edit; everyone else sees the workflow read-only */
+  canManage?: boolean;
+};
+
+const hasError = (r: unknown): r is { error: string } =>
+  !!r && typeof r === "object" && "error" in r;
 
 /** Automation builder + detail (§18.2–18.4) */
-const AutomationBuilderComp = ({ automation, runs, isNew }: Props) => {
+const AutomationBuilderComp = ({ automation, runs, isNew, canManage = true }: Props) => {
   const router = useRouter();
   const initial = toFlow(automation);
   const [nodes, setNodes, onNodesChange] = useNodesState<FlowNode>(
@@ -104,6 +120,7 @@ const AutomationBuilderComp = ({ automation, runs, isNew }: Props) => {
   );
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(initial.edges);
   const [name, setName] = useState(automation.name);
+  const [description, setDescription] = useState(automation.description);
   const [active, setActive] = useState(automation.active);
   const [tab, setTab] = useState("workflow");
   const [configId, setConfigId] = useState<string | null>(null);
@@ -115,6 +132,30 @@ const AutomationBuilderComp = ({ automation, runs, isNew }: Props) => {
 
   const configNode = nodes.find((n) => n.id === configId) ?? null;
   const hasTrigger = nodes.some((n) => n.data.kind === "trigger");
+  const triggerType = nodes.find((n) => n.data.kind === "trigger")?.data.type;
+  const trigger = triggerType && isTriggerKey(triggerType) ? triggerType : undefined;
+
+  // id → name for step summaries ("Notify Priya Nair", "Project is Customer Portal")
+  const { members, projects, clients } = useOrgOptions();
+  const names = useMemo(
+    () =>
+      Object.fromEntries([
+        ...members.map((m) => [m.id, m.name]),
+        ...projects.map((p) => [p.id, p.name]),
+        ...clients.map((c) => [c.id, c.name]),
+      ]),
+    [members, projects, clients],
+  );
+
+  /** Saves a step's settings and refreshes its card title + summary */
+  const configure = (id: string, type: string, config?: Record<string, unknown>) =>
+    setNodes((ns) =>
+      ns.map((n) =>
+        n.id === id
+          ? { ...n, data: { ...n.data, type, config, ...describeNode(n.data.kind, type, config, names) } }
+          : n,
+      ),
+    );
   const onConfigure = useCallback((id: string) => setConfigId(id), []);
 
   const addNode = (item: {
@@ -131,10 +172,10 @@ const AutomationBuilderComp = ({ automation, runs, isNew }: Props) => {
         id: `n${counter.current}`,
         type: "step",
         position: { x, y: 120 },
-        data: {
-          ...item,
-          detail: "Not configured yet — double-click to configure",
-        },
+        data: (() => {
+          const config = defaultConfig(item.kind, item.type, trigger);
+          return { ...item, config, ...describeNode(item.kind, item.type, config, names) };
+        })(),
       },
     ]);
     setPaletteOpen(false);
@@ -183,20 +224,67 @@ const AutomationBuilderComp = ({ automation, runs, isNew }: Props) => {
     setTestSteps(null);
   };
 
-  const toggleActive = (v: boolean) => {
+  const toggleActive = async (v: boolean) => {
     setActive(v);
-    notify.success(v ? "Automation activated" : "Automation paused", {
-      onUndo: () => setActive(!v),
-    });
+    if (isNew) return; // saved with the rest on Create
+    const res = await setAutomationActiveAction(automation.id, v);
+    if (hasError(res)) {
+      setActive(!v);
+      return notify.error("Couldn't change the automation", { description: res.error });
+    }
+    notify.success(v ? "Automation activated" : "Automation paused", { description: name });
+  };
+
+  /** Canvas → rule → zod, with messages that name the step to fix */
+  const buildPayload = () => {
+    const graph = graphToRule(nodes, edges);
+    if (!graph.ok) {
+      if (graph.nodeId) setConfigId(graph.nodeId);
+      return { error: graph.error };
+    }
+    const payload = { name: name.trim(), description: description.trim() || undefined, active, ...graph.rule };
+    const parsed = createAutomationSchema.safeParse(payload);
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      const [group, index] = issue.path as [string, number | undefined];
+      const kind = group === "conditions" ? "condition" : group === "actions" ? "action" : null;
+      const stepIds = graph.order.filter((id) => nodes.find((n) => n.id === id)?.data.kind === kind);
+      const stepId = kind && index !== undefined ? stepIds[index] : undefined;
+      const step = nodes.find((n) => n.id === stepId);
+      if (stepId) setConfigId(stepId);
+      const where = group === "name" ? "Name: " : step ? `${step.data.label}: ` : "";
+      return { error: where + (group === "name" ? "use 2–100 characters" : issue.message) };
+    }
+    return { payload: parsed.data };
   };
 
   const save = () =>
-    submit(() => {
-      notify.success(isNew ? "Automation created" : "Automation saved", {
-        description: name,
-      });
-      if (isNew) router.push("/u/automations");
+    submit(async () => {
+      const built = buildPayload();
+      // The demo saves nothing, so it skips straight to the guarded action
+      if ("error" in built && !isDemoPath()) {
+        notify.warning("Can't save yet", { description: built.error });
+        return;
+      }
+      const payload = "payload" in built ? built.payload : { name, description, active };
+      const res = isNew
+        ? await createAutomationAction(payload)
+        : await updateAutomationAction(automation.id, payload);
+      if (hasError(res)) {
+        notify.error(isNew ? "Couldn't create the automation" : "Couldn't save the automation", { description: res.error });
+        return;
+      }
+      notify.success(isNew ? "Automation created" : "Automation saved", { description: name });
+      if (isNew && res && typeof res === "object" && "id" in res) router.replace(`/u/automations/${res.id}`);
+      else router.refresh();
     });
+
+  const remove = async () => {
+    const res = await deleteAutomationAction(automation.id);
+    if (hasError(res)) return notify.error("Couldn't delete the automation", { description: res.error });
+    notify.success("Automation deleted", { description: name });
+    router.push("/u/automations");
+  };
 
   return (
     <PageContainer className="space-y-5">
@@ -215,6 +303,7 @@ const AutomationBuilderComp = ({ automation, runs, isNew }: Props) => {
             onChange={(e) => setName(e.target.value)}
             aria-label="Automation name"
             placeholder="Untitled automation"
+            readOnly={!canManage}
             className="w-full rounded-md bg-transparent font-heading text-xl font-semibold tracking-tight text-heading outline-none hover:bg-card/60 focus-visible:bg-card/80 focus-visible:ring-2 focus-visible:ring-area/40 md:text-[1.4rem]"
           />
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
@@ -244,6 +333,7 @@ const AutomationBuilderComp = ({ automation, runs, isNew }: Props) => {
             <Switch
               checked={active}
               onCheckedChange={toggleActive}
+              disabled={!canManage}
               aria-label="Automation active"
             />{" "}
             {active ? "On" : "Off"}
@@ -251,9 +341,11 @@ const AutomationBuilderComp = ({ automation, runs, isNew }: Props) => {
           <Button variant="outline" onClick={testRun}>
             <Play /> Test run
           </Button>
-          <LoadingButton loading={submitting} onClick={save}>
-            <Save /> {isNew ? "Create" : "Save"}
-          </LoadingButton>
+          {canManage && (
+            <LoadingButton loading={submitting} onClick={save}>
+              <Save /> {isNew ? "Create" : "Save"}
+            </LoadingButton>
+          )}
         </div>
       </div>
 
@@ -272,13 +364,15 @@ const AutomationBuilderComp = ({ automation, runs, isNew }: Props) => {
         </TabsList>
 
         <TabsContent value="workflow">
-          <div className="relative grid h-[calc(100dvh-var(--topbar-h)-15rem)] min-h-[30rem] gap-3 lg:grid-cols-[15rem_minmax(0,1fr)]">
-            <aside
-              className="glass hidden overflow-y-auto rounded-xl scrollbar-thin lg:block"
-              aria-label="Step library"
-            >
-              <NodePalette onAdd={addNode} hasTrigger={hasTrigger} />
-            </aside>
+          <div className={`relative grid h-[calc(100dvh-var(--topbar-h)-15rem)] min-h-[30rem] gap-3 ${canManage ? "lg:grid-cols-[15rem_minmax(0,1fr)]" : ""}`}>
+            {canManage && (
+              <aside
+                className="glass hidden overflow-y-auto rounded-xl scrollbar-thin lg:block"
+                aria-label="Step library"
+              >
+                <NodePalette onAdd={addNode} hasTrigger={hasTrigger} />
+              </aside>
+            )}
             <div className="surface relative overflow-hidden rounded-xl">
               <WorkflowCanvas
                 nodes={nodes}
@@ -288,6 +382,7 @@ const AutomationBuilderComp = ({ automation, runs, isNew }: Props) => {
                 setNodes={setNodes}
                 setEdges={setEdges}
                 onConfigure={onConfigure}
+                readOnly={!canManage}
               />
 
               {nodes.length === 0 && (
@@ -308,14 +403,16 @@ const AutomationBuilderComp = ({ automation, runs, isNew }: Props) => {
                 </div>
               )}
 
-              <Button
-                variant="outline"
-                size="sm"
-                className="glass-strong elev-2 absolute top-3 left-3 lg:hidden"
-                onClick={() => setPaletteOpen(true)}
-              >
-                <Library /> Add step
-              </Button>
+              {canManage && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="glass-strong elev-2 absolute top-3 left-3 lg:hidden"
+                  onClick={() => setPaletteOpen(true)}
+                >
+                  <Library /> Add step
+                </Button>
+              )}
 
               <AnimatePresence>
                 {testSteps && (
@@ -345,9 +442,9 @@ const AutomationBuilderComp = ({ automation, runs, isNew }: Props) => {
             </div>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            Drag steps from the library · connect from the right handle to the
-            left handle · double-click a step to configure · Delete removes the
-            selection.
+            {canManage
+              ? "Runs top to bottom: one trigger, then conditions (all must match), then actions in order. Connect the steps in a single line · double-click a step to configure · Delete removes the selection."
+              : "View only. Owners and admins can change automations."}
           </p>
         </TabsContent>
 
@@ -370,47 +467,30 @@ const AutomationBuilderComp = ({ automation, runs, isNew }: Props) => {
                 <Field label="Description" htmlFor="a-desc">
                   <Textarea
                     id="a-desc"
-                    defaultValue={automation.description}
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    maxLength={200}
+                    readOnly={!canManage}
                     rows={2}
                   />
                 </Field>
               </div>
             </SectionCard>
-            <SectionCard title="Error handling">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="Retry failed steps" htmlFor="a-retry">
-                  <NativeSelect id="a-retry" defaultValue="3" className="h-9">
-                    <NativeSelectOption value="0">
-                      Don&apos;t retry
-                    </NativeSelectOption>
-                    <NativeSelectOption value="1">Once</NativeSelectOption>
-                    <NativeSelectOption value="3">
-                      Up to 3 times (backoff)
-                    </NativeSelectOption>
-                  </NativeSelect>
-                </Field>
-                <Field label="Max runs per hour" htmlFor="a-limit">
-                  <Input
-                    id="a-limit"
-                    type="number"
-                    defaultValue={60}
-                    className="h-9"
-                  />
-                </Field>
-              </div>
-              <label className="mt-3 flex items-center justify-between gap-4 rounded-lg bg-muted/50 px-3 py-2.5 text-sm">
-                Notify me when a run fails{" "}
-                <Switch defaultChecked aria-label="Notify on failure" />
-              </label>
-              <label className="mt-2 flex items-center justify-between gap-4 rounded-lg bg-muted/50 px-3 py-2.5 text-sm">
-                Require approval before AI-generated emails are sent{" "}
-                <Switch
-                  defaultChecked
-                  aria-label="Require approval for AI emails"
-                />
-              </label>
+            <SectionCard title="How runs work">
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                {[
+                  "Each time the trigger fires, the workflow checks its conditions against the record as it is at that moment.",
+                  "Actions run in order. A failed action is retried up to 3 times with backoff before the run is marked failed.",
+                  "Changes made by an automation never start another automation, so workflows can't loop.",
+                  "Every run, including skipped ones, is listed in Run history.",
+                ].map((t) => (
+                  <li key={t} className="flex gap-2">
+                    <Info className="mt-0.5 size-3.5 shrink-0 text-subtle" aria-hidden /> {t}
+                  </li>
+                ))}
+              </ul>
             </SectionCard>
-            {!isNew && (
+            {!isNew && canManage && (
               <SectionCard
                 title="Danger zone"
                 className="ring-1 ring-danger/25"
@@ -457,124 +537,22 @@ const AutomationBuilderComp = ({ automation, runs, isNew }: Props) => {
         title={configNode?.data.label ?? ""}
         footer={
           <Button
-            onClick={() => {
-              setConfigId(null);
-              notify.success("Step updated");
-            }}
+            onClick={() => setConfigId(null)}
           >
             Done
           </Button>
         }
       >
         {configNode && (
-          <div className="space-y-4">
-            <Field label="Step" htmlFor="s-type">
-              <NativeSelect
-                id="s-type"
-                value={configNode.data.type}
-                onChange={(e) => {
-                  const lib = nodeLibrary[configNode.data.kind] as readonly {
-                    type: string;
-                    label: string;
-                  }[];
-                  const item = lib.find((l) => l.type === e.target.value);
-                  setNodes((ns) =>
-                    ns.map((n) =>
-                      n.id === configNode.id
-                        ? {
-                            ...n,
-                            data: {
-                              ...n.data,
-                              type: e.target.value,
-                              label: item?.label ?? n.data.label,
-                            },
-                          }
-                        : n,
-                    ),
-                  );
-                }}
-                className="h-9"
-              >
-                {(
-                  nodeLibrary[configNode.data.kind] as readonly {
-                    type: string;
-                    label: string;
-                  }[]
-                ).map((l) => (
-                  <NativeSelectOption key={l.type} value={l.type}>
-                    {l.label}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
-            </Field>
-            <Field label="Label" htmlFor="s-label">
-              <Input
-                id="s-label"
-                value={configNode.data.label}
-                onChange={(e) =>
-                  setNodes((ns) =>
-                    ns.map((n) =>
-                      n.id === configNode.id
-                        ? { ...n, data: { ...n.data, label: e.target.value } }
-                        : n,
-                    ),
-                  )
-                }
-                className="h-9"
-              />
-            </Field>
-            {configNode.data.kind === "condition" && (
-              <div className="grid grid-cols-3 gap-2">
-                <Field label="Field" htmlFor="s-f">
-                  <NativeSelect id="s-f" className="h-9">
-                    <NativeSelectOption>Status</NativeSelectOption>
-                    <NativeSelectOption>Priority</NativeSelectOption>
-                    <NativeSelectOption>Client</NativeSelectOption>
-                  </NativeSelect>
-                </Field>
-                <Field label="Operator" htmlFor="s-o">
-                  <NativeSelect id="s-o" className="h-9">
-                    <NativeSelectOption>equals</NativeSelectOption>
-                    <NativeSelectOption>is not</NativeSelectOption>
-                    <NativeSelectOption>contains</NativeSelectOption>
-                  </NativeSelect>
-                </Field>
-                <Field label="Value" htmlFor="s-v">
-                  <Input id="s-v" defaultValue="Active" className="h-9" />
-                </Field>
-              </div>
-            )}
-            <Field
-              label="Settings"
-              htmlFor="s-detail"
-              hint="Shown on the step card"
-            >
-              <Textarea
-                id="s-detail"
-                value={configNode.data.detail}
-                onChange={(e) =>
-                  setNodes((ns) =>
-                    ns.map((n) =>
-                      n.id === configNode.id
-                        ? { ...n, data: { ...n.data, detail: e.target.value } }
-                        : n,
-                    ),
-                  )
-                }
-                rows={3}
-              />
-            </Field>
-            {(configNode.data.kind === "action" ||
-              configNode.data.kind === "ai") && (
-              <label className="flex items-center justify-between gap-4 rounded-lg bg-ai/8 px-3 py-2.5 text-sm ring-1 ring-ai/20">
-                Require human approval before this step runs{" "}
-                <Switch
-                  defaultChecked={configNode.data.kind === "ai"}
-                  aria-label="Require approval"
-                />
-              </label>
-            )}
-          </div>
+          <StepSettings
+            key={configNode.id}
+            kind={configNode.data.kind}
+            type={configNode.data.type}
+            config={configNode.data.config}
+            trigger={trigger}
+            disabled={!canManage}
+            onChange={(type, config) => configure(configNode.id, type, config)}
+          />
         )}
       </SidePanel>
 
@@ -591,10 +569,7 @@ const AutomationBuilderComp = ({ automation, runs, isNew }: Props) => {
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-white hover:bg-destructive/90"
-              onClick={() => {
-                notify.success("Automation deleted");
-                router.push("/u/automations");
-              }}
+              onClick={remove}
             >
               Delete
             </AlertDialogAction>

@@ -190,38 +190,16 @@ enum AIMessageStatus {
   streaming
   done
   error
-  stoppped
+  stopped
 }
 
 // Automation enums
-
-enum AutomationNodeKind {
-  trigger
-  condition
-  action
-  ai
-}
 
 enum AutomationRunStatus {
   success
   failed
   running
-  retrying
-}
-
-enum AutomationRunStepsState {
-  done
-  active
-  pending
-  failed
-}
-
-enum AutomationTriggerType {
-  client
-  project
-  task
-  document
-  billing
+  skipped
 }
 
 // Team enums
@@ -375,6 +353,8 @@ model User {
   automations Automation[]
   accounts Account[]
   sessions Session[]
+  aiConversations AIConversation[]
+  aiProposedActions AIProposedAction[]
   clientAcctManager Client[] @relation("clientAcctManager")
   managedProjects Project[] @relation("managedProjects")
   clientManagerInvitations Invitation[] @relation("clientManager")
@@ -407,11 +387,10 @@ model Organization {
   deadlines Deadline[]
   notificationItems NotificationItem[]
   kpis Kpi[]
-  aiScopes AIScope[]
-  aiCitations AICitation[]
   aiProposedActions AIProposedAction[]
   aiConversations AIConversation[]
   documentPages DocumentPage[]
+  documentChunk DocumentChunk[]
   automationRun AutomationRun[]
   automation Automation[]
   teamMembers TeamMember[]
@@ -486,6 +465,7 @@ model Client {
   tags String[]
   projects Project[]
   documents DocumentItem[]
+  documentChunk DocumentChunk[]
   kpis Kpi[]
   deadlines Deadline[]
   contractValue Int?
@@ -552,6 +532,7 @@ model Project {
   team User[]
   tasks Task[]
   documents DocumentItem[]
+  documentChunk DocumentChunk[]
   milestones Milestone[]
   orgId String
   org Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
@@ -585,6 +566,7 @@ model Task {
   priority Priority
   comments Int?
   attachments Int?
+  overdueFlaggedAt DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -593,27 +575,6 @@ model Task {
   @@index([orgId, projectId])
 }
 
-model DocumentItem {
-  id String @id @default(cuid())
-  name String
-  description String?
-  kind DocumentItemKind
-  size Int
-  key String
-  clientId String
-  client Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
-  projectId String
-  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  uploadedById String
-  uploadedBy User @relation(fields: [uploadedById], references: [id])
-  orgId String
-  org Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
-  status DocumentStatus
-  indexed Boolean
-  clientVisible Boolean
-
-  addedAt DateTime @default(now())
-}
 
 model ActiviyItem {
   id String @id @default(cuid())
@@ -707,51 +668,95 @@ model Kpi {
 
 // AI models
 
-model AIScope {
-  id String @id @default(cuid())
-  kind AIScopeKind
-  label String
-  conversations AIConversation[]
-  orgId String
-  org Organization @relation(fields: [orgId], references: [id])
-}
-
-model AICitation {
-  id String @id @default(cuid())
-  label String
-  kind AICitationKind
-  href String
-  detail String
-  orgId String
-  org Organization @relation(fields: [orgId], references: [id])
-
-  createdAt DateTime @default(now())
-}
-
 model AIProposedAction {
   id String @id @default(cuid())
   title String
   description String
   kind AIProposedActionKind
-  fields Json[]
+  fields Json
   state AIProposedActionState
+  aiMessageId String
+  aiMessage AIMessage @relation(fields: [aiMessageId], references: [id], onDelete: Cascade)
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   orgId String
-  org Organization @relation(fields: [orgId], references: [id])
+  org Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
 }
 
 model AIConversation {
   id String @id @default(cuid())
   title String
   scopeId String?
-  scope AIScope? @relation(fields: [scopeId], references: [id])
+  scopeKind AIScopeKind?
+  messages AIMessage[]
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   orgId String
-  org Organization @relation(fields: [orgId], references: [id])
+  org Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([orgId, userId, updatedAt])
+}
+
+model AIMessage {
+  id String @id @default(cuid())
+  aiConversationId String
+  aiConversation AIConversation @relation(fields: [aiConversationId], references: [id], onDelete: Cascade)
+  role AIMessageRole
+  content Json
+  citations Json
+  status AIMessageStatus
+  aiProposedActions AIProposedAction[]
+
+  createdAt DateTime @default(now())
 }
 
 // Documents models
+
+model DocumentItem {
+  id String @id @default(cuid())
+  name String
+  description String?
+  kind DocumentItemKind
+  size Int
+  key String
+  clientId String
+  client Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  projectId String
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  documentChunks DocumentChunk[]
+  uploadedById String
+  uploadedBy User @relation(fields: [uploadedById], references: [id])
+  orgId String
+  org Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  status DocumentStatus
+  indexed Boolean
+  clientVisible Boolean
+
+  addedAt DateTime @default(now())
+}
+
+
+model DocumentChunk {
+  id String @id @default(cuid())
+  documentId String 
+  document DocumentItem @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  orgId String
+  org Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  clientId String?
+  client Client? @relation(fields: [clientId], references: [id])
+  projectId String?
+  project Project? @relation(fields: [projectId], references: [id])
+  page Int?
+  content String
+  embedding Unsupported("vector(1536)")
+
+  createdAt DateTime @default(now())
+  @@index([orgId])
+  @@index([documentId])
+}
 
 model DocumentVersion {
   id String @id @default(cuid())
@@ -789,7 +794,7 @@ model Automation {
   conditions Json
   actions Json
   orgId String
-  org Organization @relation(fields: [orgId], references: [id])
+  org Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -800,21 +805,20 @@ model AutomationRun {
   id String @id @default(cuid())
   automationId String
   automation Automation @relation(fields: [automationId], references: [id], onDelete: Cascade)
-  durationMs Int
   status AutomationRunStatus
   trigger String
-  label Json[]
   eventId String
   orgId String
-  org Organization @relation(fields: [orgId], references: [id])
+  org Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
   steps Json
   error String?
-  startedAt DateTime
+  startedAt DateTime @default(now())
   finishedAt DateTime?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@unique([automationId, eventId])
+  @@index([automationId, startedAt])
 }
 
 

@@ -40,3 +40,8 @@ export const statObject = async (key: string) => {
 
 export const deleteObject = (key: string) => r2.send(new DeleteObjectCommand({ Bucket, Key: key }))
 
+export const getObjectBytes = async(key: string) => {
+    const res = await r2.send(new GetObjectCommand({ Bucket, Key: key }))
+    return res.Body!.transformToByteArray()
+}
+

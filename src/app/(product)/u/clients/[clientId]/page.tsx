@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import ClientWorkspaceComp from "@/app/components/pagecomponents/ClientWorkspaceComp";
-import { documentsForClient } from "@/lib/mock/workspace";
+import { listDocuments } from "@/server/dal/document";
 import { getClient } from "@/server/dal/clients";
 import { listProjects } from "@/server/dal/project";
 import { listTasks } from "@/server/dal/tasks";
@@ -23,11 +23,12 @@ const ClientPage = async ({
   const { clientId } = await params;
   const { tab } = await searchParams;
   const client = await getClient(clientId);
-  const [projects, tasks, activity, viewer] = await Promise.all([
+  const [projects, tasks, activity, viewer, documents] = await Promise.all([
     listProjects(client.id),
     listTasks(undefined, undefined, client.id),
     listActivity({ clientId: client.id }),
     getViewer(),
+    listDocuments({ clientId: client.id }),
   ]);
   const { issues, deadlines } = clientInsights(projects, tasks, {
     id: viewer.user.id,
@@ -39,8 +40,7 @@ const ClientPage = async ({
     client,
     projects,
     tasks,
-    // C3: documents come from storage
-    documents: documentsForClient(client.name),
+    documents,
     activity,
     issues,
     deadlines,

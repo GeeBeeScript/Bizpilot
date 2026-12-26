@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "@/app/components/shell/AppLink";
 import {
   BrainCircuit,
@@ -34,6 +35,20 @@ import { ActivityFeed } from "@/app/components/generalUIcomp/ActivityFeed";
 import { StepProgress, type Step } from "@/app/components/loaders/StepProgress";
 import { DocumentPreview } from "@/app/components/elements/documents/DocumentPreview";
 import { DocumentAIPanel } from "@/app/components/elements/documents/DocumentAIPanel";
+import { FilePreview } from "@/app/components/elements/documents/FilePreview";
+import { useRefreshWhileProcessing } from "@/app/components/elements/documents/useRefreshWhileProcessing";
+import { ScopedAIChat } from "@/app/components/elements/ai/ScopedAIChat";
+import { deleteDocumentAction } from "@/actions/document-actions";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/app/components/ui/alert-dialog";
 import { FileTypeIcon } from "@/app/components/elements/documents/DocumentRow";
 import { PageCrumbs } from "@/context/breadcrumbContext";
 import { useQuickCreate } from "@/context/quickCreateContext";
@@ -87,6 +102,8 @@ type Props = {
   activity: ActivityItem[];
   projectId?: string;
   clientId?: string;
+  /** Real app: preview the stored file, real delete, document-scoped AI chat. The demo leaves it off. */
+  live?: boolean;
 };
 
 /** Document detail / viewer (§17.4–17.5) */
@@ -97,10 +114,27 @@ const DocumentViewerComp = ({
   activity,
   projectId,
   clientId,
+  live,
 }: Props) => {
   const { openCreate } = useQuickCreate();
+  const router = useRouter();
   const [doc, setDoc] = useState(initial);
+  // A refresh (e.g. indexing finished) brings new server data: adopt it over local edits
+  const [prevInitial, setPrevInitial] = useState(initial);
+  if (initial !== prevInitial) {
+    setPrevInitial(initial);
+    setDoc(initial);
+  }
   const [tab, setTab] = useState(initial.indexed ? "ai" : "details");
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  useRefreshWhileProcessing([doc]);
+
+  const remove = async () => {
+    const res = await deleteDocumentAction(doc.id);
+    if (res && "error" in res) return notify.error(res.error ?? "Couldn't delete the document");
+    notify.success("Document deleted");
+    router.push(projectId ? `/u/projects/${projectId}?tab=documents` : "/u/documents");
+  };
 
   return (
     <PageContainer className="space-y-5">
@@ -200,7 +234,14 @@ const DocumentViewerComp = ({
               }
             />
             <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuItem onClick={() => notify.success("Link copied")}>
+              <DropdownMenuItem
+                onClick={() =>
+                  navigator.clipboard
+                    .writeText(window.location.href)
+                    .then(() => notify.success("Link copied"))
+                    .catch(() => notify.error("Couldn't copy the link"))
+                }
+              >
                 Copy link
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => notify.info("Rename")}>
@@ -209,7 +250,9 @@ const DocumentViewerComp = ({
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 variant="destructive"
-                onClick={() => notify.warning("Deleting requires confirmation")}
+                onClick={() =>
+                  live ? setConfirmDelete(true) : notify.warning("Deleting requires confirmation")
+                }
               >
                 Delete…
               </DropdownMenuItem>
@@ -220,7 +263,11 @@ const DocumentViewerComp = ({
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="h-[calc(100dvh-var(--topbar-h)-12rem)] min-h-[32rem]">
-          <DocumentPreview pages={pages} name={doc.name} />
+          {live ? (
+            <FilePreview doc={doc} />
+          ) : (
+            <DocumentPreview pages={pages} name={doc.name} />
+          )}
         </div>
 
         <aside className="surface flex min-h-0 flex-col rounded-xl xl:h-[calc(100dvh-var(--topbar-h)-12rem)]">
@@ -242,7 +289,15 @@ const DocumentViewerComp = ({
             </TabsList>
             <div className="min-h-0 flex-1 overflow-y-auto p-4 scrollbar-thin">
               <TabsContent value="ai">
-                <DocumentAIPanel doc={doc} />
+                {live ? (
+                  <ScopedAIChat
+                    scope={{ kind: "document", label: doc.name, id: doc.id }}
+                    suggestions={["Summarize this document", "What are the key dates?", "List the requirements"]}
+                    className="h-[calc(100dvh-var(--topbar-h)-17rem)] min-h-[24rem]"
+                  />
+                ) : (
+                  <DocumentAIPanel doc={doc} />
+                )}
               </TabsContent>
               <TabsContent value="details" className="space-y-5">
                 <dl className="divide-y divide-border/70">
@@ -328,6 +383,25 @@ const DocumentViewerComp = ({
           </Tabs>
         </aside>
       </div>
+      <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this document?</AlertDialogTitle>
+            <AlertDialogDescription>
+              “{doc.name}” and its AI index will be permanently deleted.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-white hover:bg-destructive/90"
+              onClick={remove}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </PageContainer>
   );
 };

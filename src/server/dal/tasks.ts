@@ -11,8 +11,18 @@ import { createTaskSchema, updateTaskSchema } from "@/lib/schemas/task"
 import { assertCan } from "../auth/permissions"
 import { logActivity } from "./activity"
 import { inngest } from "../jobs/client"
+import { insertTask } from "../internal/tasks"
 
 type taskRow = Prisma.TaskGetPayload<typeof taskSelect>
+
+/** Only on a real change to done (callers compare the status before and after). Never fails the save. */
+async function sendTaskCompleted(orgId: string, taskId: string, actorId: string) {
+    try {
+        await inngest.send({ name: "task/completed", data: { orgId, taskId, actorId, source: "user" } })
+    } catch (error) {
+        console.error("[jobs] task/completed not sent", error)
+    }
+}
 
 const taskSelect = {
     include: {
@@ -88,37 +98,14 @@ export async function createTask(projectId: string, data: z.infer<typeof createT
         where: { orgId, userId: data.assigneeId }
     })
     if (!membership) return notFound()
-    const { title, description, assigneeId, status, priority, startDate, dueDate, comments, attachments } = data
-    // Number the task and create it in one transaction. The UPDATE takes a row lock on the
-    // project, so concurrent creates queue up and each one gets the next taskSeq (no duplicate keys).
-    const task = await prisma.$transaction(async (tx) => {
-        const { keyPrefix, taskSeq } = await tx.project.update({
-            where: { id: projectId, orgId },
-            data: { taskSeq: { increment: 1 } },
-            select: { keyPrefix: true, taskSeq: true }
-        })
-        return tx.task.create({
-            data: {
-                key: `${keyPrefix}-${taskSeq}`,
-                title,
-                description,
-                projectId,
-                status: status,
-                assigneeId,
-                orgId,
-                startDate,
-                dueDate,
-                priority,
-                comments: comments ?? 0,
-                attachments: attachments ?? 0,
-            }
-        })
-    })
+    const { assigneeId } = data
+    // Shared with automations, so both number tasks the same way
+    const task = await insertTask(orgId, { ...data, projectId })
     // After commit, so the job can find the task. A failed send never fails the create.
     try {
         await inngest.send({
             name: "task/assigned",
-            data: { taskId: task.id, assigneeId, actorId: userId, orgId }
+            data: { taskId: task.id, assigneeId, actorId: userId, orgId, source: "user" }
         })
     } catch (error) {
         console.error("[jobs] task/assigned not sent", error)
@@ -141,10 +128,17 @@ export async function updateTask(id: string, projectId: string, data: z.infer<ty
     if (!membership) return notFound()
     }
     
+    const before = await prisma.task.findFirst({ where: { id, orgId, projectId: project.id }, select: { status: true } })
+    if (!before) return { error: "Not allowed" }
+
     try {
         const task = await prisma.task.update({
         where: { id, orgId, projectId: project.id },
-        data: data
+        data: {
+            ...data,
+            // A new due date can become overdue again, so the hourly check may flag it again
+            ...(data.dueDate && { overdueFlaggedAt: null })
+        }
         })
          if (data.assigneeId) {
             try {
@@ -161,6 +155,7 @@ export async function updateTask(id: string, projectId: string, data: z.infer<ty
                 console.error("[jobs] task/assigned not sent", error)
             }
         }
+        if (before.status !== "done" && task.status === "done") await sendTaskCompleted(orgId, task.id, userId)
         const [verb, kind] =
             data.status === "done" ? ["completed", "complete"] as const
                 : data.assigneeId ? ["reassigned", "assign"] as const
@@ -186,8 +181,10 @@ export async function updateTask(id: string, projectId: string, data: z.infer<ty
 }
 
 export async function setTaskStatus(id: string, status: dbTaskStatus) {
-    const { role, activeOrgId:orgId } = await requireMembership()
+    const { userId, role, activeOrgId:orgId } = await requireMembership()
     assertCan(role, "task:edit")
+    const before = await prisma.task.findFirst({ where: { id, orgId }, select: { status: true } })
+    if (!before) return { error: "Not allowed" }
      try {
         const update = await prisma.task.update({
         where: { id, orgId },
@@ -195,6 +192,7 @@ export async function setTaskStatus(id: string, status: dbTaskStatus) {
             status: status,
         }
         })
+        if (before.status !== "done" && update.status === "done") await sendTaskCompleted(orgId, update.id, userId)
         return update
     } catch (error) {
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {

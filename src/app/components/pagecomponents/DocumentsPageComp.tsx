@@ -38,6 +38,7 @@ import {
 import { SkeletonRows } from "@/app/components/loaders/Loaders";
 import { StepProgress, type Step } from "@/app/components/loaders/StepProgress";
 import { DocumentTable } from "@/app/components/elements/documents/DocumentTable";
+import { useRefreshWhileProcessing } from "@/app/components/elements/documents/useRefreshWhileProcessing";
 import { FileTypeIcon } from "@/app/components/elements/documents/DocumentRow";
 import { useQuickCreate } from "@/context/quickCreateContext";
 import { ageBucket, timeAgo } from "@/lib/date";
@@ -123,6 +124,7 @@ const DocumentsPageComp = ({
     () => (demo === "empty" ? [] : initial),
     [demo, initial],
   );
+  useRefreshWhileProcessing(documents);
   const [view, setView] = useState<"list" | "grid">("list");
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<FilterValues>({});

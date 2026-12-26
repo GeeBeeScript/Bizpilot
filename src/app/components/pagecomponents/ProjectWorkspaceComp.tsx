@@ -42,6 +42,7 @@ import { TaskTable } from "@/app/components/elements/tasks/TaskTable";
 import { useTaskList } from "@/app/components/elements/tasks/useTaskList";
 import { TASK_STATUSES } from "@/app/components/elements/tasks/TaskMenus";
 import { DocumentTable } from "@/app/components/elements/documents/DocumentTable";
+import { useRefreshWhileProcessing } from "@/app/components/elements/documents/useRefreshWhileProcessing";
 import { ScopedAIChat } from "@/app/components/elements/ai/ScopedAIChat";
 import { AIGeneratedLabel } from "@/app/components/elements/ai/AIMark";
 import { AIQuickActions } from "@/app/components/elements/ai/AIQuickActions";
@@ -90,6 +91,7 @@ const ProjectWorkspaceComp = ({
   initialTab?: string;
 }) => {
   const { project: p, client, documents, activity } = data;
+  useRefreshWhileProcessing(documents);
   const { openCreate } = useQuickCreate();
   const [tasks, setTasks] = useTaskList(data.tasks);
   const [tab, setTab] = useTabParam<Tab>(
@@ -417,7 +419,7 @@ const ProjectWorkspaceComp = ({
 
         <TabsContent value="ai">
           <ScopedAIChat
-            scope={{ kind: "project", label: `${p.client.name} / ${p.name}` }}
+            scope={{ kind: "project", id: p.id, label: `${p.client.name} / ${p.name}` }}
             suggestions={projectSuggestions}
           />
         </TabsContent>

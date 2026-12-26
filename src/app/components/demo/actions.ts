@@ -13,6 +13,7 @@
 import { DEMO_NOTE, isDemoPath } from "@/lib/demo";
 import type { SearchResult } from "@/lib/search";
 import { signOutHandler as _signOut } from "@/actions/auth-actions";
+import * as automations from "@/actions/automation-actions";
 import * as clients from "@/actions/client-actions";
 import * as contacts from "@/actions/contact-actions";
 import * as docs from "@/actions/document-actions";
@@ -82,3 +83,9 @@ export const resendInviteAction = guard(team.resendInviteAction, "keep");
 export const revokeInviteAction = guard(team.revokeInviteAction, "keep");
 export const changeMemberRoleAction = guard(team.changeMemberRoleAction, "keep");
 export const setMemberStatusAction = guard(team.setMemberStatusAction, "keep");
+
+// Automations: toggles and saves stay on screen; creating and deleting need an account
+export const createAutomationAction = guard(automations.createAutomationAction, "block");
+export const updateAutomationAction = guard(automations.updateAutomationAction, "keep");
+export const setAutomationActiveAction = guard(automations.setAutomationActiveAction, "keep");
+export const deleteAutomationAction = guard(automations.deleteAutomationAction, "block");

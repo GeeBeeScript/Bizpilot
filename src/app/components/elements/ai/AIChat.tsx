@@ -20,12 +20,13 @@ import { currentUser } from "@/lib/mock/people";
 import { aiStages } from "@/lib/mock/ai";
 import { notify } from "@/lib/notify";
 import { cn } from "@/lib/utils";
-import type { AIMessage, AIProposedAction, AIScope } from "@/types";
+import type { AIMessage, AIProposedAction, AIScope, Person } from "@/types";
 import { UserAvatar } from "@/app/components/generalUIcomp/UserAvatar";
 import { AIGeneratedLabel } from "./AIMark";
 import { CompanionOrb } from "@/app/components/marketing/Companion";
 import { Sparkle } from "@/app/components/marketing/Shapes";
 import { AIBlocks, CitationList } from "./AIBlocks";
+import { AIMarkdown } from "./AIMarkdown";
 
 export const ContextIndicator = ({
   scope,
@@ -52,11 +53,13 @@ export const ContextIndicator = ({
 const AssistantMessage = ({
   m,
   reveal,
+  live,
   onRetry,
   onAction,
 }: {
   m: AIMessage;
   reveal?: number;
+  live?: boolean;
   onRetry: () => void;
   onAction: (a: AIProposedAction) => void;
 }) => (
@@ -72,7 +75,23 @@ const AssistantMessage = ({
         {m.status === "done" && <AIGeneratedLabel />}
       </div>
 
-      {m.status === "thinking" && <AILoader stages={aiStages} bare />}
+      {m.status === "thinking" && (
+        // live replies show the tool being used; the demo cycles sample stages
+        <AILoader stages={aiStages} message={live ? (m.activity ?? "Thinking…") : undefined} bare />
+      )}
+
+      {/* Live replies: streamed markdown text */}
+      {!m.blocks && m.text && m.status !== "thinking" && (
+        <div className="relative">
+          <AIMarkdown text={m.text} />
+          {m.status === "streaming" && <StreamingCaret />}
+        </div>
+      )}
+      {m.status === "streaming" && m.activity && (
+        <p className="text-xs text-muted-foreground" role="status">
+          {m.activity}
+        </p>
+      )}
 
       {m.status === "error" && (
         <div
@@ -150,7 +169,10 @@ const AssistantMessage = ({
               variant="ghost"
               size="icon-xs"
               aria-label="Copy answer"
-              onClick={() => notify.success("Copied")}
+              onClick={() => {
+                if (m.text) void navigator.clipboard?.writeText(m.text);
+                notify.success("Copied");
+              }}
             >
               <Copy />
             </Button>
@@ -179,6 +201,10 @@ type AIChatProps = {
   onRetry: (assistantId: string) => void;
   onStop: () => void;
   onAction: (messageId: string, a: AIProposedAction) => void;
+  /** replies come from /api/chat (markdown text + tool status) rather than the demo mock */
+  live?: boolean;
+  /** the signed-in user, for their message avatar (demo falls back to the sample user) */
+  me?: Person;
   /** embedded = inside a client/project tab */
   variant?: "full" | "embedded";
   className?: string;
@@ -195,6 +221,8 @@ export const AIChat = ({
   onRetry,
   onStop,
   onAction,
+  live,
+  me,
   variant = "full",
   className,
 }: AIChatProps) => {
@@ -287,12 +315,13 @@ export const AIChat = ({
                         <div className="max-w-[85%] rounded-xl rounded-tr-sm bg-primary/10 px-3.5 py-2 text-sm text-heading ring-1 ring-primary/10">
                           {m.text}
                         </div>
-                        <UserAvatar person={currentUser} className="mt-0.5" />
+                        <UserAvatar person={me ?? currentUser} className="mt-0.5" />
                       </div>
                     ) : (
                       <AssistantMessage
                         m={m}
                         reveal={reveal[m.id]}
+                        live={live}
                         onRetry={() => onRetry(m.id)}
                         onAction={(a) => onAction(m.id, a)}
                       />

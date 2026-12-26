@@ -218,8 +218,8 @@ export type AutomationSummary = {
   active: number;
   failedRuns: number;
   awaitingRetry: number;
-  lastSuccess: string;
-  recent: { id: ID; name: string; status: "success" | "failed" | "retrying" | "running"; at: string }[];
+  lastSuccess?: string;
+  recent: { id: ID; name: string; status: AutomationRunStatus; at: string }[];
 };
 
 export type NotificationCategory =
@@ -261,7 +261,12 @@ export type Organization = {
 
 /* ---------- AI ---------- */
 
-export type AIScope = { kind: "workspace" | "client" | "project" | "document"; label: string };
+export type AIScope = {
+  kind: "workspace" | "client" | "project" | "document";
+  label: string;
+  /** record id for client/project/document scopes (live data) */
+  id?: string;
+};
 
 export type AICitation = {
   id: ID;
@@ -299,6 +304,8 @@ export type AIMessage = {
   blocks?: AIBlock[];
   citations?: AICitation[];
   status?: "thinking" | "streaming" | "done" | "error" | "stopped";
+  /** what the assistant is doing right now, e.g. "Looking at tasks" (live tool calls) */
+  activity?: string;
   createdAt: string;
 };
 
@@ -333,11 +340,13 @@ export type AutomationNode = {
   label: string;
   detail: string;
   position: { x: number; y: number };
+  /** The step's real settings (a Condition or an AutomationAction), see lib/automation-flow */
+  config?: Record<string, unknown>;
 };
 
 export type AutomationEdge = { id: string; source: string; target: string; label?: string };
 
-export type AutomationRunStatus = "success" | "failed" | "running" | "retrying";
+export type AutomationRunStatus = "success" | "failed" | "running" | "retrying" | "skipped";
 
 export type AutomationRun = {
   id: string;

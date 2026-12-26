@@ -4,7 +4,9 @@ import { listProjects } from "./project"
 import { listTasks } from "./tasks"
 import { listActivity } from "./activity"
 import { getViewer } from "./viewer"
-import type { AttentionItem, AutomationSummary, Deadline, Kpi, Person, Project, Task } from "@/types"
+import { automationSummary, failingAutomations } from "./automations"
+import { getInitials } from "@/lib/utilitymethods"
+import type { AttentionItem, Deadline, Kpi, Person, Project, Task } from "@/types"
 
 const DAY = 1000 * 60 * 60 * 24
 const SOON = 14 * DAY
@@ -76,12 +78,15 @@ function deadlinesFrom(projects: Project[], tasks: Task[], fallbackOwner: Person
 }
 
 export async function getDashboard() {
-    const [viewer, clients, projects, tasks, activity] = await Promise.all([
-        getViewer(),
+    const viewer = await getViewer()
+    const orgId = viewer.activeOrg.id
+    const [clients, projects, tasks, activity, automation, failing] = await Promise.all([
         listClients(),
         listProjects(),
         listTasks(),
         listActivity({ take: 40 }),
+        automationSummary(orgId),
+        failingAutomations(orgId),
     ])
     const now = Date.now()
     const me: Person = {
@@ -112,13 +117,19 @@ export async function getDashboard() {
         { id: "ai", label: "AI Usage", value: "—", delta: "Not enabled yet", trend: "flat", sentiment: "neutral", href: "/u/billing" },
     ]
 
-    // C4: real automation stats
-    const automation: AutomationSummary = { active: 0, failedRuns: 0, awaitingRetry: 0, lastSuccess: new Date(now).toISOString(), recent: [] }
+    // Automations whose latest run failed join "needs attention"
+    const automationIssues: AttentionItem[] = failing.map((r) => ({
+        id: `automation-${r.automationId}`, type: "automation", title: r.automation.name,
+        context: r.error ?? "The last run failed",
+        owner: { id: r.automation.creator.id, name: r.automation.creator.name, initials: r.automation.creator.initials ?? getInitials(r.automation.creator.name), avatarUrl: r.automation.creator.avatarUrl ?? undefined },
+        urgency: "high", deadline: r.startedAt.toISOString(), deadlineLabel: "Failed",
+        action: { label: "Open automation", href: `/u/automations/${r.automationId}` },
+    }))
 
     return {
         user: me,
         kpis,
-        attention: attentionFrom(projects, tasks, me, now),
+        attention: [...automationIssues, ...attentionFrom(projects, tasks, me, now)],
         projects: liveProjects.slice(0, 6),
         myTasks: open.filter((t) => t.assignee.id === me.id).sort((a, b) => +new Date(a.dueDate) - +new Date(b.dueDate)),
         deadlines: deadlinesFrom(projects, tasks, me, now),

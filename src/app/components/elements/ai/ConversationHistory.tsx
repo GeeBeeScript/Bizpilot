@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { differenceInCalendarDays } from "date-fns";
 import {
   Archive,
@@ -47,12 +47,19 @@ const bucket = (iso: string) => {
 };
 const BUCKETS = ["Today", "Yesterday", "Previous 7 days", "Older"];
 
+const noop = () => () => {};
+
 type Props = {
   conversations: AIConversation[];
   activeId: string | null;
   onSelect: (id: string) => void;
   onNew: () => void;
   onChange: (list: AIConversation[]) => void;
+  /** live: persist a rename / delete (the parent updates the list and reverts on failure) */
+  onRename?: (c: AIConversation, title: string) => void;
+  onDelete?: (c: AIConversation) => void;
+  /** archive has no backend yet, so live mode hides it */
+  archivable?: boolean;
 };
 
 /** Conversation history (§13.2) */
@@ -62,8 +69,13 @@ export const ConversationHistory = ({
   onSelect,
   onNew,
   onChange,
+  onRename,
+  onDelete,
+  archivable = true,
 }: Props) => {
   const [q, setQ] = useState("");
+  // "49s ago" differs between the server render and hydration, so relative times render client-side only
+  const hydrated = useSyncExternalStore(noop, () => true, () => false);
   const [renaming, setRenaming] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<AIConversation | null>(null);
   const list = conversations.filter((c) =>
@@ -71,6 +83,7 @@ export const ConversationHistory = ({
   );
 
   const remove = (c: AIConversation, verb: "Archived" | "Deleted") => {
+    if (verb === "Deleted" && onDelete) return onDelete(c);
     const prev = conversations;
     onChange(conversations.filter((x) => x.id !== c.id));
     notify.success(
@@ -117,6 +130,12 @@ export const ConversationHistory = ({
                         defaultValue={c.title}
                         className="w-full rounded-md bg-card px-2 py-1.5 text-sm ring-2 ring-ring/50 outline-none"
                         onBlur={(e) => {
+                          const title = e.target.value.trim();
+                          setRenaming(null);
+                          if (onRename) {
+                            if (title && title !== c.title) onRename(c, title);
+                            return;
+                          }
                           onChange(
                             conversations.map((x) =>
                               x.id === c.id
@@ -148,7 +167,7 @@ export const ConversationHistory = ({
                           {c.title}
                         </span>
                         <span className="flex items-center gap-1.5 truncate text-[0.68rem] text-muted-foreground">
-                          {timeAgo(c.updatedAt)}
+                          {hydrated ? timeAgo(c.updatedAt) : "\u00a0"}
                           {c.scope && (
                             <span className="truncate rounded bg-muted px-1">
                               {c.scope.label}
@@ -175,11 +194,13 @@ export const ConversationHistory = ({
                             <DropdownMenuItem onClick={() => setRenaming(c.id)}>
                               <PencilLine /> Rename
                             </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onClick={() => remove(c, "Archived")}
-                            >
-                              <Archive /> Archive
-                            </DropdownMenuItem>
+                            {archivable && (
+                              <DropdownMenuItem
+                                onClick={() => remove(c, "Archived")}
+                              >
+                                <Archive /> Archive
+                              </DropdownMenuItem>
+                            )}
                             <DropdownMenuSeparator />
                             <DropdownMenuItem
                               variant="destructive"

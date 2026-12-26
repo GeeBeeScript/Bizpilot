@@ -104,7 +104,7 @@ export function useUploadQueue(target: UploadTarget) {
           fileName: file.name,
           projectId,
           clientVisible,
-          indexed: true,
+          indexed: false, // the indexing job sets this once chunks are saved
           contentType: file.type,
           size: file.size,
         });

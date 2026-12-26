@@ -17,6 +17,7 @@ import z from "zod";
 import { updateClientSchema } from "@/lib/schemas/client";
 import { cache } from "react";
 import { logActivity } from "./activity";
+import { inngest } from "../jobs/client";
 
 export type clientRow = Prisma.ClientGetPayload<typeof clientSelect>;
 
@@ -160,6 +161,19 @@ export async function createClient(data: createClientInputType) {
     summary,
   } = data;
 
+  if (accountManagerId) {
+    const acctManagerMembership = await prisma.membership.findFirst({
+        where: { 
+          userId: accountManagerId, 
+          orgId: activeOrgId,
+          status: "active",
+        },
+        select: { userId: true }
+      })
+      if (!acctManagerMembership) return { error: "Account manager is an invalid user" }
+  }
+
+
   const row = await prisma.client.create({
     data: {
       name,
@@ -173,7 +187,7 @@ export async function createClient(data: createClientInputType) {
       health,
       orgId: activeOrgId,
       primaryContactId,
-      accountManagerId,
+      accountManagerId: accountManagerId ?? null,
       tags: tags ?? [],
       contractValue: contractValue ?? null,
       renewalDate: renewalDate ?? null,
@@ -181,6 +195,20 @@ export async function createClient(data: createClientInputType) {
     },
   });
   if (!row) throw new ForbiddenError();
+  // Send event
+  try {
+    await inngest.send({
+      name: "client/created",
+      data: { 
+        orgId: activeOrgId,
+        actorId: userId,
+        clientId: row.id,
+        source: "user"
+       }
+    })
+  } catch(error) {
+    console.error("[jobs] client/created not sent ", error)
+  }
   await logActivity({
     orgId: activeOrgId,
     actorId: userId,

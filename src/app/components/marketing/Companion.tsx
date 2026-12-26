@@ -14,6 +14,75 @@ import { cn } from "@/lib/utils";
 
 type Look = { x: number; y: number };
 
+/**
+ * The companion's glasses: square frames (crisp top corners, softer bottom ones) of even thickness, a solid bridge,
+ * nose pads, hinges and arms running back to the edge of the orb. Lenses are lightly tinted
+ * with a diagonal glare. All sizes are fractions of the orb radius R.
+ */
+const Spectacles = ({ id, c, R }: { id: string; c: number; R: number }) => {
+  const FRAME = "#2a1c06";
+  const top = c - R * 0.3;
+  const h = R * 0.46;
+  const w = R * 0.54;
+  const lenses = [
+    { key: "l", x: c - R * 0.08 - w }, // inner edge 0.08R left of centre
+    { key: "r", x: c + R * 0.08 },
+  ];
+  // Crisp top corners, softer bottom corners
+  const rt = R * 0.05;
+  const rb = R * 0.14;
+  const lens = (x: number) =>
+    `M${x + rt} ${top} H${x + w - rt} A${rt} ${rt} 0 0 1 ${x + w} ${top + rt} ` +
+    `V${top + h - rb} A${rb} ${rb} 0 0 1 ${x + w - rb} ${top + h} ` +
+    `H${x + rb} A${rb} ${rb} 0 0 1 ${x} ${top + h - rb} ` +
+    `V${top + rt} A${rt} ${rt} 0 0 1 ${x + rt} ${top} Z`;
+  return (
+    <g>
+      <defs>
+        {lenses.map((l) => (
+          <clipPath key={l.key} id={`${id}lens-${l.key}`}>
+            <path d={lens(l.x)} />
+          </clipPath>
+        ))}
+      </defs>
+
+      {/* arms, behind the frames */}
+      <g stroke={FRAME} strokeWidth={R * 0.06} strokeLinecap="round" fill="none">
+        <path d={`M${c - R * 0.62} ${top + R * 0.07} L${c - R * 0.93} ${c - R * 0.37}`} />
+        <path d={`M${c + R * 0.62} ${top + R * 0.07} L${c + R * 0.93} ${c - R * 0.37}`} />
+      </g>
+
+      {lenses.map((l) => (
+        <g key={l.key}>
+          {/* tinted lens + glare */}
+          <path d={lens(l.x)} fill="#dbeafe" fillOpacity="0.3" />
+          <g clipPath={`url(#${id}lens-${l.key})`} stroke="#fff" strokeLinecap="round">
+            <path d={`M${l.x + w * 0.12} ${top + h * 1.05} L${l.x + w * 0.62} ${top - h * 0.05}`} strokeWidth={R * 0.07} strokeOpacity="0.45" />
+            <path d={`M${l.x + w * 0.38} ${top + h * 1.05} L${l.x + w * 0.86} ${top - h * 0.05}`} strokeWidth={R * 0.025} strokeOpacity="0.4" />
+          </g>
+          {/* frame: even thickness all round */}
+          <path d={lens(l.x)} fill="none" stroke={FRAME} strokeWidth={R * 0.065} strokeLinejoin="round" />
+        </g>
+      ))}
+
+      {/* bridge joining the two frames */}
+      <path
+        d={`M${c - R * 0.085} ${top + R * 0.09} Q${c} ${top + R * 0.01} ${c + R * 0.085} ${top + R * 0.09}`}
+        fill="none"
+        stroke={FRAME}
+        strokeWidth={R * 0.085}
+        strokeLinecap="round"
+      />
+      {/* nose pads */}
+      <ellipse cx={c - R * 0.125} cy={top + h * 0.62} rx={R * 0.028} ry={R * 0.055} fill="#fff" fillOpacity="0.55" stroke={FRAME} strokeOpacity="0.35" strokeWidth={R * 0.015} />
+      <ellipse cx={c + R * 0.125} cy={top + h * 0.62} rx={R * 0.028} ry={R * 0.055} fill="#fff" fillOpacity="0.55" stroke={FRAME} strokeOpacity="0.35" strokeWidth={R * 0.015} />
+      {/* hinges */}
+      <rect x={c - R * 0.66} y={top + R * 0.02} width={R * 0.07} height={R * 0.1} rx={R * 0.02} fill={FRAME} />
+      <rect x={c + R * 0.59} y={top + R * 0.02} width={R * 0.07} height={R * 0.1} rx={R * 0.02} fill={FRAME} />
+    </g>
+  );
+};
+
 export const CompanionOrb = ({
   size = 120,
   thinking = false,
@@ -114,6 +183,8 @@ export const CompanionOrb = ({
             <circle cx={c - R * 0.27} cy={c - R * 0.12} r={R * 0.035} fill="#fff" />
             <circle cx={c + R * 0.33} cy={c - R * 0.12} r={R * 0.035} fill="#fff" />
           </g>
+          {/* Glasses: outside the eyes group so they don't squash when the eyes blink */}
+          <Spectacles id={id} c={c} R={R} />
           <path
             d={thinking ? `M${c - R * 0.08} ${c + R * 0.3} H${c + R * 0.08}` : `M${c - R * 0.13} ${c + R * 0.26} Q${c} ${c + R * 0.38} ${c + R * 0.13} ${c + R * 0.26}`}
             fill="none"

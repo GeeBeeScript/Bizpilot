@@ -20,6 +20,7 @@ import {
   updateProjectSchema,
 } from "@/lib/schemas/projects";
 import { ForbiddenError } from "@/lib/error";
+import { inngest } from "../jobs/client";
 
 export type projectRow = Prisma.ProjectGetPayload<typeof projectSelect>;
 
@@ -201,6 +202,19 @@ export async function createProject(data: z.infer<typeof createProjectSchema>) {
       priority,
     },
   });
+  try {
+    await inngest.send({
+      name: "project/created",
+      data: {
+        orgId: activeOrgId,
+        projectId: project.id,
+        actorId: userId,
+        source: "user"
+      }
+    })
+  } catch(error) {
+    console.error("[jobs] project/created not sent ", error)
+  }
   await logActivity({
     orgId: activeOrgId,
     actorId: userId,

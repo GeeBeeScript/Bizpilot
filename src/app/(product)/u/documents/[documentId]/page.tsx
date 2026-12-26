@@ -1,34 +1,40 @@
 import { notFound } from "next/navigation";
 import DocumentViewerComp from "@/app/components/pagecomponents/DocumentViewerComp";
-import {
-  documentActivity,
-  documentPages,
-  documentVersions,
-  getDocument,
-} from "@/lib/mock/documents";
-import { clients, projects } from "@/lib/mock/workspace";
+import { getDocument } from "@/server/dal/document";
 
 export async function generateMetadata({
   params,
 }: PageProps<"/u/documents/[documentId]">) {
   const { documentId } = await params;
-  return { title: getDocument(documentId)?.name ?? "Document" };
+  return { title: (await getDocument(documentId))?.name ?? "Document" };
 }
 
 const DocumentPage = async ({
   params,
 }: PageProps<"/u/documents/[documentId]">) => {
   const { documentId } = await params;
-  const doc = getDocument(documentId);
-  if (!doc) notFound();
+  const found = await getDocument(documentId);
+  if (!found) notFound();
+  const { clientId, projectId, ...doc } = found;
   return (
     <DocumentViewerComp
+      live
       doc={doc}
-      pages={documentPages(doc.id)}
-      versions={documentVersions(doc.id)}
-      activity={documentActivity(doc.id)}
-      projectId={projects.find((p) => p.name === doc.projectName)?.id}
-      clientId={clients.find((c) => c.name === doc.clientName)?.id}
+      // No pages/versions/activity tables yet: the live viewer shows the stored file,
+      // one version (the upload) and no per-document activity
+      pages={[]}
+      versions={[
+        {
+          version: 1,
+          uploadedBy: doc.uploadedBy,
+          uploadedAt: doc.uploadedAt,
+          status: doc.status,
+          note: "Original upload",
+        },
+      ]}
+      activity={[]}
+      projectId={projectId}
+      clientId={clientId}
     />
   );
 };

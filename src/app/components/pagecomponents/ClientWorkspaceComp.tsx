@@ -40,6 +40,7 @@ import { ProjectHealthRow } from "@/app/components/elements/dashboard/ProjectHea
 import { DeadlineList } from "@/app/components/elements/dashboard/UpcomingDeadlines";
 import { DocumentRow } from "@/app/components/elements/documents/DocumentRow";
 import { DocumentTable } from "@/app/components/elements/documents/DocumentTable";
+import { useRefreshWhileProcessing } from "@/app/components/elements/documents/useRefreshWhileProcessing";
 import { ProjectTable } from "@/app/components/elements/projects/ProjectTable";
 import { TaskTable } from "@/app/components/elements/tasks/TaskTable";
 import { useTaskList } from "@/app/components/elements/tasks/useTaskList";
@@ -99,6 +100,7 @@ const ClientWorkspaceComp = ({
     issues,
     deadlines,
   } = data;
+  useRefreshWhileProcessing(documents);
   const { openCreate } = useQuickCreate();
   const [tasks, setTasks] = useTaskList(initialTasks);
   const [tab, setTab] = useTabParam<Tab>(
@@ -410,7 +412,7 @@ const ClientWorkspaceComp = ({
 
         <TabsContent value="ai">
           <ScopedAIChat
-            scope={{ kind: "client", label: c.name }}
+            scope={{ kind: "client", id: c.id, label: c.name }}
             suggestions={clientSuggestions}
           />
         </TabsContent>

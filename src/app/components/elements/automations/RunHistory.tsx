@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CircleCheck, CircleX, History, Loader, RotateCw } from "lucide-react";
-import { Button } from "@/app/components/ui/button";
+import { CircleCheck, CircleMinus, CircleX, History, Loader, RotateCw } from "lucide-react";
 import {
   DataTable,
   type Column,
@@ -12,7 +11,6 @@ import { EmptyState } from "@/app/components/generalUIcomp/States";
 import { SidePanel } from "@/app/components/generalUIcomp/SidePanel";
 import { StepProgress } from "@/app/components/loaders/StepProgress";
 import { formatLongDate, timeAgo } from "@/lib/date";
-import { notify } from "@/lib/notify";
 import type { AutomationRun, AutomationRunStatus } from "@/types";
 
 export const runStatus: Record<
@@ -23,6 +21,7 @@ export const runStatus: Record<
   failed: { label: "Failed", tone: "danger", icon: CircleX },
   running: { label: "Running", tone: "ai", icon: Loader },
   retrying: { label: "Retrying", tone: "warning", icon: RotateCw },
+  skipped: { label: "Skipped", tone: "neutral", icon: CircleMinus },
 };
 
 const dot = {
@@ -118,7 +117,7 @@ export const RunHistory = ({ runs }: { runs: AutomationRun[] }) => {
             <EmptyState
               icon={History}
               title="No runs yet"
-              description="Runs appear here each time the trigger fires. Use Test run to try the workflow."
+              description="Runs appear here each time the trigger fires, including runs skipped because the conditions didn't match."
             />
           </div>
         }
@@ -129,20 +128,6 @@ export const RunHistory = ({ runs }: { runs: AutomationRun[] }) => {
         eyebrow={open && formatLongDate(open.startedAt)}
         title={open ? `Run ${open.id.toUpperCase()}` : ""}
         description={open?.trigger}
-        footer={
-          open?.status === "failed" ? (
-            <Button
-              onClick={() => {
-                notify.success("Retry queued", {
-                  description: "We'll notify you when it finishes.",
-                });
-                setOpen(null);
-              }}
-            >
-              <RotateCw /> Retry run
-            </Button>
-          ) : undefined
-        }
       >
         {open && (
           <div className="space-y-5">
@@ -158,6 +143,12 @@ export const RunHistory = ({ runs }: { runs: AutomationRun[] }) => {
               </span>
             </div>
             <StepProgress steps={open.steps} kind="automation" />
+            {open.status === "failed" && (
+              <p className="rounded-lg bg-muted/50 px-3 py-2.5 text-xs text-muted-foreground">
+                The failed step was retried automatically before the run stopped. Fix the
+                step in the builder; the next time the trigger fires it runs again.
+              </p>
+            )}
           </div>
         )}
       </SidePanel>

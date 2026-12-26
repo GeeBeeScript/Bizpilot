@@ -195,10 +195,14 @@ export const completeLogin = async (otpValue: string) => {
   }
   const { otp } = parsedSchema.data
 
-  const logIn = await signIn("credentials", {
-    otp: otp,
+  try {
+    const logIn = await signIn("credentials", {
+    otp: otp.toString(),
     redirect: false
-  })
+    })
+  } catch (error) {
+    return { error: "Error during sign-in" }
+  }
   const session = await auth()
 
   if (!session?.user.id) {

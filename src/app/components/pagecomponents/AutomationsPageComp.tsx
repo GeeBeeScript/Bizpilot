@@ -29,6 +29,7 @@ import { StepProgress } from "@/app/components/loaders/StepProgress";
 import { runStatus } from "@/app/components/elements/automations/RunHistory";
 import { timeAgo } from "@/lib/date";
 import { notify } from "@/lib/notify";
+import { setAutomationActiveAction } from "@/app/components/demo/actions";
 import { cn } from "@/lib/utils";
 import type { Automation, AutomationRun } from "@/types";
 import type { DemoState } from "./DashboardPageComp";
@@ -37,10 +38,12 @@ const AutomationCard = ({
   a,
   latest,
   onToggle,
+  canManage,
 }: {
   a: Automation;
   latest?: AutomationRun;
   onToggle: (v: boolean) => void;
+  canManage: boolean;
 }) => (
   <article
     className={cn(
@@ -63,6 +66,7 @@ const AutomationCard = ({
       <Switch
         checked={a.active}
         onCheckedChange={onToggle}
+        disabled={!canManage}
         aria-label={`${a.name} ${a.active ? "active" : "paused"}`}
       />
     </div>
@@ -82,7 +86,7 @@ const AutomationCard = ({
           Then
         </span>
         {a.actionsSummary.map((s, i) => (
-          <span key={s} className="flex items-center gap-1">
+          <span key={`${i}-${s}`} className="flex min-w-0 items-center gap-1">
             {i > 0 && <ArrowRight className="size-3 text-subtle" aria-hidden />}
             <Chip tone={s.startsWith("AI") ? "ai" : "neutral"}>{s}</Chip>
           </span>
@@ -136,10 +140,13 @@ const AutomationsPageComp = ({
   automations: initial,
   runs,
   demo,
+  canManage = true,
 }: {
   automations: Automation[];
   runs: AutomationRun[];
   demo?: DemoState;
+  /** Owners and admins create and switch automations; everyone else views */
+  canManage?: boolean;
 }) => {
   const [items, setItems] = useState(demo === "empty" ? [] : initial);
   const [search, setSearch] = useState("");
@@ -165,7 +172,7 @@ const AutomationsPageComp = ({
             runs.some(
               (r) =>
                 r.automationId === a.id &&
-                (r.status === "failed" || r.status === "retrying"),
+                r.status === "failed",
             )
               ? "yes"
               : "no",
@@ -174,12 +181,23 @@ const AutomationsPageComp = ({
     [items, search, filters, runs],
   );
 
-  const toggle = (a: Automation, v: boolean) => {
-    const prev = items;
-    setItems((l) => l.map((x) => (x.id === a.id ? { ...x, active: v } : x)));
+  const setActive = (id: string, v: boolean) =>
+    setItems((l) => l.map((x) => (x.id === id ? { ...x, active: v } : x)));
+
+  // Optimistic: flip now, put it back if the server says no
+  const toggle = async (a: Automation, v: boolean) => {
+    setActive(a.id, v);
+    const res = await setAutomationActiveAction(a.id, v);
+    if (res && typeof res === "object" && "error" in res) {
+      setActive(a.id, !v);
+      return notify.error("Couldn't change the automation", { description: String(res.error) });
+    }
     notify.success(v ? "Automation activated" : "Automation paused", {
       description: a.name,
-      onUndo: () => setItems(prev),
+      onUndo: async () => {
+        setActive(a.id, !v);
+        await setAutomationActiveAction(a.id, !v);
+      },
     });
   };
 
@@ -190,9 +208,11 @@ const AutomationsPageComp = ({
         titleAddon={<CountBadge>{items.length}</CountBadge>}
         description="Workflows that react to clients, projects, tasks and documents, so routine work happens on its own."
         actions={
-          <Link href="/u/automations/new" className={buttonVariants()}>
-            <Plus /> Create automation
-          </Link>
+          canManage ? (
+            <Link href="/u/automations/new" className={buttonVariants()}>
+              <Plus /> Create automation
+            </Link>
+          ) : undefined
         }
       />
       {items.length === 0 ? (
@@ -200,11 +220,17 @@ const AutomationsPageComp = ({
           <EmptyState
             icon={Workflow}
             title="No automations yet"
-            description="Start from a trigger — like “Client created” — and chain conditions, actions and AI steps on a visual canvas."
+            description={
+              canManage
+                ? "Start from a trigger, like “Client created”, then add conditions and actions on a visual canvas."
+                : "Owners and admins can set up workflows that react to clients, projects, tasks and documents."
+            }
             action={
-              <Link href="/u/automations/new" className={buttonVariants()}>
-                <Plus /> Create automation
-              </Link>
+              canManage ? (
+                <Link href="/u/automations/new" className={buttonVariants()}>
+                  <Plus /> Create automation
+                </Link>
+              ) : undefined
             }
           />
         </div>
@@ -233,7 +259,6 @@ const AutomationsPageComp = ({
                   "project",
                   "task",
                   "document",
-                  "billing",
                 ].map((v) => ({
                   value: v,
                   label: v[0].toUpperCase() + v.slice(1),
@@ -274,6 +299,7 @@ const AutomationsPageComp = ({
                   a={a}
                   latest={latestFor(a.id)}
                   onToggle={(v) => toggle(a, v)}
+                  canManage={canManage}
                 />
               ))}
             </div>

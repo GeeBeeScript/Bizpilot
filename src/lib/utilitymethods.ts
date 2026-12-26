@@ -32,3 +32,16 @@ export const safeName = (name: string) => {
       .slice(-80) || "file"
   );
 };
+
+/** 2_400_000 → "2.3 MB". Binary units (1 KB = 1024 B), one decimal below 10. */
+export const formatBytes = (bytes: number) => {
+  if (bytes < 1024) return `${bytes} B`;
+  const units = ["KB", "MB", "GB"];
+  let n = bytes / 1024;
+  let i = 0;
+  while (n >= 1024 && i < units.length - 1) {
+    n /= 1024;
+    i++;
+  }
+  return `${n < 10 ? n.toFixed(1) : Math.round(n)} ${units[i]}`;
+};
