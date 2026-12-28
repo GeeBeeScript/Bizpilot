@@ -59,7 +59,7 @@ const PortalLogin = ({
       <AuthBackdropSoft />
       <nav className="w-full border-b border-b-ring bg-background/60 backdrop-blur-md">
         <div className="mx-auto flex max-w-300 items-center justify-between px-4 py-2">
-          <Logo className="text-2xl rounded-md px-3 py-2 bg-gray-100 dark:bg-muted" />
+          <Logo size="auth" />
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <Lock className="size-3.5" /> Client portal
           </span>

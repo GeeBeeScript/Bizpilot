@@ -3,8 +3,8 @@ import { ArrowRight } from "lucide-react";
 import { MkLogo } from "./MarketingHeader";
 
 const cols = [
-  { title: "Product", links: [{ label: "Clients & projects", href: "/#projects" }, { label: "Documents", href: "/#documents" }, { label: "BizPilot AI", href: "/#ai" }, { label: "Automations", href: "/#automations" }, { label: "Client portal", href: "/#portal" }] },
-  { title: "Company", links: [{ label: "Pricing", href: "/pricing" }, { label: "Security", href: "/security" }, { label: "Contact", href: "mailto:hello@bizpilot.app" }] },
+  { title: "Product", links: [{ label: "Clients & projects", href: "/#projects" }, { label: "Documents", href: "/#documents" }, { label: "Managely AI", href: "/#ai" }, { label: "Automations", href: "/#automations" }, { label: "Client portal", href: "/#portal" }] },
+  { title: "Company", links: [{ label: "Pricing", href: "/pricing" }, { label: "Security", href: "/security" }, { label: "Contact", href: "mailto:hello@managely.app" }] },
   { title: "Resources", links: [{ label: "Documentation", href: "/docs" }, { label: "Help center", href: "/help" }, { label: "Log in", href: "/login" }] },
   { title: "Legal", links: [{ label: "Privacy", href: "/privacy" }, { label: "Terms", href: "/terms" }] },
 ];
@@ -41,12 +41,12 @@ const MarketingFooter = () => (
         </nav>
       </div>
       <div className="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-(--mk-line) pt-6 text-sm text-(--mk-text-3)">
-        <p>© {new Date().getFullYear()} BizPilot. All rights reserved.</p>
+        <p>© {new Date().getFullYear()} Managely. All rights reserved.</p>
         <p>EU and US data regions · AES-256 at rest</p>
       </div>
     </div>
     <p aria-hidden className="mk-footer-word mt-6 text-center">
-      BizPilot
+      Managely
     </p>
   </footer>
 );

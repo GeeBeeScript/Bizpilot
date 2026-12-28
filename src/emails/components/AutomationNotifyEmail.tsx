@@ -36,7 +36,7 @@ export const AutomationNotifyEmail = ({ payload }: { payload: AutomationNotifyEm
   return (
     <EmailLayout
       preview={`${subject} · ${recordLabel}`}
-      footer={`You're receiving this because the "${automationName}" automation in ${orgName} on BizPilot notifies you.`}
+      footer={`You're receiving this because the "${automationName}" automation in ${orgName} on Managely notifies you.`}
     >
       <Text className="m-0 text-[12px] font-semibold uppercase tracking-[1.2px] text-primary-blue">
         Automation · {automationName}
@@ -82,7 +82,7 @@ AutomationNotifyEmail.PreviewProps = {
     automationName: "Urgent task follow-up",
     triggerLabel: "When a task is completed",
     recordLabel: "CP-14 · Wire the claims flow to the Harborview API",
-    url: "https://bizpilot.app/u/automations/urgent-follow-up",
+    url: "https://managely.app/u/automations/urgent-follow-up",
   },
 };
 

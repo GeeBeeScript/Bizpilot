@@ -4,7 +4,7 @@ import { NotFoundSection } from "@/app/components/marketing/NotFoundSection";
  *  provides the header and footer, so only the 404 content renders here. */
 const MarketingNotFound = () => (
   <>
-    <title>Page not found · BizPilot</title>
+    <title>Page not found · Managely</title>
     <NotFoundSection />
   </>
 );

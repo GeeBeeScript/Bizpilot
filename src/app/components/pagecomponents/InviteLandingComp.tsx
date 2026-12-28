@@ -84,7 +84,7 @@ const InviteLandingComp = ({
       <AuthBackdropSoft />
       <nav className="w-full border-b border-b-ring bg-background/60 backdrop-blur-md">
         <div className="mx-auto flex max-w-300 items-center justify-between px-4 py-2">
-          <Logo className="text-2xl rounded-md px-3 py-2 bg-gray-100 dark:bg-muted" />
+          <Logo size="auth" />
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <Mail className="size-3.5" aria-hidden /> Invitation
           </span>
@@ -100,7 +100,7 @@ const InviteLandingComp = ({
               tone="danger"
               title="This invitation link isn't valid"
               body="It may have been revoked, already replaced by a newer link, or copied incorrectly. Ask the person who invited you to send a fresh one."
-              action={<Button nativeButton={false} render={<Link href="/" />} variant="outline">Go to BizPilot</Button>}
+              action={<Button nativeButton={false} render={<Link href="/" />} variant="outline">Go to Managely</Button>}
             />
           ) : declined ? (
             <InviteStatus
@@ -108,7 +108,7 @@ const InviteLandingComp = ({
               tone="neutral"
               title="Invitation declined"
               body={`We've let ${invite.inviter.name} know. If you change your mind, ask them for a new link.`}
-              action={<Button nativeButton={false} render={<Link href="/" />} variant="outline">Go to BizPilot</Button>}
+              action={<Button nativeButton={false} render={<Link href="/" />} variant="outline">Go to Managely</Button>}
             />
           ) : invite.state === "expired" ? (
             <InviteStatus
@@ -116,7 +116,7 @@ const InviteLandingComp = ({
               tone="warning"
               title="This invitation has expired"
               body={`Invitation links stay valid for a limited time. Ask ${invite.inviter.name} at ${invite.organization.name} to send you a new one.`}
-              action={<Button nativeButton={false} render={<Link href="/" />} variant="outline">Go to BizPilot</Button>}
+              action={<Button nativeButton={false} render={<Link href="/" />} variant="outline">Go to Managely</Button>}
             />
           ) : invite.state === "accepted" ? (
             <InviteStatus
@@ -124,7 +124,7 @@ const InviteLandingComp = ({
               tone="success"
               title="You've already accepted this invitation"
               body={`Sign in with ${invite.email} to pick up where you left off.`}
-              action={<Button nativeButton={false} render={<Link href={invite.kind === "team" ? "/login" : "/portal/login"} />}>Sign in</Button>}
+              action={<Button nativeButton={false} render={<Link href={invite.kind === "contact" ? "/portal/login" : "/login"} />}>Sign in</Button>}
             />
           ) : (
             <article className="overflow-hidden rounded-lg border border-primary bg-background">
@@ -175,7 +175,7 @@ const InviteLandingComp = ({
           )}
 
           <p className="mt-5 text-center text-xs text-muted-foreground">
-            BizPilot never asks for your password by email. Only open invitation links from people you work with.
+            Managely never asks for your password by email. Only open invitation links from people you work with.
           </p>
         </div>
         </SoftCardFrame>
@@ -191,7 +191,7 @@ const InviteHeader = ({ invite }: { invite: Invite }) => {
   const org = { name: invite.organization.name, initials: invite.organization.initials, tone: "sapphire" as const };
   const title =
     invite.kind === "team"
-      ? `Join ${invite.organization.name} on BizPilot`
+      ? `Join ${invite.organization.name} on Managely`
       : invite.kind === "client"
         ? `Your ${invite.client?.name} portal is ready`
         : `Collaborate on ${invite.projects?.[0]?.name ?? "a project"}`;
@@ -364,7 +364,8 @@ const InviteActions = ({ invite, token, viewerEmail }: { invite: Invite; token: 
     </p>
   );
 
-  if (invite.kind === "team") {
+  // Team and client-portal invites share one flow: sign up / sign in, then accept
+  if (invite.kind === "team" || invite.kind === "client") {
     // Signed in: accept as this account (the server re-checks the address)
     if (viewerEmail) {
       const matches = viewerEmail.toLowerCase() === invite.email.toLowerCase();
@@ -377,7 +378,11 @@ const InviteActions = ({ invite, token, viewerEmail }: { invite: Invite; token: 
               disabled={pending}
               onClick={() => run(() => acceptInviteAction(token))}
             >
-              {pending ? "Joining…" : `Accept and join ${invite.organization.name}`}
+              {pending
+                ? "Joining…"
+                : invite.kind === "client"
+                  ? "Accept and open your portal"
+                  : `Accept and join ${invite.organization.name}`}
             </Button>
           ) : (
             <>
@@ -414,7 +419,7 @@ const InviteActions = ({ invite, token, viewerEmail }: { invite: Invite; token: 
           Continue with Google
         </Button>
         <p className="text-center text-sm text-muted-foreground">
-          Already have a BizPilot account?{" "}
+          Already have a Managely account?{" "}
           <button
             type="button"
             disabled={pending}
@@ -430,7 +435,7 @@ const InviteActions = ({ invite, token, viewerEmail }: { invite: Invite; token: 
   return (
     <div className="space-y-3">
       <Button nativeButton={false} render={<Link href={`/portal/login?${q}`} />} className="h-11 w-full bg-primary-blue font-semibold hover:bg-primary-blue/85">
-        {invite.kind === "client" ? "Open your portal" : "Accept and continue"}
+        Accept and continue
       </Button>
       <p className="text-center text-xs text-muted-foreground">
         No password needed to start. We’ll email a secure sign-in link to {invite.email}.

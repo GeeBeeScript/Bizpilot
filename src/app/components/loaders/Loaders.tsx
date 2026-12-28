@@ -80,7 +80,7 @@ export const SkeletonMetricRow = ({ count = 5 }: { count?: number }) => (
 export const PageSkeleton = () => (
   <div className="space-y-6" role="status" aria-label="Loading page">
     {/* Same footprint as the PageHeader hero, so nothing jumps when the page arrives */}
-    <div className="bp-hero space-y-3 rounded-2xl px-5 py-5 sm:px-6 md:py-6">
+    <div className="mg-hero space-y-3 rounded-2xl px-5 py-5 sm:px-6 md:py-6">
       <Skeleton className="h-5 w-20 rounded-full" />
       <Skeleton className="h-7 w-48" />
       <Skeleton className="h-3.5 w-full max-w-72" />

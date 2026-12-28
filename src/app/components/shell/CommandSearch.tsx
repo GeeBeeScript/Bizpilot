@@ -25,7 +25,7 @@ import type { SearchGroup, SearchResult } from "@/lib/search";
 import { searchAction } from "@/app/components/demo/actions";
 import { useViewer } from "@/context/viewerContext";
 
-const RECENT_KEY = "bp-recent-searches";
+const RECENT_KEY = "mg-recent-searches";
 const readRecent = (): string[] => {
   try {
     return JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]");
@@ -59,7 +59,7 @@ const quickLinks: SearchResult[] = [
   {
     id: "q-ai",
     group: "Activity",
-    title: "Ask BizPilot AI",
+    title: "Ask Managely AI",
     parent: "Open the AI Assistant",
     href: "/u/ai",
   },

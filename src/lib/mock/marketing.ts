@@ -33,7 +33,7 @@ export const panels: {
     eyebrow: "Contracts & documents",
     title: "Turn every contract into",
     accent: "answers you can cite",
-    body: "Upload contracts and requirements. BizPilot pulls out dates, obligations and risks, and links them to the work.",
+    body: "Upload contracts and requirements. Managely pulls out dates, obligations and risks, and links them to the work.",
     points: ["Private storage with signed, expiring links", "Key dates and terms extracted automatically", "Share with clients only when you choose"],
     proof: { company: "Halcyon & Co", result: "never missed a contract renewal after moving their files in." },
     more: { label: "Explore documents", href: "/docs" },
@@ -83,7 +83,7 @@ export const customerStats: { value: string; label: string; tone: string }[] = [
 export const testimonials: { company: string; quote: string; name: string; role: string; stat: { value: string; label: string }; tone: string }[] = [
   { company: "Northwind Studio", quote: "We used to run the agency from five tools and a spreadsheet. Now the whole team works from one place, and clients stopped asking for updates.", name: "Sarah Mensah", role: "Managing director", stat: { value: "50%", label: "fewer status meetings" }, tone: "mk-tone-blue" },
   { company: "Halcyon & Co", quote: "The contract extraction alone paid for it. Renewal dates and notice periods show up before they become a problem.", name: "James Okafor", role: "Operations lead", stat: { value: "0", label: "missed renewals this year" }, tone: "mk-tone-peach" },
-  { company: "Brightline", quote: "I ask BizPilot what changed this week and get an answer with links to the actual tasks. It's the first AI tool my team trusts.", name: "Amara Kalu", role: "Head of delivery", stat: { value: "10 min", label: "to prepare a client review" }, tone: "mk-tone-gold" },
+  { company: "Brightline", quote: "I ask Managely what changed this week and get an answer with links to the actual tasks. It's the first AI tool my team trusts.", name: "Amara Kalu", role: "Head of delivery", stat: { value: "10 min", label: "to prepare a client review" }, tone: "mk-tone-gold" },
   { company: "Meridian Partners", quote: "Onboarding a client is now one automation. Tasks, emails and the portal invite all happen without anyone remembering to do them.", name: "Rob Lindqvist", role: "Founder", stat: { value: "40", label: "clients onboarded per quarter" }, tone: "mk-tone-mint" },
 ];
 

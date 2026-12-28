@@ -51,7 +51,7 @@ export const PageHeader = ({
     );
 
   return (
-    <section className={cn("bp-hero relative isolate overflow-hidden rounded-2xl px-5 py-5 sm:px-6 md:py-6", className)}>
+    <section className={cn("mg-hero relative isolate overflow-hidden rounded-2xl px-5 py-5 sm:px-6 md:py-6", className)}>
       {/* The clay scene sits in the background on the right; actions keep the far-right spot above it */}
       {scene && <AreaScene />}
       <div className="relative z-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">

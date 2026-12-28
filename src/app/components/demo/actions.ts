@@ -79,6 +79,7 @@ export const updateTaskAction = guard(tasks.updateTaskAction, "keep");
 export const deleteTaskAction = guard(tasks.deleteTaskAction, "block");
 
 export const createInviteAction = guard(team.createInviteAction, "block");
+export const createPortalInviteAction = guard(team.createPortalInviteAction, "block");
 export const resendInviteAction = guard(team.resendInviteAction, "keep");
 export const revokeInviteAction = guard(team.revokeInviteAction, "keep");
 export const changeMemberRoleAction = guard(team.changeMemberRoleAction, "keep");

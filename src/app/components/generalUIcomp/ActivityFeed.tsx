@@ -85,7 +85,7 @@ export const ActivityFeed = ({
             <span className="min-w-0 flex-1 space-y-0.5">
               <span className="block text-[0.82rem] leading-snug text-foreground">
                 <span className="font-medium">
-                  {isAI ? "BizPilot AI" : a.actor!.name}
+                  {isAI ? "Managely AI" : a.actor!.name}
                 </span>{" "}
                 {a.actor?.external && (
                   <span className="text-xs text-ai">

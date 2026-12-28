@@ -5,7 +5,7 @@
 > These were given by the project owner during implementation and apply to every future pass.
 >
 > 1. **UI only.** Build the interface; the owner implements the backend. Use typed mock data (`src/types`, `src/lib/mock/*`) passed as props so it can be swapped for real data.
-> 2. **Product name in the UI is BizPilot** (this document says "OpsPilot"). The AI is "BizPilot AI".
+> 2. **Product name in the UI is Managely** (this document says "OpsPilot"). The AI is "Managely AI".
 > 3. **Visual direction:** subtle glassmorphism with bold, clean design choices. The palette in the first `@theme` block of `src/app/globals.css` (fonts and colours) is the source of truth; vary colour opacity for a clean look. Take heavy inspiration from **Miro** (dot-grid canvases, floating glass toolbars, colour-edged cards) and Notion, with freer styling.
 > 4. **The Dashboard is the visual reference.** Extend its conventions; don't redesign it.
 > 5. **Auth pages (login, sign up, verification):** the owner likes their current look. Do **not** significantly change them — only add subtly (validation, states, links, accessibility, dark-mode safety).

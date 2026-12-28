@@ -154,7 +154,7 @@ const Testimonials = () => (
     <div className="mk-container">
       <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
         <h2 id="quotes-title" data-reveal className="mk-h2 max-w-xl">
-          Hear from teams that <span className="mk-serif text-(--mk-blue)">run</span> on BizPilot.
+          Hear from teams that <span className="mk-serif text-(--mk-blue)">run</span> on Managely.
         </h2>
         <Link href="/signup" className="mk-link">
           Start your free trial <ArrowRight className="size-4" aria-hidden />
@@ -195,7 +195,7 @@ const Resources = () => (
   <section className="pb-[clamp(72px,10vw,128px)]" aria-labelledby="res-title">
     <div className="mk-container">
       <h2 id="res-title" data-reveal className="mk-h2 mb-10 text-center">
-        Learn more about <span className="mk-serif text-(--mk-blue)">BizPilot</span>
+        Learn more about <span className="mk-serif text-(--mk-blue)">Managely</span>
       </h2>
       <ul className="grid gap-4 md:grid-cols-3">
         {resources.map((r, i) => (

@@ -45,7 +45,7 @@ const DashboardHeader = ({
   };
 
   return (
-    <section className="bp-hero relative isolate flex flex-col gap-4 overflow-hidden rounded-2xl px-5 py-5 sm:px-6 md:flex-row md:items-end md:justify-between md:py-6">
+    <section className="mg-hero relative isolate flex flex-col gap-4 overflow-hidden rounded-2xl px-5 py-5 sm:px-6 md:flex-row md:items-end md:justify-between md:py-6">
       <div className="relative z-10 flex min-w-0 items-center gap-3.5">
         {/* The companion greets you (small screens get the orb inline; lg+ shows it in the scene) */}
         <CompanionOrb size={46} track className="shrink-0 lg:hidden" />
@@ -61,7 +61,7 @@ const DashboardHeader = ({
       </div>
       {/* Background scene, top-right; fades out behind the controls */}
       <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 -z-10 hidden w-80 lg:block [mask-image:linear-gradient(to_bottom,black_45%,transparent_90%)]">
-        <div className="bp-stage-dots absolute inset-0" />
+        <div className="mg-stage-dots absolute inset-0" />
         <CompanionOrb size={66} track className="mk-bob absolute right-[150px] -top-2" />
         <TaskTile size={46} tone="blue" className="mk-bob-slow absolute right-6 top-2 [--r:10deg]" />
         <CalendarArt size={38} tone="peach" day="28" className="mk-bob absolute right-[84px] top-[30px] [--r:-8deg]" />

@@ -424,11 +424,12 @@ model Invitation {
   inviterId String
   inviter User @relation(fields: [inviterId], references: [id])
   orgId String
-  org Organization @relation(fields: [orgId], references: [id])
+  org Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
   email String
   managerId String?
   manager User? @relation("clientManager", fields: [managerId], references: [id])
-  clientPayload String[]
+  clientId String?
+  client Client? @relation(fields: [clientId], references: [id], onDelete: Cascade)
   kind Kind
   roles Roles
   tokenHash String @unique
@@ -448,9 +449,9 @@ model Client {
   name String
   initials String
   tone ToneOptions @default(blue)
-  industry String
+  industry String?
   website String?
-  size String
+  size String?
   phone String?
   address String?
   status ClientStatus
@@ -466,6 +467,7 @@ model Client {
   projects Project[]
   documents DocumentItem[]
   documentChunk DocumentChunk[]
+  invitations Invitation[]
   kpis Kpi[]
   deadlines Deadline[]
   contractValue Int?
@@ -578,7 +580,7 @@ model Task {
 
 model ActiviyItem {
   id String @id @default(cuid())
-  // null actor = BizPilot AI / system
+  // null actor = Managely AI / system
   actorId String?
   actor User? @relation("activityActor", fields: [actorId], references: [id], onDelete: SetNull)
   verb String

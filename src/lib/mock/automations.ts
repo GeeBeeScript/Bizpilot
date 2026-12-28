@@ -138,7 +138,7 @@ export const automationRuns: AutomationRun[] = [
   { id: "r201", automationId: "client-onboarding", startedAt: minutesAgo(12), durationMs: 1800, status: "success", trigger: "Gale Logistics created", steps: [
     { label: "Trigger", state: "done" }, { label: "Condition", state: "done" }, { label: "Create tasks", state: "done", detail: "6 tasks" }, { label: "Send welcome email", state: "done" }, { label: "Notify manager", state: "done" },
   ] },
-  { id: "r301", automationId: "overdue-escalation", startedAt: hoursAgo(7), durationMs: 900, status: "retrying", trigger: "BP-101 overdue", steps: [
+  { id: "r301", automationId: "overdue-escalation", startedAt: hoursAgo(7), durationMs: 900, status: "retrying", trigger: "MG-101 overdue", steps: [
     { label: "Trigger", state: "done" }, { label: "Condition", state: "done" }, { label: "Notify manager", state: "failed", detail: "Slack rate limited" }, { label: "Retry", state: "active" },
   ] },
   { id: "r401", automationId: "doc-summary", startedAt: minutesAgo(1), durationMs: 0, status: "running", trigger: "Invoice templates.xlsx processed", steps: [

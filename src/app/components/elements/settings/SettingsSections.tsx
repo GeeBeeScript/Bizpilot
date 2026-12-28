@@ -617,7 +617,7 @@ const notificationGroups = [
   {
     id: "ai",
     label: "AI insights",
-    desc: "Risks and recommendations from BizPilot AI",
+    desc: "Risks and recommendations from Managely AI",
   },
   {
     id: "billing",

@@ -20,7 +20,7 @@ export function useMediaQuery(query: string, serverValue = true) {
   return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => serverValue);
 }
 
-const STORAGE_EVENT = "bp-local-storage";
+const STORAGE_EVENT = "mg-local-storage";
 
 /**
  * localStorage-backed string value (per-viewer conveniences such as dashboard layout).

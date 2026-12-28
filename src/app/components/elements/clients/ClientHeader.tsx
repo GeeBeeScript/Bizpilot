@@ -37,12 +37,12 @@ import {
 import { notify } from "@/lib/notify";
 import { archiveClientAction } from "@/app/components/demo/actions";
 import type { Client } from "@/types";
+import { PortalInviteDialog } from "./PortalInviteDialog";
 
 type Props = {
   client: Client;
   onEdit: () => void;
   onNewProject: () => void;
-  onInvite: () => void;
   onAskAI: () => void;
 };
 
@@ -51,11 +51,11 @@ export const ClientHeader = ({
   client: c,
   onEdit,
   onNewProject,
-  onInvite,
   onAskAI,
 }: Props) => {
   const router = useRouter();
   const [confirmArchive, setConfirmArchive] = useState(false);
+  const [inviting, setInviting] = useState(false);
   const [archiving, startArchive] = useTransition();
 
   const copyLink = async () => {
@@ -84,7 +84,7 @@ export const ClientHeader = ({
 
   return (
     <>
-      <div className="bp-hero relative isolate flex flex-col gap-4 overflow-hidden rounded-2xl px-5 py-5 sm:px-6 lg:flex-row lg:items-start lg:justify-between">
+      <div className="mg-hero relative isolate flex flex-col gap-4 overflow-hidden rounded-2xl px-5 py-5 sm:px-6 lg:flex-row lg:items-start lg:justify-between">
         <div className="flex min-w-0 items-start gap-4">
           <ClientLogo client={c} size="lg" className="shadow-[0_0_0_3px_var(--card),0_6px_16px_-6px_var(--area)]" />
           <div className="min-w-0 space-y-1.5">
@@ -140,8 +140,8 @@ export const ClientHeader = ({
           <Button variant="outline" onClick={onEdit}>
             <PencilLine /> Edit
           </Button>
-          <Button variant="outline" onClick={onInvite}>
-            <UserPlus /> Invite client
+          <Button variant="outline" onClick={() => setInviting(true)}>
+            <UserPlus /> Invite to portal
           </Button>
           <Button
             variant="outline"
@@ -215,6 +215,7 @@ export const ClientHeader = ({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      <PortalInviteDialog client={c} open={inviting} onOpenChange={setInviting} />
     </>
   );
 };

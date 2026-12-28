@@ -71,7 +71,7 @@ export const addOTPandSetCookie = async (email: string, name?: string, hashedPas
 
   const res = await sendEmail({
     to: addOTP.email,
-    subject: "Your BizPilot verification code",
+    subject: "Your Managely verification code",
     react: <OtpEmail code={otp} minutes={2} />
   })
 

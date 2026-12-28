@@ -9,11 +9,12 @@ import { redirect } from "next/navigation";
 import { appPaths, authPaths, paths } from "@/app/paths";
 import { randomInt } from "node:crypto";
 import { onboardPayload } from "@/app/components/pagecomponents/OnboardingComp";
-import { getInitials } from "@/lib/utilitymethods";
+import { getInitials, getTone } from "@/lib/utilitymethods";
 import { InvitationStatus, Kind, MembershipStatus, Prisma, Roles } from "@/app/generated/prisma/client";
 import { addOTPandSetCookie, otpVerification, resendOTP } from "@/server/auth/otp";
 import { User } from "lucide-react";
 import { INVITE_COOKIE } from "@/lib/constants";
+import { AuthError } from "next-auth";
 
 /** An invite started before signup/login: send the user back to accept it */
 const returnToInvite = async () => {
@@ -194,14 +195,18 @@ export const completeLogin = async (otpValue: string) => {
     return { error: "Invalid OTP" };
   }
   const { otp } = parsedSchema.data
+  const invite = (await cookies()).get(INVITE_COOKIE)?.value
 
   try {
     const logIn = await signIn("credentials", {
     otp: otp.toString(),
-    redirect: false
+    redirectTo: invite ? `invite/${invite}` : paths.product.productPage()
     })
   } catch (error) {
-    return { error: "Error during sign-in" }
+    if (error instanceof AuthError) {
+      return { error: "Wrong code" }
+    }
+    throw error
   }
   const session = await auth()
 
@@ -286,27 +291,49 @@ export async function onboard(payload: onboardPayload) {
     if (invitedClient) {
       const { acctManager, companyName, contactName, contactEmail } = invitedClient
       const sevenDaysFromCurrent = new Date(Date.now() + (1000 * 60 * 60 * 24 * 7))
-      const { token, tokenHash } = inviteTokens()
-      const clientInvite = await tx.invitation.create({
+      const createClient = await tx.client.create({
         data: {
-          inviter: {
-            connect: { id: user.id }
-          },
-          org: {
-            connect: { id: org.id }
-          },
-          email: contactEmail,
-          manager: {
-            connect: { id: user.id }
-          },
-          clientPayload: [companyName, contactName],
+          name: companyName,
+          initials: getInitials(companyName),
+          tone: getTone(),
+          status: "onboarding",
+          health: "off_track",
+          org: { connect: { id: org.id } },
+          accountManager: { connect: { id: acctManager } }
+        }
+      })
+      // The contact is client data; the invite only grants them portal access
+      const contact = await tx.contact.create({
+        data: {
+          name: contactName,
+          title: "Primary contact",
+          initials: getInitials(contactName),
+          email: contactEmail.trim().toLowerCase(),
+          isCollaborator: true,
+          active: true,
+          clientId: createClient.id,
+          orgId: org.id,
+        }
+      })
+      await tx.client.update({ where: { id: createClient.id }, data: { primaryContactId: contact.id } })
+      // Written with tx (not createInvite): the org doesn't exist outside this transaction yet,
+      // and the session has no active org. Like the team invites above, it isn't emailed here.
+      await tx.invitation.create({
+        data: {
+          inviterId: user.id,
+          orgId: org.id,
+          email: contactEmail.trim().toLowerCase(),
+          managerId: acctManager,
+          clientId: createClient.id,
           kind: Kind.client,
+          // Portal permissions come from kind + clientId; the role is never used for client members
           roles: Roles.member,
-          tokenHash,
+          tokenHash: inviteTokens().tokenHash,
           status: InvitationStatus.pending,
           expiresAt: sevenDaysFromCurrent,
         }
       })
+    
     }
     const updateIsOnboarded = await tx.user.update({
       where: { id: user.id },

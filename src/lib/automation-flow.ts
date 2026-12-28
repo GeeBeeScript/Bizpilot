@@ -9,7 +9,7 @@ import {
 } from "@/lib/schemas/automations"
 import type { AutomationEdge, AutomationNode, AutomationNodeKind } from "@/types"
 
-/** Step library for the builder palette. AI steps are shown but arrive with BizPilot AI. */
+/** Step library for the builder palette. AI steps are shown but arrive with Managely AI. */
 export const PALETTE: Record<AutomationNodeKind, readonly { type: string; label: string; soon?: boolean }[]> = {
     trigger: TRIGGER_KEYS.map((k) => ({ type: k, label: TRIGGER_SHORT[k] })),
     condition: [{ type: "condition", label: "Field matches…" }],
@@ -99,7 +99,7 @@ export function graphToRule(nodes: GraphNode[], edges: GraphEdge[]):
     const actions: AutomationAction[] = []
     for (const id of order.slice(1)) {
         const n = byId.get(id)!
-        if (n.data.kind === "ai") return { ok: false, error: "AI steps arrive with BizPilot AI. Remove this step for now", nodeId: id }
+        if (n.data.kind === "ai") return { ok: false, error: "AI steps arrive with Managely AI. Remove this step for now", nodeId: id }
         if (!n.data.config) return { ok: false, error: `Configure “${n.data.label}” first`, nodeId: id }
         if (n.data.kind === "condition") {
             if (actions.length) return { ok: false, error: "Put conditions before actions", nodeId: id }

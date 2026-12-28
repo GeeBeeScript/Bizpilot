@@ -136,7 +136,7 @@ export const AreaScene = ({ area: forced, className }: { area?: Area; className?
         className,
       )}
     >
-      <div className="bp-stage-dots absolute inset-0" />
+      <div className="mg-stage-dots absolute inset-0" />
       {scenes[forced ?? current]}
     </div>
   );

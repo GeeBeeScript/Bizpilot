@@ -61,7 +61,7 @@ export const StepSettings = ({ kind, type, config, trigger, onChange, disabled }
     return (
       <p className="flex gap-2 rounded-lg bg-ai/8 px-3 py-2.5 text-sm text-ai-ink ring-1 ring-ai/20">
         <Sparkles className="mt-0.5 size-4 shrink-0" aria-hidden />
-        AI steps arrive with BizPilot AI. Remove this step to save the workflow for now.
+        AI steps arrive with Managely AI. Remove this step to save the workflow for now.
       </p>
     );
   }

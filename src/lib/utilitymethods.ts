@@ -1,3 +1,5 @@
+import { ToneOptions } from "@/app/generated/prisma/enums";
+
 export const getInitials = (value: string) => {
   const initials = value
     .trim()
@@ -6,6 +8,12 @@ export const getInitials = (value: string) => {
     .join("");
   return initials;
 };
+
+export const getTone = () => {
+  const toneOptions = Object.values(ToneOptions)
+  const random = Math.round(Math.random() * 5)
+  return toneOptions[random]
+}
 
 /**
  * Task-key prefix for a project name: initials of up to 3 words ("Customer portal" → "CP"),

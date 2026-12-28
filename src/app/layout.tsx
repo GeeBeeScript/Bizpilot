@@ -4,7 +4,7 @@ import { poppins, instrumentSans, geistMono, fraunces, spaceMono } from "./ui/fo
 import AppProviders from "@/app/components/providers/AppProviders";
 
 export const metadata: Metadata = {
-  title: { default: "BizPilot", template: "%s · BizPilot" },
+  title: { default: "Managely", template: "%s · Managely" },
   description: "Run your client work and business operations from one place.",
 };
 

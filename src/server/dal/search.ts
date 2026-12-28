@@ -41,7 +41,7 @@ export async function searchWorkspace(query: string): Promise<SearchResult[]> {
     ])
 
     return [
-        ...clients.map((c) => ({ id: `c-${c.id}`, group: "Clients" as const, title: c.name, parent: c.industry, status: c.status, href: `/u/clients/${c.id}` })),
+        ...clients.map((c) => ({ id: `c-${c.id}`, group: "Clients" as const, title: c.name, parent: c.industry ?? "", status: c.status, href: `/u/clients/${c.id}` })),
         ...members.map((m) => ({ id: `p-${m.user.id}`, group: "People" as const, title: m.user.name, parent: m.user.email, meta: m.role, href: "/u/team" })),
         ...projects.map((p) => ({ id: `pr-${p.id}`, group: "Projects" as const, title: p.name, parent: p.client.name, status: p.status.replace("_", "-"), href: `/u/projects/${p.id}` })),
         ...tasks.map((t) => ({ id: `t-${t.id}`, group: "Tasks" as const, title: t.title, parent: `${t.project.client.name} / ${t.project.name}`, meta: t.key, status: t.status.replace("_", "-"), href: `/u/projects/${t.projectId}?tab=tasks` })),

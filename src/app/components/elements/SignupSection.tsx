@@ -10,7 +10,7 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { notify } from "@/lib/notify";
 import { PasswordStrength } from "./PasswordStrength";
-import { startEmailPasswordSignup } from "@/actions/auth-actions";
+import { googleSignIn, startEmailPasswordSignup } from "@/actions/auth-actions";
 
 const emailOk = (v: string) => /^\S+@\S+\.\S+$/.test(v);
 
@@ -145,23 +145,14 @@ const SignupSection = () => {
             </div>
 
             <div className="w-full flex flex-wrap gap-3 sm:gap-5 justify-between items-center">
-              <Button type="button" className="flex-1 basis-32 py-5 gap-3" onClick={() => notify.info("Redirecting to Google…")}>
+              <Button type="button" className="flex-1 basis-32 py-5 gap-3" onClick={async () => { notify.info("Redirecting to Google…"); await googleSignIn(); }}>
                 <Image
                   src="/icons/google-icon.svg"
                   alt="Google icon"
                   width={20}
                   height={20}
                 />
-                <span>Google</span>
-              </Button>
-              <Button type="button" className="flex-1 basis-32 py-5 gap-3" onClick={() => notify.info("Redirecting to Microsoft…")}>
-                <Image
-                  src="/icons/microsoft-svg.svg"
-                  alt="Microsoft icons"
-                  width={20}
-                  height={20}
-                />
-                <span>Microsoft</span>
+                <span>Continue with Google</span>
               </Button>
             </div>
 
@@ -182,7 +173,7 @@ const SignupSection = () => {
                   className="mt-0.5"
                 />
                 <span>
-                  By signing up to BizPilot, you agree to our{" "}
+                  By signing up to Managely, you agree to our{" "}
                   <Link href="/terms" className="text-blue-500 underline underline-offset-2">
                     Terms & conditions
                   </Link>{" "}

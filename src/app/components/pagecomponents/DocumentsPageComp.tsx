@@ -176,7 +176,7 @@ const DocumentsPageComp = ({
           <EmptyState
             icon={FileText}
             title="No documents yet"
-            description="Upload contracts, requirements and deliverables. BizPilot processes and indexes them so AI can answer questions about them."
+            description="Upload contracts, requirements and deliverables. Managely processes and indexes them so AI can answer questions about them."
           />
           <div className="flex justify-center">
             <Button onClick={() => openCreate("document")}>
@@ -215,7 +215,7 @@ const DocumentsPageComp = ({
       <PageHeader
         title="Documents"
         titleAddon={<CountBadge>{documents.length}</CountBadge>}
-        description="Every client and project file, processed and indexed for BizPilot AI."
+        description="Every client and project file, processed and indexed for Managely AI."
         actions={
           <Button onClick={() => openCreate("document")}>
             <Upload /> Upload document

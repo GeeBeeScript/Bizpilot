@@ -1,12 +1,8 @@
-import { BuildingComplex } from 'lucide-react'
-import React from 'react'
+import LogoMark from "./LogoMark";
 
-const LogoIcon = ({ className }: { className?: string }) => {
-  return (
-    <div className='py-2 px-1 rounded-sm bg-linear-to-r from-primary-blue via-blue-900 to-deep-sapphire'>
-        <BuildingComplex color='#d8d4d4' className={className} />
-      </div>
-  )
-}
+/** Managely symbol at a given pixel size (kept for existing imports). */
+const LogoIcon = ({ size = 36, className }: { size?: number; className?: string }) => (
+  <LogoMark size={size} className={className} />
+);
 
-export default LogoIcon
+export default LogoIcon;

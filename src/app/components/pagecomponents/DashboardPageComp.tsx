@@ -68,7 +68,7 @@ const DEFAULT_ORDER = [
 
 const DashboardPageComp = ({ data, demo }: { data: DashboardData; demo?: DemoState }) => {
   // Per-user layout, persisted locally (swap for a user-preferences API when available)
-  const [saved, save] = useLocalStorage(`bp.dashboard.layout.${data.user.id}`);
+  const [saved, save] = useLocalStorage(`mg.dashboard.layout.${data.user.id}`);
   const { order, hidden } = useMemo(() => {
     try {
       const parsed = JSON.parse(saved ?? "null");
@@ -124,7 +124,7 @@ const DashboardPageComp = ({ data, demo }: { data: DashboardData; demo?: DemoSta
         firstName={data.user.name.split(" ")[0]}
         summary={
           data.attention.length + data.projects.length + data.myTasks.length === 0 ? (
-            <>Welcome to BizPilot. Start by adding your first client, then create a project.</>
+            <>Welcome to Managely. Start by adding your first client, then create a project.</>
           ) : (
           <>
             <span className="font-medium text-foreground">{data.attention.length} items</span> need attention ·{" "}

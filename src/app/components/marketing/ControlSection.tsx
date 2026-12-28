@@ -55,7 +55,7 @@ const steps: Step[] = [
   },
   {
     title: "AI proposes. People decide.",
-    body: "BizPilot AI drafts tasks, emails and status changes, but nothing runs until someone on your team approves it.",
+    body: "Managely AI drafts tasks, emails and status changes, but nothing runs until someone on your team approves it.",
     href: "/docs",
     icon: Sparkles,
     gradient: "linear-gradient(135deg,#d9b263,#f2864f)",
@@ -203,7 +203,7 @@ export const ControlSection = () => {
             Stay in control of <span className="mk-serif text-[#e6c886]">every</span> change.
           </h2>
           <p className="mk-lead mt-5 max-w-md">
-            Speed is only useful if you can trust it. BizPilot keeps people in charge of clients, data and AI.
+            Speed is only useful if you can trust it. Managely keeps people in charge of clients, data and AI.
           </p>
           <ol className="mt-8 flex flex-wrap gap-2" aria-label="Sections">
             {steps.map((s, i) => (

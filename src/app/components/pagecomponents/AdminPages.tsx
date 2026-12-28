@@ -104,7 +104,7 @@ export const AdminOverview = (d: OverviewProps) => {
     <PageContainer className="space-y-5">
       <PageHeader
         title="Platform overview"
-        description="Health, growth and usage across every BizPilot organization."
+        description="Health, growth and usage across every Managely organization."
       />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <MetricCard
@@ -552,7 +552,7 @@ export const AdminOrgDetail = ({
           { label: org.name },
         ]}
       />
-      <div className="bp-hero relative isolate flex flex-wrap items-center gap-3 overflow-hidden rounded-2xl px-5 py-5 sm:px-6">
+      <div className="mg-hero relative isolate flex flex-wrap items-center gap-3 overflow-hidden rounded-2xl px-5 py-5 sm:px-6">
         <ClientLogo client={org} size="lg" className="shadow-[0_0_0_3px_var(--card),0_6px_16px_-6px_var(--area)]" />
         <div className="min-w-0 flex-1">
           <h1 className="font-heading text-xl font-semibold text-heading md:text-2xl">
@@ -641,7 +641,7 @@ export const AdminOrgDetail = ({
         </SectionCard>
         <SectionCard
           title="Support notes"
-          description="Visible to the BizPilot team only"
+          description="Visible to the Managely team only"
         >
           <form
             className="mb-3 flex items-end gap-2"

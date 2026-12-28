@@ -1,5 +1,6 @@
 "use client";
 
+import LogoMark from "@/app/components/elements/LogoMark";
 import { useId, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
@@ -51,9 +52,7 @@ const nav = [LayoutDashboard, UserGroup, FolderKanban, FileText, Workflow, Brain
 const Window = ({ crumb, active, children }: { crumb: string; active: number; children: React.ReactNode }) => (
   <div className="mk-window flex h-full">
     <aside className="hidden w-[56px] shrink-0 flex-col items-center gap-1.5 border-r border-(--mk-line) bg-(--mk-porcelain) py-3 sm:flex">
-      <span className="mk-logo-mark mb-2 size-7! rounded-lg!" aria-hidden>
-        <span className="text-[11px] font-bold">B</span>
-      </span>
+      <LogoMark tone="light" size={28} className="mb-2" />
       {nav.map((Icon, i) => (
         <span
           key={i}
@@ -182,14 +181,14 @@ const DocumentsScreen = () => {
 };
 
 const AIScreen = () => (
-  <Window crumb="BizPilot AI / New conversation" active={5}>
+  <Window crumb="Managely AI / New conversation" active={5}>
     <div className="mx-auto flex h-full max-w-xl flex-col gap-3">
       <div className="ml-auto max-w-[80%] rounded-2xl rounded-br-md bg-(--mk-ink) px-3.5 py-2.5 text-white">
         Which clients need attention before Friday?
       </div>
       <div className="rounded-2xl rounded-bl-md bg-[#fbf6ea] p-3.5 shadow-[inset_0_0_0_1px_rgba(201,164,92,0.35)]">
         <p className="mb-2 flex items-center gap-1.5 text-[12px] font-medium text-[#80612a]">
-          <Sparkles className="size-3.5" aria-hidden /> BizPilot AI · read 42 records
+          <Sparkles className="size-3.5" aria-hidden /> Managely AI · read 42 records
         </p>
         <ul className="space-y-1.5 text-(--mk-text-1)">
           <li><b className="font-semibold">Northwind</b>: invoice 30 days overdue, and their SOW renews on the 28th.</li>
@@ -322,7 +321,7 @@ export const showcaseTabs = [
     ),
   },
   {
-    id: "ai", tip: { text: "Want me to draft the Northwind follow-up for you to review?", thinking: "Preparing a draft\u2026" }, label: "BizPilot AI", tone: "mk-tone-gold", icon: Sparkles, screen: AIScreen,
+    id: "ai", tip: { text: "Want me to draft the Northwind follow-up for you to review?", thinking: "Preparing a draft\u2026" }, label: "Managely AI", tone: "mk-tone-gold", icon: Sparkles, screen: AIScreen,
     left: (
       <FloatLeft>
         <p className="text-[11px] font-medium text-[#80612a]">Proposed action</p>

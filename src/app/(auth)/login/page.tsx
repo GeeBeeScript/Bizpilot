@@ -12,9 +12,7 @@ const LoginPage = async () => {
   const session = await auth();
   await checkCookies()
 
-  console.log(session?.user, session?.user?.name);
-
-  // if (session?.user) redirect("/u/dashboard");
+  if (session?.user) redirect("/u/dashboard");
 
   return (
     <section className="mk-art relative isolate flex min-h-dvh flex-1 w-full min-w-0 flex-col overflow-x-clip">

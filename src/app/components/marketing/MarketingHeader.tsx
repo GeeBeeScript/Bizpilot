@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, BuildingComplex, Menu } from "lucide-react";
+import { ArrowRight, Menu } from "lucide-react";
+import Logo from "@/app/components/elements/Logo";
 import { Drawer, DrawerContent, DrawerTitle } from "@/app/components/ui/drawer";
 
 /** Demo workspace: a copy of the product UI (/u) with sample data, served under /demo/u (built later) */
@@ -11,18 +12,15 @@ export const DEMO_HREF = "/demo/u/dashboard";
 
 const links = [
   { href: "/#product", label: "Product" },
-  { href: "/#ai", label: "BizPilot AI" },
+  { href: "/#ai", label: "Managely AI" },
   { href: "/security", label: "Security" },
   { href: "/pricing", label: "Pricing" },
   { href: "/docs", label: "Docs" },
 ];
 
 export const MkLogo = ({ dark }: { dark?: boolean }) => (
-  <Link href="/" className="mk-logo" aria-label="BizPilot home" style={dark ? { color: "#fff" } : undefined}>
-    <span className="mk-logo-mark">
-      <BuildingComplex className="size-[17px]" strokeWidth={2.2} aria-hidden />
-    </span>
-    BizPilot
+  <Link href="/" className="mk-logo" aria-label="Managely home">
+    <Logo size="app" tone={dark ? "dark" : "light"} />
   </Link>
 );
 

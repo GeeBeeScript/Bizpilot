@@ -16,7 +16,7 @@ import { inngest } from "../jobs/client"
 
 export type documentRow = Prisma.DocumentItemGetPayload<typeof documentSelect>
 
-const documentSelect = {
+export const documentSelect = {
     select: {
         id: true,
         name: true,
@@ -69,7 +69,7 @@ export async function listDocuments(filter: { projectId?: string; clientId?: str
     return docs.map((d) => toDocument(d))
 }
 
-function toDocument(d: documentRow): DocumentItem {
+export function toDocument(d: documentRow): DocumentItem {
     return {
         id: d.id,
         name: d.name,

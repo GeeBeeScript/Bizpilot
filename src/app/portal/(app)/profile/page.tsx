@@ -1,13 +1,11 @@
 import { PortalProfile } from "@/app/components/pagecomponents/PortalPages";
-import { portalViewer } from "@/lib/mock/portal";
+import { getPortalViewer } from "@/server/dal/portal";
 
 export const metadata = { title: "Profile" };
 
-const Page = () => (
-  <PortalProfile
-    viewer={portalViewer.person}
-    company={portalViewer.clientName}
-  />
-);
+const Page = async () => {
+  const { person, client } = await getPortalViewer();
+  return <PortalProfile viewer={person} company={client.name} />;
+};
 
 export default Page;

@@ -11,7 +11,7 @@ import { NotFoundSection } from "@/app/components/marketing/NotFoundSection";
  */
 const NotFound = () => (
   <div className="mk flex min-h-dvh flex-1 flex-col">
-    <title>Page not found · BizPilot</title>
+    <title>Page not found · Managely</title>
     <MarketingHeader />
     <main id="main" className="flex-1">
       <NotFoundSection />

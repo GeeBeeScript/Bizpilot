@@ -41,8 +41,23 @@ export const createInviteAction = async (input: unknown) => {
     const parsed = createInviteSchema.safeParse(input)
     if (!parsed.success) return { error: "Enter a valid email and role" }
     try {
-        const res = await createInvite(parsed.data)
+        const res = await createInvite({ ...parsed.data, kind: "internal" })
         revalidatePath(TEAM)
+        return res
+    } catch (error) {
+        return fail(error)
+    }
+}
+
+const portalInviteSchema = z.object({ email: z.email().max(100), clientId: idSchema })
+
+/** Invite a client contact to that client's portal */
+export const createPortalInviteAction = async (input: unknown) => {
+    const parsed = portalInviteSchema.safeParse(input)
+    if (!parsed.success) return { error: "Enter a valid email" }
+    try {
+        const res = await createInvite({ email: parsed.data.email, role: "member", kind: "client", clientId: parsed.data.clientId })
+        revalidatePath(`/u/clients/${parsed.data.clientId}`)
         return res
     } catch (error) {
         return fail(error)
@@ -138,13 +153,14 @@ export const acceptInviteAction = async (token: unknown) => {
     const parsed = tokenSchema.safeParse(token)
     if (!parsed.success) return { error: "Invalid invitation" }
     let orgId: string
+    let kind: "internal" | "client"
     try {
-        ;({ orgId } = await acceptInvite(parsed.data))
+        ;({ orgId, kind } = await acceptInvite(parsed.data))
     } catch (error) {
         return fail(error)
     }
     ;(await cookies()).delete(INVITE_COOKIE)
     // Switch the session to the org just joined
     await unstable_update({ user: { activeOrgId: orgId } })
-    redirect(paths.product.productPage())
+    redirect(kind === "client" ? "/portal" : paths.product.productPage())
 }

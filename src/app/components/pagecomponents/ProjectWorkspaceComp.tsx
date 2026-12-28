@@ -265,8 +265,8 @@ const ProjectWorkspaceComp = ({
                       {
                         type: "found",
                         items: [
-                          "BP-101 is blocked and 1 day overdue",
-                          "SSO login flow QA and Policy API contract tests depend on BP-101",
+                          "MG-101 is blocked and 1 day overdue",
+                          "SSO login flow QA and Policy API contract tests depend on MG-101",
                         ],
                       },
                       {

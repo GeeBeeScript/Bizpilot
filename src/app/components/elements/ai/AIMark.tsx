@@ -25,7 +25,7 @@ const AIGlasses = ({ className }: { className?: string }) => (
   </svg>
 );
 
-/** BizPilot AI mark — the bespectacled assistant on the logo gradient. `pulsing` while AI is working. */
+/** Managely AI mark — the bespectacled assistant on the logo gradient. `pulsing` while AI is working. */
 export const AIMark = ({
   className,
   size = "sm",
@@ -44,7 +44,7 @@ export const AIMark = ({
       className,
     )}
     role="img"
-    aria-label="BizPilot AI"
+    aria-label="Managely AI"
   >
     {pulsing && <span className="absolute inset-0 animate-ping rounded-full bg-primary-gold/25 [animation-duration:2s]" aria-hidden />}
     <AIGlasses className={cn(pulsing && "animate-ai-pulse")} />

@@ -390,7 +390,7 @@
 
 /* Colour-blocked hero panel (marketing "in one place" panels): area tint, a soft glow in the
    top-right where the clay scene sits, a dot grid fading out, and an area hairline */
-@utility bp-hero {
+@utility mg-hero {
   background-color: var(--area-soft);
   background-image:
     radial-gradient(26rem 14rem at 100% 0%, color-mix(in oklab, var(--area) 16%, transparent), transparent 70%),
@@ -399,7 +399,7 @@
 }
 
 /* Dot field behind a hero's clay scene, fading towards the text */
-@utility bp-stage-dots {
+@utility mg-stage-dots {
   background-image: radial-gradient(color-mix(in oklab, var(--area) 26%, transparent) 1px, transparent 1.3px);
   background-size: 14px 14px;
   mask-image: radial-gradient(ellipse 80% 90% at 70% 50%, black 30%, transparent 75%);
@@ -462,8 +462,8 @@
 
 /* Page enter: a short fade-up when a route mounts. "backwards" fill leaves no transform behind
    afterwards (a lingering transform would trap position:fixed toolbars inside the page). */
-.bp-page-in { animation: bp-page-in 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-@keyframes bp-page-in {
+.mg-page-in { animation: mg-page-in 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes mg-page-in {
   from { opacity: 0; transform: translateY(6px); }
 }
 
@@ -477,7 +477,7 @@
 }
 
 /* ---------- Automation builder (React Flow) themed by app tokens ---------- */
-.bp-flow {
+.mg-flow {
   --xy-background-color: transparent;
   --xy-background-pattern-color: var(--dot);
   --xy-edge-stroke: color-mix(in oklab, var(--muted-foreground) 70%, transparent);
@@ -493,10 +493,10 @@
   --xy-minimap-mask-background-color: color-mix(in oklab, var(--background) 60%, transparent);
   --xy-node-boxshadow-selected: none;
 }
-.bp-flow .react-flow__controls,
-.bp-flow .react-flow__minimap { box-shadow: 0 0 0 1px var(--hairline), var(--elev-2); }
+.mg-flow .react-flow__controls,
+.mg-flow .react-flow__minimap { box-shadow: 0 0 0 1px var(--hairline), var(--elev-2); }
 /* Valid / invalid connection feedback while dragging an edge */
-.bp-flow .react-flow__handle.connectingto { background: var(--danger) !important; }
-.bp-flow .react-flow__handle.connectingto.valid { background: var(--success) !important; }
-.bp-flow .react-flow__edge-textbg { fill: var(--card); }
-.bp-flow .react-flow__edge-text { fill: var(--muted-foreground); font-size: 11px; }
+.mg-flow .react-flow__handle.connectingto { background: var(--danger) !important; }
+.mg-flow .react-flow__handle.connectingto.valid { background: var(--success) !important; }
+.mg-flow .react-flow__edge-textbg { fill: var(--card); }
+.mg-flow .react-flow__edge-text { fill: var(--muted-foreground); font-size: 11px; }

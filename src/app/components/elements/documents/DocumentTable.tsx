@@ -122,7 +122,7 @@ export const DocumentTable = ({
         ) : d.status === "processing" || d.status === "indexing" ? (
           <Chip>Indexing…</Chip>
         ) : !SEARCHABLE.has(d.kind) ? (
-          <Chip title="Only PDF and Word files are searchable by BizPilot AI">
+          <Chip title="Only PDF and Word files are searchable by Managely AI">
             Not supported
           </Chip>
         ) : (

@@ -13,7 +13,7 @@ const AuthNavigation = () => {
       <ul className="max-w-300 mx-auto px-3 sm:px-4 py-2 flex items-center justify-between gap-2">
         <li>
           <div>
-            <Logo className="text-2xl rounded-md px-3 py-2 bg-gray-100 dark:bg-muted" />
+            <Logo size="auth" />
           </div>
         </li>
         <li>

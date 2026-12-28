@@ -1,7 +1,7 @@
 import AuthNavigation from "@/app/components/elements/AuthNav";
 import AuthBackdrop, { AuthCardFrame } from "@/app/components/marketing/AuthBackdrop";
 import SignupSection from "@/app/components/elements/SignupSection";
-import React from "react";
+import React, { Suspense } from "react";
 
 export const metadata = { title: "Sign up" };
 
@@ -12,7 +12,10 @@ const SignupPage = () => {
       <AuthNavigation />
       <div className="font-noto font-bold flex-1 content-center px-4 py-12 sm:py-16">
         <AuthCardFrame variant="signup" className="max-w-lg">
-          <SignupSection />
+          {/* useSearchParams needs a Suspense boundary or the page fails to prerender */}
+          <Suspense>
+            <SignupSection />
+          </Suspense>
         </AuthCardFrame>
       </div>
     </section>

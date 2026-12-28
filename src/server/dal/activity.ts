@@ -7,7 +7,7 @@ import type { ActivityItem } from "@/types"
 
 export type ActivityEntry = {
     orgId: string
-    /** null = BizPilot AI / system */
+    /** null = Managely AI / system */
     actorId: string | null
     verb: string
     target: string

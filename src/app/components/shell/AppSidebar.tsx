@@ -118,11 +118,11 @@ const SidebarBody = ({
         >
           <Link
             href="/u/dashboard"
-            className="flex items-center gap-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring/50"
+            className="flex items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring/50"
             onClick={onNavigate}
           >
-            <LogoIcon className="size-5" />
-            {!collapsed && <LogoText className="text-xl" />}
+            <LogoIcon size={36} />
+            {!collapsed && <LogoText style={{ fontSize: 22 }} />}
           </Link>
           {showCollapse && (
             <Tooltip>
@@ -168,7 +168,7 @@ const SidebarBody = ({
                   Platform admin
                 </span>
                 <span className="block text-[0.7rem] text-white/70">
-                  BizPilot operator
+                  Managely operator
                 </span>
               </span>
             )}

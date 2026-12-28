@@ -61,7 +61,7 @@ const planArt: Record<Plan["id"], { tone: string; node: React.ReactNode }> = {
 
 const included = [
   {
-    title: "BizPilot AI",
+    title: "Managely AI",
     body: "A companion that answers from your records and asks before it acts.",
     tone: "mk-tone-gold",
     art: (
@@ -152,7 +152,7 @@ export const Pricing = ({
             Simple pricing that <span className="mk-serif text-(--mk-blue)">grows</span> with you.
           </h1>
           <p data-reveal style={{ ["--i" as string]: 2 }} className="mk-lead mx-auto mt-6 max-w-xl xl:mx-0">
-            Every plan includes BizPilot AI, client management and projects. Start with a 14-day trial, no card required.
+            Every plan includes Managely AI, client management and projects. Start with a 14-day trial, no card required.
           </p>
           <div
             data-reveal

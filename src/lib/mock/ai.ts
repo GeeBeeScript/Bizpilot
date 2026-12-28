@@ -61,7 +61,7 @@ export const businessBrief = {
 };
 
 const citations: Record<string, AICitation> = {
-  task: { id: "ci1", label: "Resolve Harborview API authentication", kind: "task", href: "/u/projects/customer-portal?tab=tasks", detail: "BP-101 · Blocked" },
+  task: { id: "ci1", label: "Resolve Harborview API authentication", kind: "task", href: "/u/projects/customer-portal?tab=tasks", detail: "MG-101 · Blocked" },
   doc: { id: "ci2", label: "Security Requirements.pdf", kind: "document", href: "/u/documents/d2#page-2", detail: "p. 4 · §2.3 Auth" },
   activity: { id: "ci3", label: "Priya changed health to At risk", kind: "activity", href: "/u/projects/customer-portal?tab=activity", detail: "Yesterday" },
   project: { id: "ci4", label: "Customer Portal", kind: "project", href: "/u/projects/customer-portal" },
@@ -91,7 +91,7 @@ export function mockRespond(prompt: string, scope?: AIScope): MockAIResponse {
           ],
         },
         { type: "found", title: "Found in your data", items: [
-          "BP-101 “Resolve Harborview API authentication” has been blocked for 8 days [1]",
+          "MG-101 “Resolve Harborview API authentication” has been blocked for 8 days [1]",
           "Security Requirements §2.3 requires client-credential OAuth, which only Harborview IT can provision [2]",
           "Project health was changed to At risk yesterday for the same reason [3]",
         ] },

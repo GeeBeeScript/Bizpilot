@@ -7,7 +7,7 @@ import { ContractDoc, Folder, Gear, TaskTile } from "./Objects";
 
 const destinations = [
   { title: "Product tour", body: "Projects, documents, automations and the client portal.", href: "/#product", icon: FolderKanban, tone: "mk-tone-blue" },
-  { title: "BizPilot AI", body: "Meet the companion that works alongside your team.", href: "/#ai", icon: Sparkles, tone: "mk-tone-gold" },
+  { title: "Managely AI", body: "Meet the companion that works alongside your team.", href: "/#ai", icon: Sparkles, tone: "mk-tone-gold" },
   { title: "Pricing", body: "Simple plans with a 14-day free trial.", href: "/pricing", icon: Tag, tone: "mk-tone-mint" },
   { title: "Help center", body: "Guides, answers and a way to reach us.", href: "/help", icon: LifeBuoy, tone: "mk-tone-peach" },
 ];

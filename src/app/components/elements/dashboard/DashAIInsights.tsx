@@ -128,7 +128,7 @@ const DashAIInsights = ({ brief, loading: initialLoading }: Props) => {
               compact
               icon={Sparkles}
               title="Not enough activity yet"
-              description="Your brief appears once there are clients, projects and tasks for BizPilot AI to analyze."
+              description="Your brief appears once there are clients, projects and tasks for Managely AI to analyze."
             />
           </motion.div>
         ) : loading || !brief ? (

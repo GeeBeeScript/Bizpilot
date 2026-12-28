@@ -204,7 +204,7 @@ type CanvasProps = {
   readOnly?: boolean;
 };
 
-export const PALETTE_MIME = "application/bizpilot-node";
+export const PALETTE_MIME = "application/managely-node";
 const noop = () => () => {};
 
 const Canvas = ({
@@ -345,7 +345,7 @@ const Canvas = ({
       fitView
       fitViewOptions={{ padding: 0.25 }}
       proOptions={{ hideAttribution: true }}
-      className="bp-flow"
+      className="mg-flow"
       deleteKeyCode={readOnly ? null : ["Backspace", "Delete"]}
     >
       <Background variant={BackgroundVariant.Dots} gap={18} size={1.2} />

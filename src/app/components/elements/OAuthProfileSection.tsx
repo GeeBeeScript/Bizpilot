@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 export type ProfileActionResult = { error?: string } | void;
 
-/** Name capture for people who signed up with an OAuth provider (Google/Microsoft don't always share a usable name).
+/** Name capture for people who signed up with an OAuth provider (providers don't always share a usable name).
  *  `action` receives FormData with `first` and `last`; without one it continues to onboarding (UI preview). */
 const OAuthProfileSection = ({
   email,
@@ -21,7 +21,7 @@ const OAuthProfileSection = ({
   action,
 }: {
   email?: string;
-  provider?: "google" | "microsoft";
+  provider?: "google";
   defaultFirst?: string;
   defaultLast?: string;
   avatarUrl?: string;
@@ -42,8 +42,9 @@ const OAuthProfileSection = ({
   const blur = (k: string) => () => setTouched((t) => ({ ...t, [k]: true }));
 
   const initials = `${values.first.trim()[0] ?? ""}${values.last.trim()[0] ?? ""}`.toUpperCase() || "?";
-  const providerLabel = provider === "google" ? "Google" : "Microsoft";
-  const providerIcon = provider === "google" ? "/icons/google-icon.svg" : "/icons/microsoft-svg.svg";
+  // One entry per OAuth provider that is actually configured in auth.ts
+  const PROVIDERS = { google: { label: "Google", icon: "/icons/google-icon.svg" } } as const;
+  const { label: providerLabel, icon: providerIcon } = PROVIDERS[provider];
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();

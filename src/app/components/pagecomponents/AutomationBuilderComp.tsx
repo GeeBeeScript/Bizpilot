@@ -296,7 +296,7 @@ const AutomationBuilderComp = ({ automation, runs, isNew, canManage = true }: Pr
       />
 
       {/* Compact hero: the canvas below needs the height */}
-      <div className="bp-hero relative isolate flex flex-col gap-4 overflow-hidden rounded-2xl px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
+      <div className="mg-hero relative isolate flex flex-col gap-4 overflow-hidden rounded-2xl px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0 space-y-1.5">
           <input
             value={name}

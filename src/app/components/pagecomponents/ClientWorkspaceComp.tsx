@@ -119,7 +119,6 @@ const ClientWorkspaceComp = ({
         client={c}
         onEdit={() => setEditing(true)}
         onNewProject={() => openCreate("project", { clientId: c.id })}
-        onInvite={() => setTab("contacts")}
         onAskAI={() => setTab("ai")}
       />
 

@@ -1,0 +1,5 @@
+
+
+-- AlterTable
+ALTER TABLE "Client" ALTER COLUMN "industry" DROP NOT NULL,
+ALTER COLUMN "size" DROP NOT NULL;

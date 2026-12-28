@@ -27,7 +27,7 @@ export const AskBox = () => {
     <form action="/signup" method="get" className="mx-auto max-w-3xl">
       <div className="mk-ask">
         <label htmlFor="mk-ask" className="sr-only">
-          Ask BizPilot AI about your business
+          Ask Managely AI about your business
         </label>
         <textarea
           id="mk-ask"

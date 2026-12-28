@@ -62,7 +62,7 @@ export const ClientVisiblePreview = ({
             <span className="size-2.5 rounded-full bg-success/60" />
           </span>
           <span className="mx-auto flex items-center gap-1.5 rounded-md bg-card px-3 py-0.5 text-[0.7rem] text-muted-foreground ring-1 ring-border">
-            <Lock className="size-3" /> portal.bizpilot.app/{p.client.id}/{p.id}
+            <Lock className="size-3" /> portal.managely.app/{p.client.id}/{p.id}
           </span>
         </div>
         <div className="app-canvas space-y-4 p-5">

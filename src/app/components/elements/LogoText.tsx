@@ -1,8 +1,31 @@
-import React from 'react'
+import type { CSSProperties } from "react";
+import { cn } from "@/lib/utils";
 
-const LogoText = ({ className }: { className: string }) => {
-  return (
-<div className={`${className} font-bold font-noto bg-linear-to-r from-primary-blue via-blue-900 to-deep-sapphire dark:from-[#9cc2ec] dark:via-info dark:to-primary-gold bg-clip-text text-transparent`}>BizPilot</div>  )
-}
+/**
+ * "Managely" name: Poppins SemiBold, -0.04em, one solid colour (gradients and gold belong to the symbol only).
+ * Deep sapphire on light backgrounds, soft white on dark ones.
+ */
+const LogoText = ({
+  tone = "auto",
+  className,
+  style,
+}: {
+  tone?: "auto" | "light" | "dark";
+  className?: string;
+  style?: CSSProperties;
+}) => (
+  <span
+    className={cn(
+      "font-heading font-semibold leading-none tracking-[-0.04em] whitespace-nowrap",
+      tone === "auto" && "text-[#123A63] dark:text-[#F7FAFD]",
+      tone === "light" && "text-[#123A63]",
+      tone === "dark" && "text-[#F7FAFD]",
+      className,
+    )}
+    style={style}
+  >
+    Managely
+  </span>
+);
 
-export default LogoText
+export default LogoText;

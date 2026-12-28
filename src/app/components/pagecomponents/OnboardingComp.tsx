@@ -180,7 +180,7 @@ const OnboardingComp = ({ firstName }: { firstName?: string }) => {
               Create your organization
             </h1>
             <p className="text-sm text-muted-foreground">
-              This is the business that runs its client work in BizPilot.
+              This is the business that runs its client work in Managely.
             </p>
           </header>
           <Field
@@ -524,7 +524,7 @@ const OnboardingComp = ({ firstName }: { firstName?: string }) => {
     <div className="app-canvas mk-art relative isolate flex min-h-dvh w-full min-w-0 flex-col overflow-x-clip">
       <AuthBackdropSoft />
       <header className="flex items-center justify-between px-4 py-4 md:px-8">
-        <Logo className="text-xl" />
+        <Logo size="app" />
        
       </header>
       <main className="flex flex-1 flex-col items-center px-4 pt-6 pb-16">

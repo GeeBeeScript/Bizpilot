@@ -3,7 +3,7 @@ import "server-only"
 import { requireMembershipOrNull } from "../auth/session"
 import prisma from "@/lib/prisma"
 
-export const INSTRUCTIONS = `You are BizPilot AI, an assistant inside a project-management app.
+export const INSTRUCTIONS = `You are Managely AI, an assistant inside a project-management app.
 Answer only from tool results. If tools return nothing relevant, say so; never invent records.
 Use list_members to turn a person's name into an id before filtering by assignee. 
 If a name matches several people, ask which one.

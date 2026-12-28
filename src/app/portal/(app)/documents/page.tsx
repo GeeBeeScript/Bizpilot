@@ -1,8 +1,8 @@
 import { PortalDocuments } from "@/app/components/pagecomponents/PortalPages";
-import { portalDocuments } from "@/lib/mock/portal";
+import { listPortalDocuments } from "@/server/dal/portal";
 
 export const metadata = { title: "Documents" };
 
-const Page = () => <PortalDocuments docs={portalDocuments} />;
+const Page = async () => <PortalDocuments docs={await listPortalDocuments()} />;
 
 export default Page;

@@ -1,6 +1,6 @@
-# BizPilot — UI Developer Structure
+# Managely — UI Developer Structure
 
-A map of the BizPilot user interface: where things live, how they fit together, and what to know before changing or wiring them. The UI spec is `description.md` (it calls the product "OpsPilot"; the product name in code is **BizPilot**).
+A map of the Managely user interface: where things live, how they fit together, and what to know before changing or wiring them. The UI spec is `description.md` (it calls the product "OpsPilot"; the product name in code is **Managely**).
 
 > The UI is complete enough to demo, but all data is mocked. Every screen reads typed fixtures from `src/lib/mock/*` and every action resolves locally with a toast. Section 9 explains how to swap in the backend.
 
@@ -19,7 +19,7 @@ A map of the BizPilot user interface: where things live, how they fit together, 
 | Drag & drop | `@dnd-kit/core` + `@dnd-kit/sortable` | Pointer, touch and keyboard sensors. |
 | Dates | `date-fns` | Helpers in `src/lib/date.ts`. |
 | Charts | `recharts` via `src/components/ui/chart.tsx` | Reports only. **No charts on the Dashboard** (spec §12.1). |
-| Workflow canvas | `@xyflow/react` (React Flow v12) | Automation builder; themed via `.bp-flow` CSS variables in `globals.css`. |
+| Workflow canvas | `@xyflow/react` (React Flow v12) | Automation builder; themed via `.mg-flow` CSS variables in `globals.css`. |
 | Classes | `cn` package (clsx + tailwind-merge) | Re-exported from `@/lib/utils`. |
 
 ---
@@ -34,7 +34,7 @@ All authenticated pages live under `src/app/(product)/u/` and share the app shel
 | `/u/dashboard` | `DashboardPageComp` | Customizable module grid |
 | `/u/ai` | `AIAssistantComp` | Live: conversations, client/project scopes and the viewer from the DAL; replies stream from `POST /api/chat`. `?q=` sends a prompt on load. The demo passes no `live` prop and uses the mock. |
 | `/u/clients` | `ClientsPageComp` | |
-| `/u/clients/[clientId]` | `ClientWorkspaceComp` | `?tab=overview\|projects\|contacts\|tasks\|documents\|activity\|notes\|ai` |
+| `/u/clients/[clientId]` | `ClientWorkspaceComp` | `?tab=overview\|projects\|contacts\|tasks\|documents\|activity\|notes\|ai` Header "Invite to portal" opens `PortalInviteDialog` (`elements/clients`): email prefilled from the primary contact, calls `createPortalInviteAction`, then shows the one-time link with copy |
 | `/u/projects` | `ProjectsPageComp` | List / Board view |
 | `/u/projects/[projectId]` | `ProjectWorkspaceComp` | `?tab=overview\|board\|tasks\|timeline\|documents\|team\|client\|activity\|ai` |
 | `/u/tasks` | `TasksPageComp` | My / Team / All · List, Board, Calendar |
@@ -63,10 +63,10 @@ Route-level files in `/u`: `layout.tsx` (shell, reads the sidebar cookie), `load
 | `/login/verifytoken`, `/signup/verifytoken` | `VerifyTokenPage` | `?email=`; countdown, resend after 30s, change email, auto-verify; "000000" demos an invalid code; signup → `/onboarding`, login → `/u/dashboard` |
 | `/forgot-password`, `/reset-password` | `PasswordResetSection` | Request → "check inbox"; new password → success |
 | `/onboarding` | `OnboardingComp` | Organization → Team → First client → Finish |
-| `/signup/complete-profile` | `OAuthProfileSection` | First/last name step for OAuth sign-ups. `?email=&name=&provider=google\|microsoft` prefill; takes an optional `action(formData)` prop (fields `first`, `last`) returning `{ error? }`; without it, continues to `/onboarding` |
+| `/signup/complete-profile` | `OAuthProfileSection` | First/last name step for OAuth sign-ups. `?email=&name=` prefill (Google only); takes an optional `action(formData)` prop (fields `first`, `last`) returning `{ error? }`; without it, continues to `/onboarding` |
 | `/invite/[token]` | `InviteLandingComp` | Shareable invite links. Kinds: `team` (role + permission summary → `/signup?invite=&email=` or `/login?invite=`), `client` (portal owner → `/portal/login?invite=`), `contact` (project collaborator, external label). States: pending / expired / accepted / revoked + unknown token + client-side "declined". Demo tokens: `team-7f3k2`, `client-globex`, `contact-umbrella`; `?state=expired\|accepted\|revoked`. Fixtures in `lib/mock/invites.ts`, types `Invite*` in `src/types` |
-| `/portal/login` | `PortalLogin` | Invitation context; password or email link |
-| `/portal`, `/portal/approvals`, `/portal/documents`, `/portal/profile`, `/portal/projects/[projectId]` | `PortalPages` in `PortalShell` + `PortalProvider` | Client-only scope; approvals shared across pages via `usePortal()` |
+| `/portal/login` | redirect | Sends to `/login`: client contacts use the normal Auth.js sign-in, then land on `/portal` (`PortalLogin` is unused for now) |
+| `/portal`, `/portal/approvals`, `/portal/documents`, `/portal/profile`, `/portal/projects/[projectId]` | `PortalPages` in `PortalShell` + `PortalProvider` | Client-only scope; approvals shared across pages via `usePortal()`. Real data from `server/dal/portal.ts` (guard: `requireClientViewer`; budgets, tasks and internal doc refs stripped). Deliverables, messages and activity are empty until those tables exist |
 | `/admin`, `/admin/organizations`, `/admin/organizations/[orgId]`, `/admin/ai-quality` | `AdminPages` | `AppShell variant="admin"` (own nav, "Platform admin" marker, no New menu); gate server-side |
 
 ### Demo states
@@ -106,12 +106,12 @@ src/
 │   │   ├── AuthBackdrop.tsx     Auth art: `AuthBackdrop` / `AuthBackdropSoft` (screen layer), `AuthCardFrame` (login/signup) and `SoftCardFrame` (OTP, forgot/reset password) arrange art around the card's border per breakpoint
 │   │   ├── NotFoundSection.tsx  404 content (used by app/not-found.tsx and (marketing)/not-found.tsx)
 │   │   ├── Objects.tsx          Clay-style work objects (extruded): ContractDoc, TaskTile, Board, Calendar, Gear, Bolt, Envelope, Folder, ClientBadge, IconToken (app icon on a glass tile)
-│   │   ├── Companion.tsx        BizPilot AI companion: `CompanionOrb` (breathes, blinks, looks at targets/cursor, orbiting sparkle), `SparkLoader` (3D flip + star morph), `OrbitLoader`, `ThinkingText` (shimmer), `CompanionTip` (thinks, then speaks when scrolled into view)
+│   │   ├── Companion.tsx        Managely AI companion: `CompanionOrb` (breathes, blinks, looks at targets/cursor, orbiting sparkle), `SparkLoader` (3D flip + star morph), `OrbitLoader`, `ThinkingText` (shimmer), `CompanionTip` (thinks, then speaks when scrolled into view)
 │   │   ├── AICompanion.tsx      `#ai` centrepiece: orb surrounded by work satellites it visits in turn (working → found → suggested action), capability cards, `AskBox`
-│   │   ├── Showcase.tsx         Hero tabs (Projects & tasks, Contracts & docs, BizPilot AI, Automations, Client portal) switching code-built product screens + floating cards + companion tip
+│   │   ├── Showcase.tsx         Hero tabs (Projects & tasks, Contracts & docs, Managely AI, Automations, Client portal) switching code-built product screens + floating cards + companion tip
 │   │   ├── Scenes.tsx           Feature-panel stages (objects + UI card + icon token + companion tip)
 │   │   ├── ControlSection.tsx   Dark "Stay in control" band: sticky heading; cards pin and stack (lg+), and the active number switches exactly when a card locks in
-│   │   ├── AskBox.tsx           "Ask BizPilot AI" prompt → `/signup?ask=`
+│   │   ├── AskBox.tsx           "Ask Managely AI" prompt → `/signup?ask=`
 │   │   └── RevealObserver.tsx   Adds `is-in` to `.mk [data-reveal]` on intersection
 │   ├── portal/                  Client portal shell, approval context/drawer, sign in
 │   ├── generalUIcomp/           Shared app-level building blocks (cards, chips, tables…)
@@ -227,7 +227,7 @@ Marketing (`.mk`) uses Poppins + Instrument Sans too, plus Fraunces (soft italic
 | Component | Responsibility |
 |---|---|
 | `AppShell` | Viewport-locked layout. Only `<main id="content">` scrolls; sidebar and top bar never move. Provides sidebar, breadcrumb and quick-create contexts; mounts `MobileNav` and `QuickCreateHost`. |
-| `AppSidebar` | Logo, `OrgSwitcher`, grouped nav (`nav.ts`), profile footer. lg+: 16rem ↔ 4rem rail (persisted in `bp-sidebar` cookie, read server-side). md–lg: rail; expanding overlays content. <md: slide-out drawer. Tooltips + active indicator in rail mode. |
+| `AppSidebar` | Logo, `OrgSwitcher`, grouped nav (`nav.ts`), profile footer. lg+: 16rem ↔ 4rem rail (persisted in `mg-sidebar` cookie, read server-side). md–lg: rail; expanding overlays content. <md: slide-out drawer. Tooltips + active indicator in rail mode. |
 | `TopBar` | Back/forward, breadcrumbs (`PageCrumbs` overrides), search trigger, New menu, notifications, help (+ shortcuts dialog), user menu. Absolutely positioned over the scroll area (`--topbar-h`). |
 | `CommandSearch` | Ctrl/⌘ K. Grouped results (Clients, People, Projects, Tasks, Documents, Notes, Activity), keyboard navigation, recent searches, no-results state. |
 | `QuickCreate` | `QuickCreateMenu` (top bar) + `QuickCreateHost` (drawers). Open from anywhere: `useQuickCreate().openCreate("task", { projectId })`. |
@@ -236,7 +236,7 @@ Marketing (`.mk`) uses Poppins + Instrument Sans too, plus Fraunces (soft italic
 | `MobileNav` | Bottom bar (Dashboard, Clients, Projects, AI, More). |
 | `nav.ts` | Single source of navigation items and groups for both variants (`navGroups`, `adminNavGroups`, `shellNav(variant)`). |
 | `context/shellContext` | `ShellVariantProvider` / `useShellNav()` — sidebar, top bar breadcrumbs and mobile nav read their nav from here. |
-| Area identities | `shell/nav.ts` `areaFor(pathname)` → `<main data-area>` in `AppShell`. `globals.css` defines `--area`, `--area-ink`, `--area-soft`, `--area-chip`, `--area-line` per area (Tailwind: `bg-area`, `text-area-ink`, `bg-area-soft`, `bg-area-chip`, `ring-area-line`). Projects blue, Clients purple, Tasks tangerine, Documents red, Automations green, AI gold, Reports indigo, Team teal; Dashboard/Billing/Settings stay brand. Put `data-area="…"` on any element to recolour it locally (quick-action tiles, KPI cards). Primary buttons stay brand blue. Utilities: `bp-hero`, `bp-stage-dots`, `bp-page-in`. |
+| Area identities | `shell/nav.ts` `areaFor(pathname)` → `<main data-area>` in `AppShell`. `globals.css` defines `--area`, `--area-ink`, `--area-soft`, `--area-chip`, `--area-line` per area (Tailwind: `bg-area`, `text-area-ink`, `bg-area-soft`, `bg-area-chip`, `ring-area-line`). Projects blue, Clients purple, Tasks tangerine, Documents red, Automations green, AI gold, Reports indigo, Team teal; Dashboard/Billing/Settings stay brand. Put `data-area="…"` on any element to recolour it locally (quick-action tiles, KPI cards). Primary buttons stay brand blue. Utilities: `mg-hero`, `mg-stage-dots`, `mg-page-in`. |
 | Demo workspace | `/demo/u/**` mirrors every `/u` route with `src/lib/mock` data (shared viewer/options in `app/demo/u/data.ts`, floating `components/demo/DemoBadge`). No session or DB. `shell/AppLink` replaces `next/link` + `useRouter`/`usePathname` in product UI: inside `/demo` it prefixes `/u/…` links, reports `/u/…` pathnames and makes `router.refresh()` a no-op; outside it behaves like Next's own. Product UI imports server actions from `components/demo/actions` (a guard: real action in `/u`; in `/demo` edits "keep", creates/deletes "block" with `DEMO_NOTE`, which `notify` shows as a friendly toast). **Add new UI-called actions there.** Homepage "Try demo" → `DEMO_HREF` (`/demo/u/dashboard`). |
 | Admin & portal areas | Admin: Overview brand, Organizations purple (`clients`), AI Quality gold. Portal (`portalNavGroups` in nav.ts): Home brand, Approvals tangerine (`tasks`), Documents red, projects blue; `PortalShell` sets `<main data-area>`. Portal login, invite landing and onboarding use `AuthBackdropSoft` + `SoftCardFrame` (variants portal/invite/onboarding). Dashboards (product + admin overview) stay brand-only: no per-area tints. |
 
@@ -246,7 +246,7 @@ Marketing (`.mk`) uses Poppins + Instrument Sans too, plus Fraunces (soft italic
 
 | Component | Purpose |
 |---|---|
-| `PageHeader`, `CountBadge`, `PageContainer` | Page hero (`variant="hero"` default: area-tinted `bp-hero` panel + eyebrow + clay scene on lg+; `"plain"` for a bare title row), count, standard padding/width |
+| `PageHeader`, `CountBadge`, `PageContainer` | Page hero (`variant="hero"` default: area-tinted `mg-hero` panel + eyebrow + clay scene on lg+; `"plain"` for a bare title row), count, standard padding/width |
 | `AreaArt` | `useArea()`, `AreaEyebrow` (area icon + nav group pill), `AreaScene` (per-area clay objects for heroes) |
 | `SectionCard` | Module container (`solid` / `glass` / `ai` variants; icon sits on an area-tinted tile, description, link, actions, footer) |
 | `MetricCard` | KPI tile (value, delta, trend, tone, optional `area` colouring, optional drill-down) — no charts |
@@ -280,7 +280,7 @@ Marketing (`.mk`) uses Poppins + Instrument Sans too, plus Fraunces (soft italic
 ## 8. Feature modules
 
 ### Dashboard (`elements/dashboard`, `DashboardPageComp`)
-Header (greeting, summary, date range, refresh, customize) → `DashboardGrid` of modules: KPI row, Quick actions, Needs attention, AI business brief (`DashAIInsights`), Project health, Today's work, Upcoming deadlines, Recent client activity (grouped by client company, collapsible), Team activity, Recent documents, Automations. Customize mode: drag to reorder (mouse or keyboard), hide/show, reset; stored per user in `localStorage` (`bp.dashboard.layout.<userId>`). Module rows use container queries, so they fit any column.
+Header (greeting, summary, date range, refresh, customize) → `DashboardGrid` of modules: KPI row, Quick actions, Needs attention, AI business brief (`DashAIInsights`), Project health, Today's work, Upcoming deadlines, Recent client activity (grouped by client company, collapsible), Team activity, Recent documents, Automations. Customize mode: drag to reorder (mouse or keyboard), hide/show, reset; stored per user in `localStorage` (`mg.dashboard.layout.<userId>`). Module rows use container queries, so they fit any column.
 
 ### Clients
 `ClientsPageComp` (filters, columns, bulk actions, add/edit drawer) and `ClientWorkspaceComp` (header, KPI strip, 8 tabs). Notes are internal-only and styled distinctly (amber + lock).

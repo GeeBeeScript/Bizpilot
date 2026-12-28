@@ -58,7 +58,7 @@ export const AILoader = ({
         <div className="min-w-0">
           {!bare && (
             <p className="flex items-center gap-1.5 text-[0.7rem] font-semibold tracking-wide text-ai uppercase">
-              BizPilot AI <SparkLoader size={11} />
+              Managely AI <SparkLoader size={11} />
             </p>
           )}
           <div className="relative h-5 overflow-hidden">

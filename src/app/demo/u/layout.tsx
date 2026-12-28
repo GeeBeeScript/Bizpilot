@@ -5,7 +5,7 @@ import { SIDEBAR_COOKIE } from "@/lib/constants";
 import { demoOptions, demoViewer } from "./data";
 
 export const metadata = {
-  title: { default: "Demo", template: "%s · BizPilot demo" },
+  title: { default: "Demo", template: "%s · Managely demo" },
   // Sample data: keep it out of search results
   robots: { index: false, follow: true },
 };

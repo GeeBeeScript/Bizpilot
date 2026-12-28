@@ -44,7 +44,7 @@ const config: TailwindConfig = {
   },
 };
 
-/** Shared frame for every BizPilot email: wordmark, white card, footer */
+/** Shared frame for every Managely email: wordmark, white card, footer */
 export const EmailLayout = ({
   preview,
   children,
@@ -64,17 +64,17 @@ export const EmailLayout = ({
       <Preview>{preview}</Preview>
       <Body className="m-0 bg-porcelain px-3 py-10 font-sans text-ink">
         <Container className="mx-auto w-full max-w-[560px]">
-          {/* Wordmark: table-based so it renders without images or SVG */}
+          {/* Wordmark: table-based so it renders without images or SVG (most email clients block SVG; swap for a hosted PNG of the symbol once there is a production domain) */}
           <Section className="mb-6 px-2">
             <Row className="w-auto">
               <Column className="w-[32px]">
                 <Text className="m-0 h-[32px] w-[32px] rounded-[8px] bg-deep-sapphire text-center font-heading text-[16px] font-bold leading-[32px] text-white">
-                  B
+                  M
                 </Text>
               </Column>
               <Column className="pl-[10px]">
-                <Text className="m-0 font-heading text-[18px] font-bold tracking-[-0.2px] text-midnight-navy">
-                  BizPilot
+                <Text className="m-0 font-heading text-[22px] font-semibold leading-[32px] tracking-[-0.88px] text-deep-sapphire">
+                  Managely
                 </Text>
               </Column>
             </Row>
@@ -90,7 +90,7 @@ export const EmailLayout = ({
             <Text className="m-0 text-[12px] leading-[18px] text-subtle">{footer}</Text>
             <Hr className="my-5 border-silver-slate" />
             <Text className="m-0 text-[12px] leading-[18px] text-subtle">
-              BizPilot · Client work, projects and your team in one place.
+              Managely · Client work, projects and your team in one place.
             </Text>
           </Section>
         </Container>

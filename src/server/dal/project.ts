@@ -24,7 +24,7 @@ import { inngest } from "../jobs/client";
 
 export type projectRow = Prisma.ProjectGetPayload<typeof projectSelect>;
 
-const projectSelect = {
+export const projectSelect = {
   include: {
     client: {
       select: { id: true, name: true, initials: true, tone: true },

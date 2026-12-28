@@ -86,7 +86,7 @@ export const ProjectHeader = ({
 
   return (
     <div className="space-y-4">
-      <div className="bp-hero relative isolate flex flex-col gap-4 overflow-hidden rounded-2xl px-5 py-5 sm:px-6 lg:flex-row lg:items-start lg:justify-between">
+      <div className="mg-hero relative isolate flex flex-col gap-4 overflow-hidden rounded-2xl px-5 py-5 sm:px-6 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0 space-y-1.5">
           <Link
             href={`/u/clients/${p.client.id}`}

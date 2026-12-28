@@ -76,13 +76,13 @@ export const AICompanion = () => {
       <div className="mk-container">
         <div className="mx-auto max-w-3xl text-center">
           <p data-reveal>
-            <span className="mk-eyebrow">BizPilot AI</span>
+            <span className="mk-eyebrow">Managely AI</span>
           </p>
           <h2 id="ai-title" data-reveal style={{ ["--i" as string]: 1 }} className="mk-h2 mt-6">
             A companion that works <span className="mk-serif text-(--mk-gold-ink)">alongside</span> you, on everything.
           </h2>
           <p data-reveal style={{ ["--i" as string]: 2 }} className="mk-lead mx-auto mt-5 max-w-2xl">
-            BizPilot AI lives across your clients, projects, tasks, documents and automations. It notices what needs
+            Managely AI lives across your clients, projects, tasks, documents and automations. It notices what needs
             attention, explains why, and prepares the next step for you to approve.
           </p>
         </div>
@@ -115,7 +115,7 @@ export const AICompanion = () => {
                 className="mk-sat"
                 style={{ left: `${s.x}%`, top: `${s.y}%` }}
                 aria-pressed={i === active}
-                aria-label={`${s.label}: show what BizPilot AI found`}
+                aria-label={`${s.label}: show what Managely AI found`}
                 onClick={() => {
                   setManual(true);
                   setActive(i);

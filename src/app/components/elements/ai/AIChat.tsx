@@ -71,7 +71,7 @@ const AssistantMessage = ({
     />
     <div className="min-w-0 flex-1 space-y-2">
       <div className="flex items-center gap-2">
-        <span className="text-xs font-semibold text-heading">BizPilot AI</span>
+        <span className="text-xs font-semibold text-heading">Managely AI</span>
         {m.status === "done" && <AIGeneratedLabel />}
       </div>
 
@@ -374,7 +374,7 @@ export const AIChat = ({
               }}
               rows={1}
               placeholder={`Ask about ${scope.kind === "workspace" ? "your business" : scope.label}…`}
-              aria-label="Message BizPilot AI"
+              aria-label="Message Managely AI"
               className="field-sizing-content max-h-40 min-h-10 w-full resize-none bg-transparent px-2 py-1.5 text-sm outline-none placeholder:text-muted-foreground"
             />
             <div className="flex items-center gap-1.5">

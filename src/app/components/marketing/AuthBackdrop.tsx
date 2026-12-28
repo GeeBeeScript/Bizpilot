@@ -45,7 +45,7 @@ export default AuthBackdrop;
 
 const COPY = {
   login: { text: "Welcome back. I'll pick up right where you left off.", thinking: ["Getting your workspace ready…"] },
-  signup: { text: "Hi, I'm your BizPilot companion. Let's set up your first project together.", thinking: ["Saying hello…"] },
+  signup: { text: "Hi, I'm your Managely companion. Let's set up your first project together.", thinking: ["Saying hello…"] },
 };
 
 /**

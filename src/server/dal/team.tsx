@@ -9,7 +9,7 @@ import { getInitials } from "@/lib/utilitymethods"
 import { createHash } from "node:crypto"
 import { logActivity } from "./activity"
 import type { Invite, InviteState, TeamMember } from "@/types"
-import type { Roles } from "@/app/generated/prisma/client"
+import { Kind, Roles } from "@/app/generated/prisma/client"
 import { sendEmail } from "../email/send"
 import { InviteEmail } from "@/emails/components/InviteEmail"
 
@@ -105,7 +105,7 @@ const assertCanGrant = (actor: Roles, role: Roles) => {
  * Creates a pending invitation and returns the invite link path ONCE (only the hash is stored).
  * C1: email the link instead of returning it for copy/paste.
  */
-export async function createInvite(data: { email: string; role: Roles; message?: string }) {
+export async function createInvite(data: { email: string; role: Roles; message?: string, kind: Kind, clientId?: string }) {
     const { userId, activeOrgId: orgId, role: actor } = await requireFreshMembership()
     assertCan(actor, "member:manage")
     assertCanGrant(actor, data.role)
@@ -116,6 +116,11 @@ export async function createInvite(data: { email: string; role: Roles; message?:
         prisma.invitation.findFirst({ where: { orgId, email, status: "pending", expiresAt: { gt: new Date() } }, select: { id: true } }),
     ])
     if (member) throw new TeamRuleError(`${email} is already a member`)
+    // A client invite must point at a client in this org, or it would grant access elsewhere
+    if (data.kind === "client") {
+        const client = data.clientId && await prisma.client.findFirst({ where: { id: data.clientId, orgId }, select: { id: true } })
+        if (!client) throw new TeamRuleError("That client doesn't exist")
+    }
     if (pending) throw new TeamRuleError(`${email} already has a pending invitation. Resend it instead`)
 
     const { token, tokenHash } = inviteTokens()
@@ -124,9 +129,10 @@ export async function createInvite(data: { email: string; role: Roles; message?:
             inviterId: userId,
             orgId,
             email,
-            kind: "internal",
+            kind: data.kind,
             roles: data.role,
             message: data.message,
+            clientId: data.clientId ?? null,
             tokenHash,
             status: "pending",
             expiresAt: new Date(Date.now() + INVITE_TTL),
@@ -262,10 +268,12 @@ export async function getInviteByToken(token: string): Promise<Invite | null> {
         include: {
             inviter: { select: { id: true, name: true, initials: true, avatarUrl: true } },
             org: { select: { id: true, name: true, initials: true } },
+            client: { select: { id: true, name: true, initials: true, tone: true } },
         },
     })
-    // Client/contact invites arrive with the portal (C6)
-    if (!row || row.kind !== "internal") return null
+    if (!row) return null
+    // A client invite without its client can't grant anything
+    if (row.kind === "client" && !row.client) return null
     const state: InviteState =
         row.status === "accepted" ? "accepted"
             : row.status === "revoked" || row.status === "rejected" ? "revoked"
@@ -273,7 +281,8 @@ export async function getInviteByToken(token: string): Promise<Invite | null> {
                     : "pending"
     return {
         token,
-        kind: "team",
+        kind: row.kind === "client" ? "client" : "team",
+        client: row.client ?? undefined,
         state,
         email: row.email,
         inviter: {
@@ -300,8 +309,8 @@ export async function acceptInvite(token: string) {
     if (!userId) throw new ForbiddenError("Sign in to accept this invitation")
     const user = await prisma.user.findUnique({ where: { id: userId }, select: { email: true } })
     const tokenHash = hashToken(token)
-    const invite = await prisma.invitation.findUnique({ where: { tokenHash }, select: { id: true, email: true, orgId: true, roles: true, kind: true } })
-    if (!invite || invite.kind !== "internal") throw new TeamRuleError("This invitation link isn't valid")
+    const invite = await prisma.invitation.findUnique({ where: { tokenHash }, select: { id: true, email: true, orgId: true, roles: true, kind: true, clientId: true } })
+    if (!invite || (invite.kind === "client" && !invite.clientId)) throw new TeamRuleError("This invitation link isn't valid")
     // The link may be forwarded: only the invited address can use it
     if (!user || user.email.toLowerCase() !== invite.email.toLowerCase())
         throw new TeamRuleError(`This invitation was sent to ${invite.email}. Sign in with that address to accept it`)
@@ -314,12 +323,15 @@ export async function acceptInvite(token: string) {
         if (count === 0) throw new TeamRuleError("This invitation has expired or was already used")
         await tx.membership.upsert({
             where: { userId_orgId: { userId, orgId: invite.orgId } },
-            create: { userId, orgId: invite.orgId, role: invite.roles, status: "active", kind: "internal" },
-            update: { role: invite.roles, status: "active" },
+            create: { userId, orgId: invite.orgId, role: invite.roles, status: "active", kind: invite.kind, clientId: invite.clientId },
+            update: { role: invite.roles, status: "active", kind: invite.kind, clientId: invite.clientId },
         })
         // Invited users skip creating their own organization
         await tx.user.update({ where: { id: userId }, data: { isOnboardCompleted: true } })
     })
-    await logActivity({ orgId: invite.orgId, actorId: userId, verb: "joined the team as", target: invite.roles, kind: "create", href: "/u/team" })
-    return { orgId: invite.orgId }
+    if (invite.kind === "client")
+        await logActivity({ orgId: invite.orgId, actorId: userId, verb: "joined the client portal", target: "", kind: "create", clientId: invite.clientId ?? undefined, href: `/u/clients/${invite.clientId}` })
+    else
+        await logActivity({ orgId: invite.orgId, actorId: userId, verb: "joined the team as", target: invite.roles, kind: "create", href: "/u/team" })
+    return { orgId: invite.orgId, kind: invite.kind }
 }

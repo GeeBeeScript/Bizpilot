@@ -47,7 +47,7 @@ export const DocumentAIPanel = ({ doc }: { doc: DocumentItem }) => {
         }
         description={
           doc.status === "failed"
-            ? "Retry processing to make this document available to BizPilot AI."
+            ? "Retry processing to make this document available to Managely AI."
             : "AI tools unlock once processing and indexing finish."
         }
       />

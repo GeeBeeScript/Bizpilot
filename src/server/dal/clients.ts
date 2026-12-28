@@ -39,7 +39,7 @@ type createClientInputType = {
   summary?: string;
 };
 
-const clientSelect = {
+export const clientSelect = {
   include: {
     accountManager: {
       select: { id: true, name: true, initials: true, image: true },
@@ -81,15 +81,16 @@ export async function fetchClient(id: string) {
 export const getClient = cache(fetchClient)
 
 
-function toClient(row: clientRow): Client {
+export function toClient(row: clientRow): Client {
   return {
     id: row.id,
     name: row.name,
     initials: row.initials,
     tone: row.tone,
-    industry: row.industry,
+    // Optional since onboarding can create a client from just a company name
+    industry: row.industry ?? "",
     website: row.website ?? undefined,
-    size: row.size,
+    size: row.size ?? "",
     phone: row.phone ?? undefined,
     address: row.address ?? undefined,
     status: row.status,

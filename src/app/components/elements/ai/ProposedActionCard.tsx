@@ -198,7 +198,7 @@ export const ProposedActionCard = ({
       <SidePanel
         open={reviewOpen}
         onOpenChange={setReviewOpen}
-        eyebrow="Proposed by BizPilot AI"
+        eyebrow="Proposed by Managely AI"
         title={action.title}
         description="Review and edit before approving. Nothing happens until you approve."
         footer={

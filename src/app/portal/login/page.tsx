@@ -1,18 +1,7 @@
-import PortalLogin from "@/app/components/portal/PortalLogin";
-import { portalViewer } from "@/lib/mock/portal";
-import { people } from "@/lib/mock/people";
-import { getClient } from "@/lib/mock/workspace";
+import { redirect } from "next/navigation";
+import { authPaths } from "@/app/paths";
 
-export const metadata = { title: "Client portal sign in" };
-
-const PortalLoginPage = () => (
-  <PortalLogin
-    inviter={people.priya}
-    client={getClient(portalViewer.clientId)!}
-    provider={portalViewer.provider}
-    project="Customer Portal"
-    email={portalViewer.person.email ?? ""}
-  />
-);
+/** Client contacts use the normal sign-in (same Auth.js flow); after login they're routed to /portal */
+const PortalLoginPage = () => redirect(authPaths.loginPage());
 
 export default PortalLoginPage;

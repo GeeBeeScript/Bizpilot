@@ -28,14 +28,14 @@ export const InviteEmail = ({ payload }: { payload: InviteEmailProps }) => {
 
   return (
     <EmailLayout
-      preview={`${inviterName} invited you to join ${orgName} on BizPilot`}
+      preview={`${inviterName} invited you to join ${orgName} on Managely`}
       footer={`This invitation was sent to you by ${inviterName} at ${orgName}. If you weren't expecting it, you can ignore this email. Nothing happens until you accept.`}
     >
       <Text className="m-0 text-[12px] font-semibold uppercase tracking-[1.2px] text-primary-blue">
         Workspace invitation
       </Text>
       <Heading as="h1" className="mb-0 mt-2 font-heading text-[22px] font-semibold leading-[30px] text-midnight-navy">
-        Join {orgName} on BizPilot
+        Join {orgName} on Managely
       </Heading>
       <Text className="mb-0 mt-3 text-[15px] leading-[24px] text-ink">
         <strong>{inviterName}</strong> has invited you to collaborate in the <strong>{orgName}</strong> workspace as {article}{" "}
@@ -83,7 +83,7 @@ InviteEmail.PreviewProps = {
     inviterName: "Priya Nair",
     role: "manager",
     message: "Excited to have you on the Harborview account. Your first project is ready for you.",
-    url: "https://bizpilot.app/invite/sample-token",
+    url: "https://managely.app/invite/sample-token",
     expiresAt: new Date(Date.now() + 7 * 864e5).toISOString(),
   },
 };

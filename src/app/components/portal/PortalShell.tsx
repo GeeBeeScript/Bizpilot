@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { signOutHandler } from "@/actions/auth-actions";
 import { usePathname, useRouter } from "next/navigation";
 import { Eye, LogOut, UserRound } from "lucide-react";
 import {
@@ -25,7 +26,7 @@ const isActive = (pathname: string, href: string) =>
   href === "/portal" ? pathname === "/portal" : pathname.startsWith(href);
 
 /**
- * Client portal shell (§25). Feels like BizPilot but deliberately narrower: no sidebar,
+ * Client portal shell (§25). Feels like Managely but deliberately narrower: no sidebar,
  * the client's own name leads, and a scope note makes the limited view obvious.
  */
 const PortalShell = ({
@@ -90,7 +91,7 @@ const PortalShell = ({
           </nav>
           <div className="ml-auto flex items-center gap-3">
             <span className="hidden items-center gap-1.5 text-[0.7rem] text-muted-foreground lg:flex">
-              <LogoIcon className="size-3" /> Powered by BizPilot
+              <LogoIcon size={14} /> Powered by Managely
             </span>
             <DropdownMenu>
               <DropdownMenuTrigger
@@ -122,7 +123,7 @@ const PortalShell = ({
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   variant="destructive"
-                  onClick={() => router.push("/portal/login")}
+                  onClick={() => signOutHandler()}
                 >
                   <LogOut /> Sign out
                 </DropdownMenuItem>
@@ -162,7 +163,7 @@ const PortalShell = ({
       </div>
       {/* data-area gives each portal section its colour (Approvals tangerine, Documents red, projects blue) */}
       <main data-area={areaFor(pathname)} className="mx-auto max-w-6xl px-4 py-6 md:px-6">
-        <div key={pathname} className="bp-page-in">{children}</div>
+        <div key={pathname} className="mg-page-in">{children}</div>
       </main>
     </div>
   );

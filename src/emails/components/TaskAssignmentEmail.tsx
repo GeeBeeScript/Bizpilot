@@ -42,7 +42,7 @@ export const TaskAssignmentEmail = ({ payload }: { payload: TaskAssignmentEmailP
   return (
     <EmailLayout
       preview={`${by} ${taskKey ? `${taskKey}: ` : ""}${taskTitle}`}
-      footer={`You're receiving this because you're a member of ${orgName} on BizPilot and a task was assigned to you.`}
+      footer={`You're receiving this because you're a member of ${orgName} on Managely and a task was assigned to you.`}
     >
       <Text className="m-0 text-[12px] font-semibold uppercase tracking-[1.2px] text-primary-blue">
         New assignment · {taskProjectName}
@@ -93,7 +93,7 @@ TaskAssignmentEmail.PreviewProps = {
     taskProjectName: "Customer Portal",
     startDate: new Date().toISOString(),
     dueDate: new Date(Date.now() + 5 * 864e5).toISOString(),
-    url: "https://bizpilot.app/u/projects/customer-portal?tab=tasks",
+    url: "https://managely.app/u/projects/customer-portal?tab=tasks",
   },
 };
 

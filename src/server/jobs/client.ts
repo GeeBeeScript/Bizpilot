@@ -1,3 +1,3 @@
 import { Inngest } from "inngest"
 
-export const inngest = new Inngest({ id: "bizpilot" })
+export const inngest = new Inngest({ id: "managely" })

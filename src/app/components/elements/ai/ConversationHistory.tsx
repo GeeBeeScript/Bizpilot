@@ -228,7 +228,7 @@ export const ConversationHistory = ({
               compact
               icon={MessagesSquare}
               title="No conversations yet"
-              description="Your questions to BizPilot AI are saved here."
+              description="Your questions to Managely AI are saved here."
             />
           ))}
       </nav>

@@ -183,26 +183,13 @@ const LoginSection = () => {
                   width={20}
                   height={20}
                 />
-                <span>Google</span>
-              </Button>
-              <Button
-                type="button"
-                className="flex-1 basis-32 py-5 gap-3"
-                onClick={() => notify.info("Redirecting to Microsoft…")}
-              >
-                <Image
-                  src="/icons/microsoft-svg.svg"
-                  alt="Microsoft icons"
-                  width={20}
-                  height={20}
-                />
-                <span>Microsoft</span>
+                <span>Continue with Google</span>
               </Button>
             </div>
 
             <div className="flex flex-wrap justify-between gap-2 text-sm font-normal">
               <span className="text-muted-foreground">
-                New to BizPilot?{" "}
+                New to Managely?{" "}
                 <Link
                   href="/signup"
                   className="text-blue-500 underline underline-offset-2"
@@ -224,7 +211,7 @@ const LoginSection = () => {
 
             <div className="w-full font-light">
               <div className="text-sm text-accent-foreground">
-                By signing up to BizPilot, you agree to our{" "}
+                By signing up to Managely, you agree to our{" "}
                 <Link
                   href="/terms"
                   className="text-blue-500 underline underline-offset-2"

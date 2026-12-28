@@ -171,7 +171,7 @@ export type ActivityKind =
 
 export type ActivityItem = {
   id: ID;
-  /** null actor = BizPilot AI */
+  /** null actor = Managely AI */
   actor: Person | null;
   verb: string;
   target: string;

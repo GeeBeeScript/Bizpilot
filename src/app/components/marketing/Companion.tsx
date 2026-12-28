@@ -6,7 +6,7 @@ import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /* ============================================================
-   BizPilot AI companion: a small, warm gold orb with a face.
+   Managely AI companion: a small, warm gold orb with a face.
    It breathes, blinks, glances at what it is working on (or at
    the cursor), and has a sparkle orbiting it. Our own design:
    no third-party marks or characters.

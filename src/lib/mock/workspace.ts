@@ -417,7 +417,7 @@ const task = (
   n += 1;
   return {
     id: `t-${n}`,
-    key: `BP-${n}`,
+    key: `MG-${n}`,
     comments: 0,
     attachments: 0,
     dependencies: 0,

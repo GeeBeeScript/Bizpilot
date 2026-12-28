@@ -582,7 +582,7 @@ const ReportsPageComp = (d: Props) => {
         open={analysis !== "closed"}
         onOpenChange={(o) => !o && setAnalysis("closed")}
         size="lg"
-        eyebrow={`BizPilot AI · ${range}`}
+        eyebrow={`Managely AI · ${range}`}
         title="Report analysis"
         footer={
           analysis === "done" ? (

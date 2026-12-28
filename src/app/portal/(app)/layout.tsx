@@ -1,23 +1,18 @@
 import PortalShell from "@/app/components/portal/PortalShell";
 import { PortalProvider } from "@/app/components/portal/PortalParts";
-import { deliverables, portalViewer } from "@/lib/mock/portal";
-import { getClient } from "@/lib/mock/workspace";
+import { getPortalViewer } from "@/server/dal/portal";
 
 export const metadata = {
   title: { default: "Client portal", template: "%s · Client portal" },
 };
 
-/** Restricted client-facing area (§25). Replace mock reads with the signed-in contact's scoped data. */
-const PortalLayout = ({ children }: { children: React.ReactNode }) => {
-  const client = getClient(portalViewer.clientId)!;
+/** Restricted client-facing area (§25): the signed-in contact's own client only */
+const PortalLayout = async ({ children }: { children: React.ReactNode }) => {
+  const { person, client, provider } = await getPortalViewer();
   return (
-    <PortalProvider initial={deliverables}>
-      <PortalShell
-        viewer={portalViewer.person}
-        client={client}
-        provider={portalViewer.provider}
-        pending={deliverables.filter((d) => d.status === "awaiting").length}
-      >
+    // Deliverable approvals have no table yet, so the list starts empty
+    <PortalProvider initial={[]}>
+      <PortalShell viewer={person} client={client} provider={provider} pending={0}>
         {children}
       </PortalShell>
     </PortalProvider>

@@ -116,7 +116,7 @@ const DashClientActivity = ({
                           )}
                         </>
                       ) : (
-                        "BizPilot AI"
+                        "Managely AI"
                       )}{" "}
                       · {g.items.length} update{g.items.length > 1 ? "s" : ""} ·{" "}
                       {timeAgo(g.latest)}

@@ -32,7 +32,7 @@ const Content = ({ children }: { children: React.ReactNode }) => {
       className="h-full overflow-y-auto overscroll-contain pt-(--topbar-h) scrollbar-thin [scroll-padding-top:calc(var(--topbar-h)+1rem)] max-md:pb-16"
     >
       {/* Re-keyed per route so each page eases in */}
-      <div key={pathname} className="bp-page-in">
+      <div key={pathname} className="mg-page-in">
         {children}
       </div>
     </main>
