@@ -232,7 +232,7 @@ const DocumentsPageComp = ({
           <p className="px-1 text-xs font-semibold text-heading">
             Processing · {inFlight.length}
           </p>
-          <ul className="grid gap-2 lg:grid-cols-2 2xl:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-2 lg:grid-cols-2 2xl:grid-cols-3">
             {inFlight.map((d) => (
               <li key={d.id}>
                 <Link

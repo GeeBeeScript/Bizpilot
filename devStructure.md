@@ -14,7 +14,7 @@ A map of the Managely user interface: where things live, how they fit together, 
 | Styling | Tailwind CSS v4 | Tokens and custom utilities live in `src/app/globals.css`. Container queries (`@container`, `@xl:`, `@max-xl:`) are used for modules whose width varies. |
 | Primitives | shadcn (`base-nova` style) on `@base-ui/react` | In `src/components/ui`. Triggers use the `render={<Button/>}` prop, not `asChild`. |
 | Icons | `lucide-react` (v1 names, e.g. `UserGroup`, `BuildingComplex`) | One icon set only. |
-| Theme | `next-themes` | `class` strategy, Light / Dark / System, no flash. |
+| Theme | `next-themes` | `class` strategy, Light / Dark / System, no flash. Defaults to **Light** regardless of the device setting; changes only when the user picks a theme (Settings → General or the user menu). |
 | Motion | `motion` (`motion/react`) | Wrapped in `<MotionConfig reducedMotion="user">`. |
 | Drag & drop | `@dnd-kit/core` + `@dnd-kit/sortable` | Pointer, touch and keyboard sensors. |
 | Dates | `date-fns` | Helpers in `src/lib/date.ts`. |
@@ -92,7 +92,10 @@ Other demo hooks: an AI prompt containing **"fail"** shows the generation-failed
 src/
 ├── app/
 │   ├── globals.css              Design tokens, themes, glass/canvas utilities, keyframes
-│   ├── layout.tsx               Fonts + <AppProviders>
+│   ├── layout.tsx               Fonts + <AppProviders>; site metadata (metadataBase from APP_URL, Open Graph, X card)
+│   ├── opengraph-image.tsx      Link-preview image (1200×630, built at build time; fonts from /assets/fonts)
+│   ├── apple-icon.tsx           180px PNG app icon for iOS / iMessage previews
+│   ├── icon.svg                 Favicon (Managely mark)
 │   ├── ui/fonts.ts              next/font declarations
 │   └── (product)/u/…            Routes (see §2)
 ├── components/
@@ -355,6 +358,7 @@ Generic over item type. Live cross-column preview, muted source card, valid-colu
 7. Status is never colour-only: chips carry text and/or an icon.
 8. Server pages must not pass functions/components to client components (e.g. pass `icon` only from client files).
 9. Accessibility: visible focus rings, labelled icon buttons, keyboard alternatives for drag, `aria-current` on nav, dialogs trap focus (base-ui).
+10. Small screens: modules size to their own width with container queries (`@container`), not the viewport. Rows wrap instead of overflowing (actions drop to their own line, right-aligned), flex children that hold truncated text need `min-w-0`, and secondary decoration (avatar stacks, hints) is hidden before primary text is truncated. Check 320, 375, 768 and 1024px.
 
 ---
 

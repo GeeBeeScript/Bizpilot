@@ -113,7 +113,8 @@ export const AICompanion = () => {
                 key={s.id}
                 type="button"
                 className="mk-sat"
-                style={{ left: `${s.x}%`, top: `${s.y}%` }}
+                // clamp keeps edge labels (Tasks, Automations) inside the stage on phones
+                style={{ left: `clamp(46px, ${s.x}%, calc(100% - 46px))`, top: `${s.y}%` }}
                 aria-pressed={i === active}
                 aria-label={`${s.label}: show what Managely AI found`}
                 onClick={() => {

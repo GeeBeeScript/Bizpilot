@@ -60,7 +60,7 @@ const MarketingHeader = () => {
           <Link href={DEMO_HREF} className="mk-btn mk-btn-white mk-btn-sm mk-nav-desktop">
             Try demo
           </Link>
-          <Link href="/signup" className="mk-btn mk-btn-ink mk-btn-sm">
+          <Link href="/signup" className="mk-btn mk-btn-ink mk-btn-sm mk-nav-cta">
             Start free
           </Link>
           <button className="mk-nav-menu" onClick={() => setOpen(true)} aria-label="Open menu">

@@ -88,7 +88,7 @@ const NotificationsPageComp = ({
       />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
+        <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)} className="min-w-0 max-w-full">
           <TabsList>
             <TabsTrigger value="all">All</TabsTrigger>
             {(Object.keys(catMeta) as NotificationCategory[]).map((c) => {

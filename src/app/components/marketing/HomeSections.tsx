@@ -30,6 +30,14 @@ const Hero = () => (
     </div>
 
     <div className="mk-container relative text-center xl:text-left">
+      {/* Below xl the right-hand cluster is hidden: the AI companion leads the headline, framed by the work it helps with (decorative) */}
+      <div aria-hidden data-reveal style={{ ["--i" as string]: 0 }} className="pointer-events-none relative mx-auto -mt-6 mb-3 h-[116px] max-w-[400px] sm:-mt-4 sm:mb-5 sm:h-[150px] sm:max-w-[560px] xl:hidden">
+        <ContractDoc size={58} className="mk-bob-slow absolute left-[3%] top-[30%] sm:left-[6%]" style={{ ["--r" as string]: "-10deg" }} />
+        <CompanionOrb size={84} track className="mk-bob absolute left-1/2 top-[8%] -translate-x-1/2 sm:hidden" />
+        <CompanionOrb size={112} track className="mk-bob absolute left-1/2 top-[4%] hidden -translate-x-1/2 sm:block" />
+        <Bolt size={28} className="mk-bob absolute right-[28%] top-[2%] sm:right-[33%]" style={{ ["--r" as string]: "-12deg" }} />
+        <Calendar size={52} tone="peach" day="28" className="mk-bob absolute right-[4%] top-[22%] sm:right-[7%]" style={{ ["--r" as string]: "9deg" }} />
+      </div>
       <h1 id="hero-title" data-reveal style={{ ["--i" as string]: 1 }} className="mk-h1 mx-auto max-w-[14ch] xl:mx-0">
         Run your client work from <span className="mk-serif text-(--mk-blue)">one</span> place.
       </h1>
@@ -45,9 +53,16 @@ const Hero = () => (
           Try demo
         </Link>
       </div>
-      <p data-reveal style={{ ["--i" as string]: 4 }} className="mt-4 text-sm text-(--mk-text-3)">
-        14-day trial · No card required
-      </p>
+      <div className="relative mx-auto mt-4 max-w-[400px] sm:max-w-[560px] xl:mx-0 xl:max-w-none">
+        <p data-reveal style={{ ["--i" as string]: 4 }} className="text-sm text-(--mk-text-3)">
+          14-day trial · No card required
+        </p>
+        {/* Lower frame for the small-screen hero: tasks and automations flank the trial note */}
+        <div aria-hidden className="pointer-events-none xl:hidden">
+          <TaskTile size={60} tone="mint" className="mk-bob absolute left-[2%] top-[-6px] sm:left-[4%]" style={{ ["--r" as string]: "7deg" }} />
+          <Gear size={50} tone="blue" className="mk-bob-slow absolute right-[4%] top-[2px] sm:right-[6%]" />
+        </div>
+      </div>
 
       <div data-reveal style={{ ["--i" as string]: 5 }} className="mt-16 text-left">
         <Showcase />

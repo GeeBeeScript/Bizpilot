@@ -76,7 +76,7 @@ const SettingsPageComp = ({
         title="Settings"
         description="Organization, account and workspace preferences."
       />
-      <div className="grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
         <nav
           aria-label="Settings sections"
           className="lg:sticky lg:top-[calc(var(--topbar-h)+1.5rem)] lg:self-start"

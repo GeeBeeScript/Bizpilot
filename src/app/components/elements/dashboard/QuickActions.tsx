@@ -21,12 +21,14 @@ const QuickActions = () => {
   const { openCreate } = useQuickCreate();
   const router = useRouter();
   return (
+    // Container query: on narrow columns (phones) tiles stack icon over text so labels aren't truncated
+    <div className="@container">
     <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-6">
       {actions.map((a) => (
         <button
           key={a.label}
           onClick={() => (a.kind ? openCreate(a.kind) : router.push(a.href!))}
-          className="glass group/qa relative flex min-w-0 items-center gap-3 overflow-hidden rounded-xl px-3 py-3 text-left outline-none transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:lift focus-visible:ring-2 focus-visible:ring-ring/50 active:translate-y-0 active:scale-[0.98]"
+          className="glass group/qa relative flex min-w-0 flex-col items-start gap-2 overflow-hidden @sm:flex-row @sm:items-center @sm:gap-3 rounded-xl px-3 py-3 text-left outline-none transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:lift focus-visible:ring-2 focus-visible:ring-ring/50 active:translate-y-0 active:scale-[0.98]"
         >
           {a.icon ? (
             <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary-blue transition-transform duration-200 group-hover/qa:-rotate-6 group-hover/qa:scale-105 dark:bg-info/15 dark:text-info">
@@ -36,12 +38,13 @@ const QuickActions = () => {
             // Ask AI: the companion itself, not an icon
             <CompanionOrb size={36} className="shrink-0 transition-transform duration-200 group-hover/qa:scale-110" />
           )}
-          <span className="min-w-0">
+          <span className="w-full min-w-0">
             <span className="block truncate text-[0.85rem] font-semibold text-heading">{a.label}</span>
             <span className="block truncate text-xs text-muted-foreground">{a.hint}</span>
           </span>
         </button>
       ))}
+    </div>
     </div>
   );
 };

@@ -252,7 +252,7 @@ export const ControlSection = () => {
                       Learn more <ArrowRight className="mk-arrow" aria-hidden />
                     </Link>
                   </div>
-                  <div className="relative grid min-h-[240px] place-items-center overflow-hidden rounded-2xl p-6" style={{ background: s.gradient }}>
+                  <div className="relative grid min-h-[240px] grid-cols-1 place-items-center overflow-hidden rounded-2xl p-6" style={{ background: s.gradient }}>
                     <div className="mk-grid-bg absolute inset-0 opacity-50" aria-hidden />
                     <div className="relative flex w-full justify-center">{s.card}</div>
                   </div>

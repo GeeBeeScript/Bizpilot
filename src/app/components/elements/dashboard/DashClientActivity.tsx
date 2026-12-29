@@ -87,7 +87,7 @@ const DashClientActivity = ({
         <Accordion
           multiple
           defaultValue={groups.slice(0, 2).map((g) => g.client.id)}
-          className="max-h-[26rem] gap-2 overflow-y-auto scrollbar-thin"
+          className="@container max-h-[26rem] gap-2 overflow-y-auto scrollbar-thin"
         >
           {groups.map((g) => {
             const first = g.people[0];
@@ -122,8 +122,11 @@ const DashClientActivity = ({
                       {timeAgo(g.latest)}
                     </span>
                   </span>
+                  {/* Avatars only when the card has room; on narrow cards the client name matters more */}
                   {g.people.length > 0 && (
-                    <AvatarStack people={g.people} max={3} />
+                    <span className="hidden shrink-0 @[22rem]:flex">
+                      <AvatarStack people={g.people} max={3} />
+                    </span>
                   )}
                   <ChevronDown
                     className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-aria-expanded/accordion-trigger:rotate-180"

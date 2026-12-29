@@ -1,7 +1,0 @@
-[build]
-    command = "npx prisma generate --config prisma7.config.ts && npm run build"
-    publish = ".next"
-
-[build.environment]
-    NODE_VERSION = "22"
-    SECRETS_SCAN_OMIT_PATHS = ".netlify/.next/cache/**"

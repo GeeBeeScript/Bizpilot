@@ -159,7 +159,7 @@ const ProjectWorkspaceComp = ({
         </TabsList>
 
         <TabsContent value="overview">
-          <div className="grid gap-4 xl:grid-cols-12">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
             <div className="space-y-4 xl:col-span-8">
               <SectionCard
                 variant="ai"

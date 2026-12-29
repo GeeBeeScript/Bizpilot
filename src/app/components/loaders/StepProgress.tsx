@@ -52,7 +52,8 @@ export const StepProgress = ({ steps, kind = "document", orientation = "vertical
         key={s.label}
         className={cn(
           "relative flex gap-2.5",
-          orientation === "vertical" ? "pb-3 last:pb-0" : "min-w-24 flex-1 flex-col items-start",
+          // Horizontal steps share the row (no hidden scroll), labels wrap on narrow cards
+          orientation === "vertical" ? "pb-3 last:pb-0" : "min-w-0 flex-1 flex-col items-start",
         )}
       >
         {orientation === "vertical" && i < steps.length - 1 && (
@@ -65,7 +66,7 @@ export const StepProgress = ({ steps, kind = "document", orientation = "vertical
         <span className="min-w-0">
           <span
             className={cn(
-              "block text-[0.8rem]",
+              "block text-[0.8rem] leading-tight break-words",
               s.state === "pending" && "text-muted-foreground",
               s.state === "active" && "font-medium text-heading",
               s.state === "failed" && "font-medium text-danger",

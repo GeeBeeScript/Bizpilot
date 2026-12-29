@@ -186,7 +186,7 @@ const NeedsAttentionSection = ({ items }: { items: AttentionItem[] }) => {
                     </div>
                   </div>
                 </div>
-                <div className="flex shrink-0 items-center gap-3 @max-xl:w-full @max-xl:pl-12">
+                <div className="flex min-w-0 shrink-0 flex-wrap items-center gap-x-3 gap-y-2 @max-xl:w-full @max-xl:pl-12 @xl:flex-nowrap">
                   <span className="hidden w-40 @3xl:block">
                     <PersonLabel
                       person={it.owner}
@@ -209,7 +209,7 @@ const NeedsAttentionSection = ({ items }: { items: AttentionItem[] }) => {
                   </Chip>
                   <span
                     className={cn(
-                      "tabular w-16 text-xs whitespace-nowrap",
+                      "tabular text-xs whitespace-nowrap @xl:w-16",
                       late
                         ? "font-medium text-danger"
                         : "text-muted-foreground",

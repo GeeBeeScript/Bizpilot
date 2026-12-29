@@ -11,7 +11,8 @@ const AppProviders = ({ children }: { children: React.ReactNode }) => {
     <Providers>
       <ThemeProvider
         attribute="class"
-        defaultTheme="system"
+        // Light unless the user picks another theme in Settings or the user menu; "System" stays available as an explicit choice
+        defaultTheme="light"
         enableSystem
         disableTransitionOnChange
       >
