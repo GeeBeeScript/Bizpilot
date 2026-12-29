@@ -582,8 +582,12 @@
   color: #e8eef7;
 }
 
-/* Stacking cards in the control band (pinned with position: sticky from lg up) */
+/* Stacking cards in the control band. --stick / --peek mirror pin() in ControlSection.tsx:
+   below the 72px floating nav on phones, lower on desktop. Short windows (landscape phones)
+   scroll normally, since a pinned card taller than the window would hide its own bottom. */
 .mk .mk-stack-card {
+  --stick: 84px;
+  --peek: 10px;
   border-radius: 28px;
   padding: clamp(22px, 3vw, 32px);
   background: linear-gradient(180deg, #13223a, #0e1a2e);
@@ -592,6 +596,13 @@
   transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.45s;
 }
 @media (min-width: 1024px) {
+  .mk .mk-stack-card { --stick: 112px; --peek: 18px; }
+}
+@media (min-height: 560px) {
+  .mk .mk-stack-card {
+    position: sticky;
+    top: calc(var(--stick) + var(--i, 0) * var(--peek));
+  }
   .mk .mk-stack-card[data-under] { transform: scale(0.97); filter: brightness(0.72); }
 }
 

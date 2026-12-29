@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, Menu } from "lucide-react";
+import { ArrowRight, Menu, X } from "lucide-react";
 import Logo from "@/app/components/elements/Logo";
-import { Drawer, DrawerContent, DrawerTitle } from "@/app/components/ui/drawer";
+import { Drawer, DrawerClose, DrawerContent, DrawerTitle } from "@/app/components/ui/drawer";
 
 /** Demo workspace: a copy of the product UI (/u) with sample data, served under /demo/u (built later) */
 export const DEMO_HREF = "/demo/u/dashboard";
@@ -70,8 +70,13 @@ const MarketingHeader = () => {
       </div>
       <Drawer open={open} onOpenChange={setOpen} swipeDirection="down">
         <DrawerContent className="mk bg-white">
-          <DrawerTitle className="sr-only">Menu</DrawerTitle>
-          <nav className="flex flex-col gap-1 p-3" aria-label="Mobile">
+          <div className="flex items-center justify-between px-6.5 pt-2 pb-1">
+            <DrawerTitle className="mk-mono text-(--mk-text-3)">Menu</DrawerTitle>
+            <DrawerClose className="mk-nav-menu -mr-2.5" aria-label="Close menu">
+              <X className="size-5" aria-hidden />
+            </DrawerClose>
+          </div>
+          <nav className="flex flex-col gap-1 px-3 pb-3" aria-label="Mobile">
             {[...links, { href: DEMO_HREF, label: "Try demo" }, { href: "/login", label: "Log in" }].map((l) => (
               <Link
                 key={l.label}

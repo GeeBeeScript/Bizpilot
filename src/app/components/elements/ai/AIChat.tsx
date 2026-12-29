@@ -63,14 +63,20 @@ const AssistantMessage = ({
   onRetry: () => void;
   onAction: (a: AIProposedAction) => void;
 }) => (
+  // Phones: the orb sits in the name row and the answer uses the full width
   <div className="flex gap-3">
     <CompanionOrb
       size={28}
       thinking={m.status === "thinking" || m.status === "streaming"}
-      className="mt-0.5 shrink-0"
+      className="mt-0.5 shrink-0 max-sm:hidden"
     />
     <div className="min-w-0 flex-1 space-y-2">
       <div className="flex items-center gap-2">
+        <CompanionOrb
+          size={22}
+          thinking={m.status === "thinking" || m.status === "streaming"}
+          className="shrink-0 sm:hidden"
+        />
         <span className="text-xs font-semibold text-heading">Managely AI</span>
         {m.status === "done" && <AIGeneratedLabel />}
       </div>
@@ -207,6 +213,8 @@ type AIChatProps = {
   me?: Person;
   /** embedded = inside a client/project tab */
   variant?: "full" | "embedded";
+  /** Phones: a context picker shown in the composer (the page header has it on larger screens) */
+  contextSlot?: React.ReactNode;
   className?: string;
 };
 
@@ -224,15 +232,17 @@ export const AIChat = ({
   live,
   me,
   variant = "full",
+  contextSlot,
   className,
 }: AIChatProps) => {
   const [input, setInput] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
   const textarea = useRef<HTMLTextAreaElement>(null);
 
+  // Follow the conversation; the empty state stays at the top so the greeting is seen first
   useEffect(() => {
     const el = scroller.current;
-    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    if (el && messages.length) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [messages, reveal]);
 
   const submit = (text = input) => {
@@ -261,10 +271,10 @@ export const AIChat = ({
             <div
               className={cn(
                 "flex flex-col items-center text-center",
-                variant === "full" ? "pt-[8vh]" : "pt-6",
+                variant === "full" ? "pt-4 md:pt-[8vh]" : "pt-6",
               )}
             >
-              <div className="relative mb-5" aria-hidden>
+              <div className="relative mt-4 mb-5 md:mt-0" aria-hidden>
                 <div className="absolute inset-0 -z-10 scale-[2.4] rounded-full bg-primary-gold/18 blur-2xl" />
                 {/* The companion greets you and follows the pointer */}
                 <CompanionOrb size={variant === "full" ? 84 : 64} track className="mk-bob" />
@@ -285,16 +295,20 @@ export const AIChat = ({
                 )}
                 . I&apos;ll always ask before changing anything.
               </p>
-              <div className="mt-6 grid w-full max-w-2xl gap-2 sm:grid-cols-2">
+              <p className="mt-8 mb-2 self-start text-[0.7rem] font-semibold tracking-wide text-subtle uppercase sm:hidden">
+                Try asking
+              </p>
+              {/* Phones: a tappable list (one row each, arrow on the right); larger screens: a 2-column grid of cards */}
+              <div className="grid w-full max-w-2xl gap-2 sm:mt-6 sm:grid-cols-2">
                 {suggestions.map((s) => (
                   <button
                     key={s}
                     onClick={() => submit(s)}
-                    className="glass group/sug rounded-xl px-3.5 py-3 text-left text-sm text-foreground outline-none transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:lift hover:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--ai)_45%,transparent)] focus-visible:ring-2 focus-visible:ring-ai/50 active:translate-y-0 active:scale-[0.98]"
+                    className="glass group/sug flex min-h-12 items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm text-foreground outline-none transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:lift hover:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--ai)_45%,transparent)] focus-visible:ring-2 focus-visible:ring-ai/50 active:translate-y-0 active:scale-[0.98] sm:block sm:py-3"
                   >
-                    {s}
-                    <span className="mt-1 flex items-center gap-1 text-xs text-muted-foreground transition-colors group-hover/sug:text-ai-ink">
-                      Ask <span className="transition-transform duration-200 group-hover/sug:translate-x-0.5">→</span>
+                    <span className="min-w-0 flex-1 sm:block">{s}</span>
+                    <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground transition-colors group-hover/sug:text-ai-ink sm:mt-1">
+                      <span className="max-sm:sr-only">Ask</span> <span className="transition-transform duration-200 group-hover/sug:translate-x-0.5">→</span>
                     </span>
                   </button>
                 ))}
@@ -315,7 +329,7 @@ export const AIChat = ({
                         <div className="max-w-[85%] rounded-xl rounded-tr-sm bg-primary/10 px-3.5 py-2 text-sm text-heading ring-1 ring-primary/10">
                           {m.text}
                         </div>
-                        <UserAvatar person={me ?? currentUser} className="mt-0.5" />
+                        <UserAvatar person={me ?? currentUser} className="mt-0.5 max-sm:hidden" />
                       </div>
                     ) : (
                       <AssistantMessage
@@ -337,8 +351,8 @@ export const AIChat = ({
       {/* Composer */}
       <div
         className={cn(
-          "shrink-0 px-4 pb-4 md:px-6",
-          variant === "full" && "pb-5",
+          "shrink-0 px-3 pb-3 md:px-6 md:pb-4 keyboard:pb-2",
+          variant === "full" && "md:pb-5",
         )}
       >
         <div className="mx-auto w-full max-w-3xl">
@@ -388,8 +402,10 @@ export const AIChat = ({
               >
                 <Paperclip />
               </Button>
-              <ContextIndicator scope={scope} className="max-sm:hidden" />
-              <span className="ml-auto flex items-center gap-1 text-[0.7rem] whitespace-nowrap text-subtle max-xl:hidden">
+              {contextSlot && <div className="min-w-0 md:hidden">{contextSlot}</div>}
+              <ContextIndicator scope={scope} className={cn("max-sm:hidden", contextSlot && "max-md:hidden")} />
+              <span className="flex-1" />
+              <span className="flex items-center gap-1 text-[0.7rem] whitespace-nowrap text-subtle max-xl:hidden">
                 <Kbd>Enter</Kbd> send · <Kbd>Shift</Kbd>+<Kbd>Enter</Kbd> new
                 line
               </span>
@@ -415,7 +431,7 @@ export const AIChat = ({
               )}
             </div>
           </form>
-          <p className="mt-1.5 text-center text-[0.68rem] text-subtle">
+          <p className="mt-1.5 text-center text-[0.68rem] text-subtle keyboard:hidden">
             AI can make mistakes. Proposed actions always need your approval.
           </p>
         </div>

@@ -18,7 +18,7 @@ const MobileNav = () => {
   return (
     <nav
       aria-label="Mobile"
-      className="glass-strong fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border pb-[env(safe-area-inset-bottom)] font-nav md:hidden"
+      className="glass-strong fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border pb-[env(safe-area-inset-bottom)] font-nav md:hidden keyboard:hidden"
     >
       {items.map((item) => {
         const active = isActivePath(pathname, item.href);

@@ -23,6 +23,7 @@ import { Button } from "@/app/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
@@ -205,7 +206,9 @@ const DashboardGrid = ({
             }
           />
           <DropdownMenuContent side="top" align="center" className="w-56">
-            <DropdownMenuLabel>Show module</DropdownMenuLabel>
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>Show module</DropdownMenuLabel>
+            </DropdownMenuGroup>
             {hiddenMods.map((m) => (
               <DropdownMenuItem
                 key={m.id}

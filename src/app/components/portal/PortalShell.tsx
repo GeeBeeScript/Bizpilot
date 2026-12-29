@@ -7,6 +7,7 @@ import { Eye, LogOut, UserRound } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -105,12 +106,14 @@ const PortalShell = ({
                 }
               />
               <DropdownMenuContent align="end" className="w-60">
-                <DropdownMenuLabel className="text-foreground">
-                  <span className="block font-medium">{viewer.name}</span>
-                  <span className="block font-normal text-muted-foreground">
-                    {viewer.email}
-                  </span>
-                </DropdownMenuLabel>
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel className="text-foreground">
+                    <span className="block font-medium">{viewer.name}</span>
+                    <span className="block font-normal text-muted-foreground">
+                      {viewer.email}
+                    </span>
+                  </DropdownMenuLabel>
+                </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={() => router.push("/portal/profile")}

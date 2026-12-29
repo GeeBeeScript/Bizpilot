@@ -3,6 +3,8 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* On-screen keyboard is open (set by shell/KeyboardInset) */
+@custom-variant keyboard (&:where(html[data-keyboard] *));
 
 @theme {
   --color-deep-sapphire: 	#123A63;

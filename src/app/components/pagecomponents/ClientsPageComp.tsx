@@ -477,7 +477,7 @@ const ClientsPageComp = ({
                     size="sm"
                     className="h-8 text-xs text-muted-foreground"
                   >
-                    <Columns3 /> Columns
+                    <Columns3 /> <span className="max-sm:sr-only">Columns</span>
                   </Button>
                 }
               />

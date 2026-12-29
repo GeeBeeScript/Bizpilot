@@ -343,7 +343,9 @@ const Canvas = ({
         style: { strokeWidth: 1.75 },
       }}
       fitView
-      fitViewOptions={{ padding: 0.25 }}
+      // Phones: let the whole workflow fit on open (default minZoom 0.5 crops both sides); pinch to zoom in
+      minZoom={0.25}
+      fitViewOptions={{ padding: 0.15, minZoom: 0.25 }}
       proOptions={{ hideAttribution: true }}
       className="mg-flow"
       deleteKeyCode={readOnly ? null : ["Backspace", "Delete"]}

@@ -341,10 +341,10 @@ const ProjectsPageComp = ({
             >
               <SegmentedList aria-label="View">
                 <SegmentedTrigger value="list">
-                  <List /> List
+                  <List /> <span className="max-sm:sr-only">List</span>
                 </SegmentedTrigger>
                 <SegmentedTrigger value="board">
-                  <KanbanSquare /> Board
+                  <KanbanSquare /> <span className="max-sm:sr-only">Board</span>
                 </SegmentedTrigger>
               </SegmentedList>
             </Tabs>

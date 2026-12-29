@@ -277,13 +277,13 @@ const TasksPageComp = ({
             <Tabs value={view} onValueChange={(v) => setView(v as View)}>
               <SegmentedList aria-label="View">
                 <SegmentedTrigger value="list">
-                  <List /> List
+                  <List /> <span className="max-sm:sr-only">List</span>
                 </SegmentedTrigger>
                 <SegmentedTrigger value="board">
-                  <KanbanSquare /> Board
+                  <KanbanSquare /> <span className="max-sm:sr-only">Board</span>
                 </SegmentedTrigger>
                 <SegmentedTrigger value="calendar">
-                  <CalendarDays /> Calendar
+                  <CalendarDays /> <span className="max-sm:sr-only">Calendar</span>
                 </SegmentedTrigger>
               </SegmentedList>
             </Tabs>

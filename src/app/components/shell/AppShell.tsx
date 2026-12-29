@@ -10,6 +10,7 @@ import "../marketing/art.css";
 import AppSidebar from "./AppSidebar";
 import TopBar from "./TopBar";
 import MobileNav from "./MobileNav";
+import KeyboardInset from "./KeyboardInset";
 import { QuickCreateHost } from "./QuickCreate";
 import { Viewer } from "@/types";
 import { ViewerProvider } from "@/context/viewerContext";
@@ -29,7 +30,7 @@ const Content = ({ children }: { children: React.ReactNode }) => {
     <main
       id="content"
       data-area={areaFor(pathname)}
-      className="h-full overflow-y-auto overscroll-contain pt-(--topbar-h) scrollbar-thin [scroll-padding-top:calc(var(--topbar-h)+1rem)] max-md:pb-16"
+      className="h-full overflow-y-auto overscroll-contain pt-(--topbar-h) scrollbar-thin [scroll-padding-top:calc(var(--topbar-h)+1rem)] max-md:pb-16 max-md:keyboard:pb-0"
     >
       {/* Re-keyed per route so each page eases in */}
       <div key={pathname} className="mg-page-in">
@@ -46,7 +47,8 @@ const AppShell = ({ children, defaultSidebarOpen, variant = "app", viewer, optio
   <SidebarProvider defaultOpen={defaultSidebarOpen}>
     <BreadcrumbProvider>
       <QuickCreateProvider>
-        <div className="app-canvas mk-art flex h-dvh w-full overflow-hidden">
+        {/* --app-h: the visible height while the phone keyboard is open (see KeyboardInset) */}
+        <div className="app-canvas mk-art flex h-[var(--app-h,100dvh)] w-full overflow-hidden">
           <AppSidebar />
           <div className="relative flex min-w-0 flex-1 flex-col">
             <TopBar />
@@ -54,6 +56,7 @@ const AppShell = ({ children, defaultSidebarOpen, variant = "app", viewer, optio
           </div>
         </div>
         <MobileNav />
+        <KeyboardInset />
         <QuickCreateHost />
       </QuickCreateProvider>
     </BreadcrumbProvider>

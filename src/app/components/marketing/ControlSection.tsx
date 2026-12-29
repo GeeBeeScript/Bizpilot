@@ -144,14 +144,20 @@ const steps: Step[] = [
   },
 ];
 
-/** Where stacked cards pin (px from the viewport top) and how much of each earlier card peeks out */
-const STICK = 112;
-const PEEK = 18;
+/**
+ * Where stacked cards pin (px from the viewport top) and how much of each earlier card peeks out.
+ * Mirrors the --stick / --peek values on .mk-stack-card in marketing.css. Returns null when the
+ * window is too short to stack (e.g. a phone in landscape), where cards scroll normally.
+ */
+const pin = () => {
+  if (!window.matchMedia("(min-height: 560px)").matches) return null;
+  return window.matchMedia("(min-width: 1024px)").matches ? { stick: 112, peek: 18 } : { stick: 84, peek: 10 };
+};
 
 /**
  * LaunchDarkly-style dark band: sticky heading on the left; on the right, cards that pin and
  * stack on top of each other as you scroll. The active number changes at the exact moment
- * a card locks into its stacked position (lg and up; smaller screens scroll normally).
+ * a card locks into its stacked position (all widths; very short windows scroll normally).
  */
 export const ControlSection = () => {
   const reduce = useReducedMotion();
@@ -165,11 +171,11 @@ export const ControlSection = () => {
     const measure = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
-        const stacking = window.matchMedia("(min-width: 1024px)").matches;
+        const p = pin();
         let next = 0;
         markers.current.forEach((m, i) => {
           if (!m) return;
-          const line = stacking ? STICK + i * PEEK + 1 : window.innerHeight * 0.5;
+          const line = p ? p.stick + i * p.peek + 1 : window.innerHeight * 0.5;
           if (m.getBoundingClientRect().top <= line) next = i;
         });
         setActive(next);
@@ -189,8 +195,8 @@ export const ControlSection = () => {
     const m = markers.current[i];
     if (!m) return;
     e.preventDefault();
-    const stacking = window.matchMedia("(min-width: 1024px)").matches;
-    const offset = stacking ? STICK + i * PEEK : 96;
+    const p = pin();
+    const offset = p ? p.stick + i * p.peek : 96;
     window.scrollTo({ top: m.getBoundingClientRect().top + window.scrollY - offset + 2, behavior: reduce ? "auto" : "smooth" });
   };
 
@@ -235,8 +241,8 @@ export const ControlSection = () => {
                 }}
               />
               <article
-                className="mk-stack-card mb-6 last:mb-0 lg:sticky"
-                style={{ top: STICK + i * PEEK }}
+                className="mk-stack-card mb-6 last:mb-0"
+                style={{ "--i": i } as React.CSSProperties}
                 data-under={i < active || undefined}
               >
                 <h3 className="mk-h3 flex items-center gap-3">
@@ -245,14 +251,14 @@ export const ControlSection = () => {
                   </span>
                   {s.title}
                 </h3>
-                <div className="mt-6 grid items-center gap-6 md:grid-cols-[0.8fr_1.2fr]">
+                <div className="mt-5 grid items-center gap-5 sm:mt-6 sm:gap-6 md:grid-cols-[0.8fr_1.2fr]">
                   <div>
                     <p className="text-(--mk-text-2)">{s.body}</p>
                     <Link href={s.href} className="mk-btn mk-btn-sm mk-btn-outline-dark mt-5">
                       Learn more <ArrowRight className="mk-arrow" aria-hidden />
                     </Link>
                   </div>
-                  <div className="relative grid min-h-[240px] grid-cols-1 place-items-center overflow-hidden rounded-2xl p-6" style={{ background: s.gradient }}>
+                  <div className="relative grid min-h-[196px] grid-cols-1 place-items-center overflow-hidden rounded-2xl p-4 sm:min-h-[240px] sm:p-6" style={{ background: s.gradient }}>
                     <div className="mk-grid-bg absolute inset-0 opacity-50" aria-hidden />
                     <div className="relative flex w-full justify-center">{s.card}</div>
                   </div>

@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import { ArrowRight, Minus, TrendingDown, TrendingUp, type LucideIcon } from "lucide-react";
 import type { Tone } from "./Chips";
 import type { Area } from "@/app/components/shell/nav";
+import { CountUp } from "./CountUp";
 
 type MetricCardProps = {
   label: string;
@@ -48,24 +49,37 @@ export const MetricCard = ({
   className,
 }: MetricCardProps) => {
   const TrendIcon = trend === "up" ? TrendingUp : trend === "down" ? TrendingDown : Minus;
+  // A name (e.g. "Top client") instead of a figure: smaller, wraps to two lines, never overflows
+  const isText = !/\d/.test(value);
   const body = (
     <>
       <div className="flex items-start justify-between gap-2">
-        <p className="text-[0.8rem] font-semibold text-muted-foreground">{label}</p>
+        <p className="min-w-0 pt-1 text-[0.8rem] leading-snug font-semibold text-muted-foreground">{label}</p>
         <span
           className={cn(
-            "grid size-8 place-items-center rounded-lg transition-transform duration-200 group-hover/metric:-rotate-6 group-hover/metric:scale-105",
+            "grid size-8 shrink-0 place-items-center rounded-lg transition-transform duration-200 group-hover/metric:-rotate-6 group-hover/metric:scale-105",
             area ? "bg-area-chip text-area-ink" : iconTones[tone],
           )}
         >
           <Icon className="size-4" aria-hidden />
         </span>
       </div>
-      <div className="tabular mt-1 text-[1.6rem] leading-tight font-semibold tracking-tight text-heading">{value}</div>
+      {isText ? (
+        <div
+          className="mt-1.5 line-clamp-2 text-base leading-snug font-semibold tracking-tight break-words text-heading @[11rem]:text-lg"
+          title={value}
+        >
+          {value}
+        </div>
+      ) : (
+        <div className="tabular mt-1 truncate text-[1.35rem] leading-tight font-semibold tracking-tight text-heading @[11rem]:text-[1.6rem]">
+          <CountUp value={value} />
+        </div>
+      )}
       {delta && (
-        <div className={cn("mt-1 flex items-center gap-1 text-xs", sentimentText[sentiment])}>
-          <TrendIcon className="size-3.5" aria-hidden />
-          <span>{delta}</span>
+        <div className={cn("mt-1 flex min-w-0 items-start gap-1 text-xs leading-snug", sentimentText[sentiment])}>
+          <TrendIcon className="mt-px size-3.5 shrink-0" aria-hidden />
+          <span className="min-w-0 break-words">{delta}</span>
         </div>
       )}
       {href && (
@@ -78,7 +92,7 @@ export const MetricCard = ({
   );
 
   const classes = cn(
-    "group/metric relative block min-w-0 overflow-hidden rounded-xl px-4 py-3.5 font-num transition-[transform,box-shadow] duration-200 ease-out",
+    "group/metric @container relative block min-w-0 overflow-hidden rounded-xl px-4 py-3.5 font-num transition-[transform,box-shadow] duration-200 ease-out",
     variant === "glass" ? "glass" : "surface",
     // A faint wash of the area colour from the icon corner
     area && "bg-[radial-gradient(14rem_7rem_at_100%_0%,color-mix(in_oklab,var(--area)_11%,transparent),transparent_70%)]",

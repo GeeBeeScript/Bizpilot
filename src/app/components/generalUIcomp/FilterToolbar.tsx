@@ -64,9 +64,10 @@ export const FilterToolbar = ({
 
   return (
     <div className={cn("space-y-2", className)}>
+      {/* Phones: search + view switcher on one row, filters below as a single row that scrolls sideways */}
       <div className="glass flex flex-wrap items-center gap-1.5 rounded-xl p-1.5">
         {onSearchChange && (
-          <label className="flex h-8 min-w-48 flex-1 items-center gap-2 rounded-md bg-card/70 px-2.5 ring-1 ring-border focus-within:ring-2 focus-within:ring-ring/40 md:max-w-72">
+          <label className="flex h-9 min-w-0 flex-1 basis-40 sm:h-8 sm:min-w-48 sm:basis-auto items-center gap-2 rounded-md bg-card/70 px-2.5 ring-1 ring-border focus-within:ring-2 focus-within:ring-ring/40 md:max-w-72">
             <Search className="size-4 text-muted-foreground" aria-hidden />
             <input
               value={search}
@@ -86,7 +87,7 @@ export const FilterToolbar = ({
             )}
           </label>
         )}
-        <div className="flex flex-wrap items-center gap-1">
+        <div className="flex items-center gap-1 max-sm:order-last max-sm:-mx-1.5 max-sm:w-[calc(100%+0.75rem)] max-sm:overflow-x-auto max-sm:px-1.5 max-sm:scrollbar-none sm:flex-wrap">
           {filters.map((f) => {
             const count = values[f.id]?.length ?? 0;
             return (
@@ -97,7 +98,7 @@ export const FilterToolbar = ({
                       variant="ghost"
                       size="sm"
                       className={cn(
-                        "h-8 text-xs text-muted-foreground",
+                        "h-8 shrink-0 text-xs text-muted-foreground max-sm:bg-card/60 max-sm:ring-1 max-sm:ring-border",
                         count > 0 &&
                           "bg-primary/10 text-primary hover:bg-primary/15",
                       )}
@@ -131,7 +132,7 @@ export const FilterToolbar = ({
           })}
         </div>
         {right && (
-          <div className="ml-auto flex items-center gap-1">{right}</div>
+          <div className="ml-auto flex shrink-0 items-center gap-1">{right}</div>
         )}
       </div>
 

@@ -178,20 +178,23 @@ const NotificationsPageComp = ({
                         {m.label} · {n.context} · {timeAgo(n.timestamp)}
                       </span>
                     </button>
-                    <div className="flex items-center gap-1">
+                    {/* Phones: the dot sits on the right and the action is an icon, so the text gets the width */}
+                    <div className="flex shrink-0 items-center gap-1 max-sm:flex-col max-sm:items-end max-sm:gap-1.5">
                       {!n.read && (
                         <span
-                          className="size-2 rounded-full bg-primary"
+                          className="size-2 rounded-full bg-primary max-sm:mr-2.5"
                           aria-label="Unread"
                         />
                       )}
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="text-xs opacity-0 group-hover/n:opacity-100 focus-visible:opacity-100 max-lg:opacity-100"
+                        className="text-xs opacity-0 group-hover/n:opacity-100 focus-visible:opacity-100 max-lg:opacity-100 max-sm:size-8 max-sm:p-0"
                         onClick={() => setRead(n.id, !n.read)}
+                        aria-label={n.read ? "Mark unread" : "Mark read"}
                       >
-                        <Check /> {n.read ? "Mark unread" : "Mark read"}
+                        <Check />{" "}
+                        <span className="max-sm:hidden">{n.read ? "Mark unread" : "Mark read"}</span>
                       </Button>
                     </div>
                   </motion.li>

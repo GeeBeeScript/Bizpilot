@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowRight, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CompanionOrb } from "@/app/components/marketing/Companion";
@@ -12,8 +13,20 @@ import { CompanionOrb } from "@/app/components/marketing/Companion";
  */
 const DemoBadge = () => {
   const [open, setOpen] = useState(true);
+  // The AI page has its own composer at the bottom on phones; don't sit on top of it
+  const onAI = usePathname().endsWith("/u/ai");
+
+  // Phones: shrink to the companion on the first scroll so the pill doesn't sit on top of content
+  useEffect(() => {
+    if (!open || !window.matchMedia("(max-width: 767px)").matches) return;
+    const main = document.getElementById("content");
+    if (!main) return;
+    const collapse = () => main.scrollTop > 80 && setOpen(false);
+    main.addEventListener("scroll", collapse, { passive: true });
+    return () => main.removeEventListener("scroll", collapse);
+  }, [open]);
   return (
-    <div className="mk-art pointer-events-none fixed right-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 md:right-5 md:bottom-5">
+    <div className={cn("mk-art pointer-events-none fixed right-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 md:right-5 md:bottom-5 keyboard:hidden", onAI && "max-md:hidden")}>
       {open ? (
         <div className="glass-strong elev-3 pointer-events-auto flex items-center gap-2.5 rounded-full py-1.5 pr-1.5 pl-2 text-sm animate-in fade-in-0 slide-in-from-bottom-2 duration-300">
           <CompanionOrb size={26} className="shrink-0" />

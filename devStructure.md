@@ -229,14 +229,15 @@ Marketing (`.mk`) uses Poppins + Instrument Sans too, plus Fraunces (soft italic
 
 | Component | Responsibility |
 |---|---|
-| `AppShell` | Viewport-locked layout. Only `<main id="content">` scrolls; sidebar and top bar never move. Provides sidebar, breadcrumb and quick-create contexts; mounts `MobileNav` and `QuickCreateHost`. |
+| `AppShell` | Viewport-locked layout. Only `<main id="content">` scrolls; sidebar and top bar never move. Provides sidebar, breadcrumb and quick-create contexts; mounts `MobileNav`, `KeyboardInset` and `QuickCreateHost`. Height is `var(--app-h, 100dvh)`. |
+| `KeyboardInset` | While the phone keyboard is open, sets `--app-h` (visible height) and `data-keyboard` on `<html>`; the `keyboard:` Tailwind variant (globals.css) hides the bottom bar and demo pill and drops their padding |
 | `AppSidebar` | Logo, `OrgSwitcher`, grouped nav (`nav.ts`), profile footer. lg+: 16rem ↔ 4rem rail (persisted in `mg-sidebar` cookie, read server-side). md–lg: rail; expanding overlays content. <md: slide-out drawer. Tooltips + active indicator in rail mode. |
-| `TopBar` | Back/forward, breadcrumbs (`PageCrumbs` overrides), search trigger, New menu, notifications, help (+ shortcuts dialog), user menu. Absolutely positioned over the scroll area (`--topbar-h`). |
+| `TopBar` | Logo mark on phones (links home), back/forward, breadcrumbs (`PageCrumbs` overrides), search trigger, New menu, notifications, help (+ shortcuts dialog), user menu. Absolutely positioned over the scroll area (`--topbar-h`). |
 | `CommandSearch` | Ctrl/⌘ K. Grouped results (Clients, People, Projects, Tasks, Documents, Notes, Activity), keyboard navigation, recent searches, no-results state. |
 | `QuickCreate` | `QuickCreateMenu` (top bar) + `QuickCreateHost` (drawers). Open from anywhere: `useQuickCreate().openCreate("task", { projectId })`. |
 | `NotificationsPopover` | Unread badge, category filter, mark read / all, link to notification centre. |
 | `UserMenu` + `ThemeSwitcher` | Profile actions; Light / Dark / System. |
-| `MobileNav` | Bottom bar (Dashboard, Clients, Projects, AI, More). |
+| `MobileNav` | Bottom bar (Dashboard, Clients, Projects, AI, More); hidden while the keyboard is open. |
 | `nav.ts` | Single source of navigation items and groups for both variants (`navGroups`, `adminNavGroups`, `shellNav(variant)`). |
 | `context/shellContext` | `ShellVariantProvider` / `useShellNav()` — sidebar, top bar breadcrumbs and mobile nav read their nav from here. |
 | Area identities | `shell/nav.ts` `areaFor(pathname)` → `<main data-area>` in `AppShell`. `globals.css` defines `--area`, `--area-ink`, `--area-soft`, `--area-chip`, `--area-line` per area (Tailwind: `bg-area`, `text-area-ink`, `bg-area-soft`, `bg-area-chip`, `ring-area-line`). Projects blue, Clients purple, Tasks tangerine, Documents red, Automations green, AI gold, Reports indigo, Team teal; Dashboard/Billing/Settings stay brand. Put `data-area="…"` on any element to recolour it locally (quick-action tiles, KPI cards). Primary buttons stay brand blue. Utilities: `mg-hero`, `mg-stage-dots`, `mg-page-in`. |
@@ -249,16 +250,17 @@ Marketing (`.mk`) uses Poppins + Instrument Sans too, plus Fraunces (soft italic
 
 | Component | Purpose |
 |---|---|
-| `PageHeader`, `CountBadge`, `PageContainer` | Page hero (`variant="hero"` default: area-tinted `mg-hero` panel + eyebrow + clay scene on lg+; `"plain"` for a bare title row), count, standard padding/width |
+| `PageHeader`, `CountBadge`, `PageContainer` | Page hero (`variant="hero"` default: area-tinted `mg-hero` panel + eyebrow + clay scene on lg+; `"plain"` for a bare title row; phones drop the eyebrow and clamp the description to 2 lines), count, standard padding/width |
 | `AreaArt` | `useArea()`, `AreaEyebrow` (area icon + nav group pill), `AreaScene` (per-area clay objects for heroes) |
 | `SectionCard` | Module container (`solid` / `glass` / `ai` variants; icon sits on an area-tinted tile, description, link, actions, footer) |
-| `MetricCard` | KPI tile (value, delta, trend, tone, optional `area` colouring, optional drill-down) — no charts |
+| `MetricCard` | KPI tile (value, delta, trend, tone, optional `area` colouring, optional drill-down) — no charts. Figures count up via `CountUp`; text values (e.g. a client name) wrap to two lines |
+| `CountUp` | Counts the first number in a formatted string up from 0 when it scrolls into view; keeps prefix/suffix/decimals; respects reduced motion |
 | `Chips` | `Chip` + `HealthChip`, `PriorityChip`, `PriorityBars`, `TaskStatusChip`, `ProjectStatusChip`, `ClientStatusChip`, `DocumentStatusChip`, `ExternalBadge` |
 | `UserAvatar`, `AvatarStack`, `PersonLabel` | People. External collaborators get a gold ring + label. |
 | `ClientLogo` | Tinted initials tile per client tone |
 | `ProgressBar`, `UsageMeter` | Progress / consumed-vs-limit |
 | `DataTable` | Sortable, selectable, paginated table with hover actions, column visibility, responsive column hiding and a compact mobile list |
-| `FilterToolbar` + `applyFilters` | Glass filter bar in the page flow (not sticky) with animated active-filter chips; search is optional |
+| `FilterToolbar` + `applyFilters` | Glass filter bar in the page flow (not sticky) with animated active-filter chips; search is optional. Phones: search + view switcher (icon-only) on one row, filters as one sideways-scrolling row |
 | `FloatingBar`, `BulkActionBar` | Floating glass action pill (bulk actions, customize mode) |
 | `SidePanel`, `PanelSection`, `Field` | Right drawer with sticky header/footer (full-screen on mobile) and form layout |
 | `LoadingButton`, `useSubmit` | Width-preserving loading button; placeholder async submit |
@@ -302,7 +304,7 @@ Generic over item type. Live cross-column preview, muted source card, valid-colu
 |---|---|
 | `useAIConversation` | Message state: thinking → streaming → done / error / stopped; retry keeps the prompt; stop. With `live` it reads newline-delimited JSON from `/api/chat` (`text`, `tool`, `done`, `error`) and `getConversationId` creates the conversation on the first message; without it, `mockRespond` (demo). |
 | `AIMarkdown` | Renders live replies (markdown + GFM tables, no raw HTML) |
-| `AIChat` | Message stream, empty state with suggestions, composer (Enter / Shift+Enter, stop, attach, context chip) |
+| `AIChat` | Message stream, empty state with suggestions, composer (Enter / Shift+Enter, stop, attach, context chip). Empty state stays scrolled to the top; phones list suggestions as rows, answers use the full width, and `contextSlot` puts the context picker in the composer |
 | `AIBlocks` | Structured answers: paragraph, **Found in your data** (facts), **Recommended next step** (suggestions), status cards, table, proposed action. Inline `[n]` citations link to records. |
 | `ProposedActionCard` | Pending → Approved (executed) / Dismissed; Review opens an editable drawer. Nothing runs without approval. |
 | `AIQuickActions` | Contextual AI buttons with inline results (task panel, project overview) |
@@ -358,7 +360,7 @@ Generic over item type. Live cross-column preview, muted source card, valid-colu
 7. Status is never colour-only: chips carry text and/or an icon.
 8. Server pages must not pass functions/components to client components (e.g. pass `icon` only from client files).
 9. Accessibility: visible focus rings, labelled icon buttons, keyboard alternatives for drag, `aria-current` on nav, dialogs trap focus (base-ui).
-10. Small screens: modules size to their own width with container queries (`@container`), not the viewport. Rows wrap instead of overflowing (actions drop to their own line, right-aligned), flex children that hold truncated text need `min-w-0`, and secondary decoration (avatar stacks, hints) is hidden before primary text is truncated. Check 320, 375, 768 and 1024px.
+10. Small screens: modules size to their own width with container queries (`@container`), not the viewport. Rows wrap instead of overflowing (actions drop to their own line, right-aligned), flex children that hold truncated text need `min-w-0`, and secondary decoration (avatar stacks, hints) is hidden before primary text is truncated. Check 320, 375, 768 and 1024px. Boards snap column by column on phones/tablets (touch: press and hold to pick a card up).
 
 ---
 

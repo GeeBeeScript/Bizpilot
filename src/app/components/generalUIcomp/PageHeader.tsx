@@ -51,19 +51,24 @@ export const PageHeader = ({
     );
 
   return (
-    <section className={cn("mg-hero relative isolate overflow-hidden rounded-2xl px-5 py-5 sm:px-6 md:py-6", className)}>
+    // Phones: tighter panel, no eyebrow, two-line description, so content starts higher up
+    <section className={cn("mg-hero relative isolate overflow-hidden rounded-2xl px-4 py-4 sm:px-6 sm:py-5 md:py-6", className)}>
       {/* The clay scene sits in the background on the right; actions keep the far-right spot above it */}
       {scene && <AreaScene />}
-      <div className="relative z-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div className="min-w-0 space-y-2">
-          <AreaEyebrow label={eyebrow} />
+      <div className="relative z-10 flex flex-col gap-3 sm:gap-4 md:flex-row md:items-end md:justify-between">
+        <div className="min-w-0 space-y-1.5 sm:space-y-2">
+          <div className="max-sm:hidden">
+            <AreaEyebrow label={eyebrow} />
+          </div>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="font-heading text-[1.45rem] leading-tight font-semibold tracking-tight text-heading md:text-[1.7rem]">
               {title}
             </h1>
             {titleAddon}
           </div>
-          {description && <p className="max-w-2xl text-sm text-muted-foreground">{description}</p>}
+          {description && (
+            <p className="max-w-2xl text-[0.8rem] text-muted-foreground max-sm:line-clamp-2 sm:text-sm">{description}</p>
+          )}
           {children}
         </div>
         {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}

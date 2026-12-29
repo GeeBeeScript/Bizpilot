@@ -5,7 +5,7 @@ import {
   DndContext,
   DragOverlay,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
   TouchSensor,
   closestCorners,
   useDroppable,
@@ -77,7 +77,7 @@ const SortableCard = ({
       {...attributes}
       {...listeners}
       className={cn(
-        "relative touch-manipulation rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
+        "relative touch-manipulation rounded-lg outline-none select-none [-webkit-touch-callout:none] focus-visible:ring-2 focus-visible:ring-ring/60",
         // Source card becomes muted; its slot doubles as the insertion indicator
         isDragging &&
           "opacity-40 [&>*]:outline-2 [&>*]:outline-offset-2 [&>*]:outline-dashed [&>*]:outline-primary/50",
@@ -114,7 +114,7 @@ const Column = ({
       ref={setNodeRef}
       aria-label={`${column.label}, ${count} items`}
       className={cn(
-        "flex w-[17.5rem] shrink-0 flex-col rounded-xl bg-muted/45 ring-1 ring-border/60 backdrop-blur-sm transition-all duration-200 dark:bg-card/40",
+        "flex w-[17.5rem] shrink-0 snap-start flex-col rounded-xl max-sm:w-[78vw] bg-muted/45 ring-1 ring-border/60 backdrop-blur-sm transition-all duration-200 dark:bg-card/40",
         dragActive && !isSource && !invalid && "bg-primary/5 ring-primary/25",
         isOver && !invalid && "bg-primary/10 ring-2 ring-primary/50",
         invalid && "bg-danger/4 opacity-60 ring-danger/30",
@@ -186,10 +186,12 @@ export function KanbanBoard<T>({
   // Stable id keeps dnd-kit's aria-describedby identical on server and client
   const dndId = useId();
 
+  // Mouse and touch are separate sensors so a finger swipe scrolls the board instead of
+  // grabbing a card: on touch, press and hold briefly to pick a card up, then drag.
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
     useSensor(TouchSensor, {
-      activationConstraint: { delay: 180, tolerance: 6 },
+      activationConstraint: { delay: 160, tolerance: 8 },
     }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
@@ -210,6 +212,8 @@ export function KanbanBoard<T>({
   const onDragStart = ({ active }: DragStartEvent) => {
     snapshot.current = items;
     setActiveId(String(active.id));
+    // A short buzz on phones that support it confirms the card was picked up
+    navigator.vibrate?.(8);
     const it = byId(active.id);
     setSourceCol(it ? getColumn(it) : null);
   };
@@ -293,6 +297,8 @@ export function KanbanBoard<T>({
       id={dndId}
       sensors={sensors}
       collisionDetection={closestCorners}
+      // Gentler edge scrolling than the default, so a finger near the edge can stop on the next column
+      autoScroll={{ acceleration: 6, threshold: { x: 0.18, y: 0.15 } }}
       onDragStart={onDragStart}
       onDragOver={onDragOver}
       onDragEnd={onDragEnd}
@@ -317,7 +323,11 @@ export function KanbanBoard<T>({
       }}
     >
       <div
-        className="flex gap-3 overflow-x-auto pb-3 scrollbar-thin"
+        className={cn(
+          "flex gap-3 overflow-x-auto overscroll-x-contain scroll-px-px pb-3 scrollbar-thin",
+          // Phones/tablets: columns snap into place when swiping; off while dragging so edge auto-scroll is smooth
+          !activeId && "max-lg:snap-x max-lg:snap-mandatory",
+        )}
         role="group"
         aria-label="Board"
       >
@@ -363,7 +373,7 @@ export function KanbanBoard<T>({
         dropAnimation={{ duration: 200, easing: "cubic-bezier(0.22,1,0.36,1)" }}
       >
         {active ? (
-          <div className="rotate-2 cursor-grabbing">
+          <div className="rotate-2 scale-[1.03] cursor-grabbing rounded-lg shadow-xl">
             {renderCard(active, { overlay: true })}
           </div>
         ) : null}

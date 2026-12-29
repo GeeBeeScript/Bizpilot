@@ -38,6 +38,7 @@ import { NotificationsPopover } from "./NotificationsPopover";
 import { QuickCreateMenu } from "./QuickCreate";
 import { UserMenu } from "./UserMenu";
 import { useViewer } from "@/context/viewerContext";
+import LogoMark from "@/app/components/elements/LogoMark";
 
 const titleCase = (s: string) =>
   s.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -116,7 +117,7 @@ const TopBar = () => {
   const { isOpen, toggleIsOpen, setMobileOpen } = useSidebar();
   const [searchOpen, setSearchOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
-  const { variant } = useShellNav();
+  const { variant, items } = useShellNav();
   const { user: currentUser } = useViewer()
 
   return (
@@ -130,6 +131,14 @@ const TopBar = () => {
       >
         <Menu className="size-5" />
       </Button>
+      {/* Brand mark on phones, where the sidebar (and its logo) is hidden */}
+      <Link
+        href={items[0]?.href ?? "/u/dashboard"}
+        className="-ml-1 shrink-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/50 md:hidden"
+        aria-label="Managely home"
+      >
+        <LogoMark size={26} />
+      </Link>
       {!isOpen && (
         <Button
           variant="ghost"

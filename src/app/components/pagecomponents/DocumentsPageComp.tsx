@@ -325,10 +325,10 @@ const DocumentsPageComp = ({
             >
               <SegmentedList aria-label="View">
                 <SegmentedTrigger value="list">
-                  <List /> List
+                  <List /> <span className="max-sm:sr-only">List</span>
                 </SegmentedTrigger>
                 <SegmentedTrigger value="grid">
-                  <LayoutGrid /> Grid
+                  <LayoutGrid /> <span className="max-sm:sr-only">Grid</span>
                 </SegmentedTrigger>
               </SegmentedList>
             </Tabs>
