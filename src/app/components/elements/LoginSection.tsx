@@ -12,6 +12,10 @@ import { notify } from "@/lib/notify";
 import { googleSignIn, startEmailPasswordLogin } from "@/actions/auth-actions";
 import { PasswordStrength } from "./PasswordStrength";
 
+/** A server action that calls redirect() rejects with this digest; let Next handle the navigation */
+const isRedirect = (e: unknown) =>
+  typeof (e as { digest?: unknown })?.digest === "string" && (e as { digest: string }).digest.startsWith("NEXT_REDIRECT");
+
 const emailOk = (v: string) => /^\S+@\S+\.\S+$/.test(v);
 
 const LoginSection = () => {
@@ -65,11 +69,17 @@ const LoginSection = () => {
     // );
   };
 
+  // On success the action redirects to the code page, so the spinner stays until it loads.
+  // Any returned error (or a crash) is shown and the button is usable again.
   const loginHandler = async (formData: FormData) => {
-    console.log("loginhi")
-    const login = await startEmailPasswordLogin(formData)
-    console.log("login -", login)
-    setLoading(prevState => !prevState)
+    const res = await startEmailPasswordLogin(formData).catch((e) => {
+      if (isRedirect(e)) throw e;
+      return { error: "Something went wrong. Please try again." };
+    });
+    if (res?.error) {
+      notify.error(res.error);
+      setLoading(false);
+    }
   }
 
   const onGoogleAuth = async () => {

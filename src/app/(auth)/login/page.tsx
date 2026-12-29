@@ -5,8 +5,9 @@ import React from "react";
 import { auth } from "../../../../auth";
 import { redirect } from "next/navigation";
 import { checkCookies } from "@/actions/auth-actions";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = { title: "Sign in" };
+export const metadata = pageMeta({ title: "Sign in", description: "Sign in to your Managely workspace.", path: "/login" });
 
 const LoginPage = async () => {
   const session = await auth();

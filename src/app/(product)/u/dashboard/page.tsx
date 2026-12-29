@@ -1,21 +1,21 @@
 import DashboardPageComp, {
   type DemoState,
 } from "@/app/components/pagecomponents/DashboardPageComp";
-import { documents } from "@/lib/mock/workspace";
 import { kpis } from "@/lib/mock/activity";
 import { getDashboard } from "@/server/dal/dashboard";
+import { listDocuments } from "@/server/dal/document";
 import React from "react";
 
 export const metadata = { title: "Dashboard" };
 
 const DashboardPage = async ({ searchParams }: PageProps<"/u/dashboard">) => {
   const { state } = await searchParams;
-  const dashboard = await getDashboard();
+  const [dashboard, documents] = await Promise.all([getDashboard(), listDocuments()]);
   const data = {
     ...dashboard,
     // C5: the AI business brief
     brief: null,
-    // C3: real documents
+    // The org's newest documents (listDocuments is ordered by addedAt, newest first)
     documents: documents.slice(0, 5),
   };
   // ?state=empty previews a brand-new workspace

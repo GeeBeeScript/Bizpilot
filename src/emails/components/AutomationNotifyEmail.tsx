@@ -1,5 +1,5 @@
-import { Button, Column, Heading, Row, Section, Text } from "react-email";
-import { EmailLayout } from "./EmailLayout";
+import { Section, Text } from "react-email";
+import { EmailButton, EmailDetail as Detail, EmailLayout } from "./EmailLayout";
 
 interface AutomationNotifyEmailProps {
   /** The email subject, set in the automation */
@@ -17,16 +17,6 @@ interface AutomationNotifyEmailProps {
   url?: string;
 }
 
-const Detail = ({ label, value }: { label: string; value: string }) => (
-  <Row className="mb-2">
-    <Column className="w-[110px] align-top">
-      <Text className="m-0 text-[13px] leading-[20px] text-slate">{label}</Text>
-    </Column>
-    <Column className="align-top">
-      <Text className="m-0 text-[13px] font-semibold leading-[20px] text-ink">{value}</Text>
-    </Column>
-  </Row>
-);
 
 /** Sent by the "Notify user" automation action */
 export const AutomationNotifyEmail = ({ payload }: { payload: AutomationNotifyEmailProps }) => {
@@ -37,14 +27,10 @@ export const AutomationNotifyEmail = ({ payload }: { payload: AutomationNotifyEm
     <EmailLayout
       preview={`${subject} · ${recordLabel}`}
       footer={`You're receiving this because the "${automationName}" automation in ${orgName} on Managely notifies you.`}
+      eyebrow={`Automation · ${automationName}`}
+      title={subject}
     >
-      <Text className="m-0 text-[12px] font-semibold uppercase tracking-[1.2px] text-primary-blue">
-        Automation · {automationName}
-      </Text>
-      <Heading as="h1" className="mb-0 mt-2 font-heading text-[22px] font-semibold leading-[30px] text-midnight-navy">
-        {subject}
-      </Heading>
-      <Text className="mb-0 mt-3 text-[15px] leading-[24px] text-ink">
+      <Text className="m-0 text-[15px] leading-[24px] text-ink">
         Hi {firstName}, an automation in <strong>{orgName}</strong> ran and asked us to let you know.
       </Text>
 
@@ -59,16 +45,7 @@ export const AutomationNotifyEmail = ({ payload }: { payload: AutomationNotifyEm
         <Detail label="Record" value={recordLabel} />
       </Section>
 
-      {url && (
-        <Section className="mt-8">
-          <Button
-            href={url}
-            className="box-border rounded-[8px] bg-primary-blue px-6 py-3 text-center text-[15px] font-semibold text-white no-underline"
-          >
-            View automation
-          </Button>
-        </Section>
-      )}
+      {url && <EmailButton href={url}>View automation</EmailButton>}
     </EmailLayout>
   );
 };
@@ -82,7 +59,7 @@ AutomationNotifyEmail.PreviewProps = {
     automationName: "Urgent task follow-up",
     triggerLabel: "When a task is completed",
     recordLabel: "CP-14 · Wire the claims flow to the Harborview API",
-    url: "https://managely.app/u/automations/urgent-follow-up",
+    url: "https://managely.online/u/automations/urgent-follow-up",
   },
 };
 

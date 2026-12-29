@@ -93,7 +93,7 @@ src/
 ├── app/
 │   ├── globals.css              Design tokens, themes, glass/canvas utilities, keyframes
 │   ├── layout.tsx               Fonts + <AppProviders>; site metadata (metadataBase from APP_URL, Open Graph, X card)
-│   ├── opengraph-image.tsx      Link-preview image (1200×630, built at build time; fonts from /assets/fonts)
+│   ├── opengraph-image.tsx      Link-preview image (1200×630, built at build time; fonts from /assets/fonts). Public pages set their own preview title/description/URL with `pageMeta()` (lib/seo.ts), which re-adds this image
 │   ├── apple-icon.tsx           180px PNG app icon for iOS / iMessage previews
 │   ├── icon.svg                 Favicon (Managely mark)
 │   ├── ui/fonts.ts              next/font declarations
@@ -235,7 +235,7 @@ Marketing (`.mk`) uses Poppins + Instrument Sans too, plus Fraunces (soft italic
 | `TopBar` | Logo mark on phones (links home), back/forward, breadcrumbs (`PageCrumbs` overrides), search trigger, New menu, notifications, help (+ shortcuts dialog), user menu. Absolutely positioned over the scroll area (`--topbar-h`). |
 | `CommandSearch` | Ctrl/⌘ K. Grouped results (Clients, People, Projects, Tasks, Documents, Notes, Activity), keyboard navigation, recent searches, no-results state. |
 | `QuickCreate` | `QuickCreateMenu` (top bar) + `QuickCreateHost` (drawers). Open from anywhere: `useQuickCreate().openCreate("task", { projectId })`. |
-| `NotificationsPopover` | Unread badge, category filter, mark read / all, link to notification centre. |
+| `NotificationsPopover` | Unread badge, category filter, mark read / all, link to notification centre. Sample notifications only under /demo; real workspaces start empty until notifications are built. |
 | `UserMenu` + `ThemeSwitcher` | Profile actions; Light / Dark / System. |
 | `MobileNav` | Bottom bar (Dashboard, Clients, Projects, AI, More); hidden while the keyboard is open. |
 | `nav.ts` | Single source of navigation items and groups for both variants (`navGroups`, `adminNavGroups`, `shellNav(variant)`). |
@@ -328,7 +328,7 @@ Generic over item type. Live cross-column preview, muted source card, valid-colu
 `TeamPageComp` (KPIs, workload meter, role changes with undo, member drawer: projects, work, activity, permissions). `BillingPageComp` (plan card, plan switcher monthly/annual, cancel/resume with confirmation, usage meters with explanations — no charts, invoices). `SettingsPageComp` + `SettingsSections` (organization + appearance previews, profile, permission matrix, password/2FA/sessions/security events, notification matrix + digest, AI preferences/usage/knowledge, integrations connect/reconnect/disconnect, export/import/retention/danger zone with type-to-confirm). `NotificationsPageComp` (category tabs with unread counts, unread-only, mark read/unread, mark all with undo).
 
 ### Create flows (`elements/create`)
-`ClientFormDrawer` (also edit), `ProjectFormDrawer` (team, client collaboration + permissions), `TaskFormDrawer`, `UploadDocumentDrawer` (`UploadDropzone` + `UploadQueue` with processing stages), `InviteMemberDrawer` (role + permission summary). Inline validation on blur/submit.
+`ClientFormDrawer` (also edit), `ProjectFormDrawer` (team, client collaboration + permissions), `TaskFormDrawer`, `UploadDocumentDrawer` (`UploadDropzone` + `UploadQueue` with processing stages; accepts pre-picked `files`, e.g. from the AI chat's paperclip, which upload once a project is chosen), `InviteMemberDrawer` (role + permission summary). Inline validation on blur/submit.
 
 ---
 
@@ -374,3 +374,7 @@ Generic over item type. Live cross-column preview, muted source card, valid-colu
 | Public site, Pricing, Auth additions (verify, reset), Onboarding, Client portal, Platform admin | Done |
 
 Checks: `npx tsc --noEmit`, `npm run lint` (remaining warnings/errors are in pre-existing auth files and shadcn's `carousel.tsx`).
+
+## Emails (src/emails/components)
+
+`EmailLayout` is the shared frame: hosted PNG logo (`public/brand/managely-email-logo.png`, since email clients block SVG), white card with a tinted hero band (eyebrow pill + title, `tone` blue or gold), body, footer. Helpers: `EmailButton`, `EmailDetail`. Poppins headings load from `/fonts/Poppins-SemiBold.ttf` where clients allow web fonts. Emails: `OtpEmail` (digits in separate boxes), `InviteEmail`, `TaskAssignmentEmail`, `AutomationNotifyEmail`. Image and link URLs come from `APP_URL`.

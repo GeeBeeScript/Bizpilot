@@ -12,6 +12,10 @@ import { notify } from "@/lib/notify";
 import { PasswordStrength } from "./PasswordStrength";
 import { googleSignIn, startEmailPasswordSignup } from "@/actions/auth-actions";
 
+/** A server action that calls redirect() rejects with this digest; let Next handle the navigation */
+const isRedirect = (e: unknown) =>
+  typeof (e as { digest?: unknown })?.digest === "string" && (e as { digest: string }).digest.startsWith("NEXT_REDIRECT");
+
 const emailOk = (v: string) => /^\S+@\S+\.\S+$/.test(v);
 
 const SignupSection = () => {
@@ -53,11 +57,16 @@ const SignupSection = () => {
     // setTimeout(() => router.push(`/signup/verifytoken?email=${encodeURIComponent(values.email)}`), 700);
   };
 
+  // Same pattern as login: success redirects to the code page; errors are shown and the button resets
   const signupHandler = async (formData: FormData) => {
-    console.log('hi')
-    console.log([...formData])
-    const signup = await startEmailPasswordSignup(formData)
-    console.log(signup)
+    const res = await startEmailPasswordSignup(formData).catch((e) => {
+      if (isRedirect(e)) throw e;
+      return { error: "Something went wrong. Please try again." };
+    });
+    if (res?.error) {
+      notify.error(res.error);
+      setLoading(false);
+    }
   }
 
   const field = "flex min-w-0 items-center gap-2 px-2 border border-ring rounded-md transition-colors focus-within:ring-2 focus-within:ring-ring/30";

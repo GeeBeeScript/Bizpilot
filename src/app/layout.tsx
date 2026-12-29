@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_DESCRIPTION } from "@/lib/seo";
 import "./globals.css";
 import { poppins, instrumentSans, geistMono, fraunces, spaceMono } from "./ui/fonts";
 import AppProviders from "@/app/components/providers/AppProviders";
@@ -9,8 +10,7 @@ const siteUrl = () => {
   return new URL(/^https?:\/\//.test(raw) ? raw : `${raw.startsWith("localhost") ? "http" : "https"}://${raw}`);
 };
 
-const description =
-  "Clients, projects, documents and automations in one workspace, with an AI assistant that answers from your own records and asks before it acts.";
+const description = SITE_DESCRIPTION;
 
 export const metadata: Metadata = {
   // Absolute base for link-preview URLs (og:image, og:url); APP_URL is the live domain in production
@@ -22,7 +22,6 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Managely",
     locale: "en_US",
-    url: "/",
     title: "Managely · The client workspace built for AI",
     description,
   },

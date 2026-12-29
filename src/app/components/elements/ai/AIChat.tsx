@@ -27,6 +27,8 @@ import { CompanionOrb } from "@/app/components/marketing/Companion";
 import { Sparkle } from "@/app/components/marketing/Shapes";
 import { AIBlocks, CitationList } from "./AIBlocks";
 import { AIMarkdown } from "./AIMarkdown";
+import { useQuickCreate } from "@/context/quickCreateContext";
+import { ALLOWED_DOCUMENT_TYPES } from "@/lib/upload-validation";
 
 export const ContextIndicator = ({
   scope,
@@ -238,6 +240,16 @@ export const AIChat = ({
   const [input, setInput] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
   const textarea = useRef<HTMLTextAreaElement>(null);
+  // Attach: the paperclip opens the device file picker; picked files go to the upload drawer
+  // (straight into the project when the chat is about one), and the AI can use them once indexed
+  const filePicker = useRef<HTMLInputElement>(null);
+  const { openCreate } = useQuickCreate();
+  const attach = (list: FileList | null) => {
+    const files = Array.from(list ?? []);
+    if (filePicker.current) filePicker.current.value = "";
+    if (!files.length) return;
+    openCreate("document", { files, projectId: scope.kind === "project" ? scope.id : undefined });
+  };
 
   // Follow the conversation; the empty state stays at the top so the greeting is seen first
   useEffect(() => {
@@ -398,10 +410,20 @@ export const AIChat = ({
                 size="icon-sm"
                 className="text-muted-foreground"
                 aria-label="Attach file"
-                onClick={() => notify.info("Attach a document for context")}
+                onClick={() => filePicker.current?.click()}
               >
                 <Paperclip />
               </Button>
+              <input
+                ref={filePicker}
+                type="file"
+                multiple
+                accept={ALLOWED_DOCUMENT_TYPES.join(",")}
+                className="sr-only"
+                tabIndex={-1}
+                aria-hidden
+                onChange={(e) => attach(e.target.files)}
+              />
               {contextSlot && <div className="min-w-0 md:hidden">{contextSlot}</div>}
               <ContextIndicator scope={scope} className={cn("max-sm:hidden", contextSlot && "max-md:hidden")} />
               <span className="flex-1" />

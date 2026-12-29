@@ -1,5 +1,5 @@
-import { Button, Column, Heading, Row, Section, Text } from "react-email";
-import { EmailLayout } from "./EmailLayout";
+import { Section, Text } from "react-email";
+import { EmailButton, EmailDetail as Detail, EmailLayout } from "./EmailLayout";
 
 interface TaskAssignmentEmailProps {
   taskTitle: string;
@@ -23,16 +23,6 @@ interface TaskAssignmentEmailProps {
 const formatDate = (iso: string) =>
   new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(iso));
 
-const Detail = ({ label, value }: { label: string; value: string }) => (
-  <Row className="mb-2">
-    <Column className="w-[110px] align-top">
-      <Text className="m-0 text-[13px] leading-[20px] text-slate">{label}</Text>
-    </Column>
-    <Column className="align-top">
-      <Text className="m-0 text-[13px] font-semibold leading-[20px] text-ink">{value}</Text>
-    </Column>
-  </Row>
-);
 
 export const TaskAssignmentEmail = ({ payload }: { payload: TaskAssignmentEmailProps }) => {
   const { taskTitle, orgName, assigneeName, taskDescription, taskProjectName, startDate, assignerName, taskKey, dueDate, url } = payload;
@@ -43,14 +33,10 @@ export const TaskAssignmentEmail = ({ payload }: { payload: TaskAssignmentEmailP
     <EmailLayout
       preview={`${by} ${taskKey ? `${taskKey}: ` : ""}${taskTitle}`}
       footer={`You're receiving this because you're a member of ${orgName} on Managely and a task was assigned to you.`}
+      eyebrow={`New assignment · ${taskProjectName}`}
+      title={taskTitle}
     >
-      <Text className="m-0 text-[12px] font-semibold uppercase tracking-[1.2px] text-primary-blue">
-        New assignment · {taskProjectName}
-      </Text>
-      <Heading as="h1" className="mb-0 mt-2 font-heading text-[22px] font-semibold leading-[30px] text-midnight-navy">
-        {taskTitle}
-      </Heading>
-      <Text className="mb-0 mt-3 text-[15px] leading-[24px] text-ink">
+      <Text className="m-0 text-[15px] leading-[24px] text-ink">
         Hi {firstName}, {assignerName ? <><strong>{assignerName}</strong> assigned you</> : "you've been assigned"} a task in{" "}
         <strong>{orgName}</strong>.
       </Text>
@@ -68,16 +54,7 @@ export const TaskAssignmentEmail = ({ payload }: { payload: TaskAssignmentEmailP
         {dueDate && <Detail label="Due" value={formatDate(dueDate)} />}
       </Section>
 
-      {url && (
-        <Section className="mt-8">
-          <Button
-            href={url}
-            className="box-border rounded-[8px] bg-primary-blue px-6 py-3 text-center text-[15px] font-semibold text-white no-underline"
-          >
-            Open task
-          </Button>
-        </Section>
-      )}
+      {url && <EmailButton href={url}>Open task</EmailButton>}
     </EmailLayout>
   );
 };
@@ -93,7 +70,7 @@ TaskAssignmentEmail.PreviewProps = {
     taskProjectName: "Customer Portal",
     startDate: new Date().toISOString(),
     dueDate: new Date(Date.now() + 5 * 864e5).toISOString(),
-    url: "https://managely.app/u/projects/customer-portal?tab=tasks",
+    url: "https://managely.online/u/projects/customer-portal?tab=tasks",
   },
 };
 

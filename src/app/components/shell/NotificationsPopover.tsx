@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "@/app/components/shell/AppLink";
-import { useRouter } from "@/app/components/shell/AppLink";
+import { useProductBase, useRouter } from "@/app/components/shell/AppLink";
 import { AnimatePresence, motion } from "motion/react";
 import {
   AtSign,
@@ -49,7 +49,9 @@ const filters: { id: "all" | NotificationCategory; label: string }[] = [
 /** Notification dropdown (§4.2, §24) */
 export const NotificationsPopover = () => {
   const router = useRouter();
-  const [items, setItems] = useState<NotificationItem[]>(initial);
+  // Sample notifications only inside the demo; real workspaces have none until notifications are built
+  const demo = useProductBase() !== "";
+  const [items, setItems] = useState<NotificationItem[]>(demo ? initial : []);
   const [filter, setFilter] = useState<"all" | NotificationCategory>("all");
   const unread = items.filter((n) => !n.read).length;
   const shown = items.filter((n) => filter === "all" || n.category === filter);

@@ -2,8 +2,13 @@ import AuthNavigation from "@/app/components/elements/AuthNav";
 import AuthBackdrop, { AuthCardFrame } from "@/app/components/marketing/AuthBackdrop";
 import SignupSection from "@/app/components/elements/SignupSection";
 import React, { Suspense } from "react";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = { title: "Sign up" };
+export const metadata = pageMeta({
+  title: "Sign up",
+  description: "Create your Managely workspace. Start a 14-day free trial, no card required.",
+  path: "/signup",
+});
 
 const SignupPage = () => {
   return (

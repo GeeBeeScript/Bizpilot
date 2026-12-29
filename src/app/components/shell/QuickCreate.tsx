@@ -114,6 +114,7 @@ export const QuickCreateHost = () => {
         onOpenChange={onOpenChange}
         clientId={payload.clientId}
         projectId={payload.projectId}
+        files={payload.files}
       />
       <InviteMemberDrawer
         key={`i-${key}`}

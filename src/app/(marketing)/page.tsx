@@ -1,8 +1,7 @@
 import { HomePage } from "@/app/components/marketing/HomeSections";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = {
-  title: { absolute: "Managely · The client workspace built for AI" },
-};
+export const metadata = pageMeta({ title: "Managely · The client workspace built for AI", absoluteTitle: true, path: "/" });
 
 const Page = () => <HomePage />;
 

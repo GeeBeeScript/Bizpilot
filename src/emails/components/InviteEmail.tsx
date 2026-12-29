@@ -1,5 +1,5 @@
-import { Button, Heading, Hr, Link, Section, Text } from "react-email";
-import { EmailLayout } from "./EmailLayout";
+import { Hr, Link, Section, Text } from "react-email";
+import { EmailButton, EmailLayout } from "./EmailLayout";
 
 interface InviteEmailProps {
   orgName: string;
@@ -30,14 +30,11 @@ export const InviteEmail = ({ payload }: { payload: InviteEmailProps }) => {
     <EmailLayout
       preview={`${inviterName} invited you to join ${orgName} on Managely`}
       footer={`This invitation was sent to you by ${inviterName} at ${orgName}. If you weren't expecting it, you can ignore this email. Nothing happens until you accept.`}
+      eyebrow="Workspace invitation"
+      title={<>Join {orgName} on Managely</>}
+      tone="gold"
     >
-      <Text className="m-0 text-[12px] font-semibold uppercase tracking-[1.2px] text-primary-blue">
-        Workspace invitation
-      </Text>
-      <Heading as="h1" className="mb-0 mt-2 font-heading text-[22px] font-semibold leading-[30px] text-midnight-navy">
-        Join {orgName} on Managely
-      </Heading>
-      <Text className="mb-0 mt-3 text-[15px] leading-[24px] text-ink">
+      <Text className="m-0 text-[15px] leading-[24px] text-ink">
         <strong>{inviterName}</strong> has invited you to collaborate in the <strong>{orgName}</strong> workspace as {article}{" "}
         <strong>{r.label}</strong>.
       </Text>
@@ -54,14 +51,7 @@ export const InviteEmail = ({ payload }: { payload: InviteEmailProps }) => {
         {r.desc && <Text className="mb-0 mt-1 text-[13px] leading-[20px] text-slate">{r.desc}</Text>}
       </Section>
 
-      <Section className="mt-8">
-        <Button
-          href={url}
-          className="box-border rounded-[8px] bg-primary-blue px-6 py-3 text-center text-[15px] font-semibold text-white no-underline"
-        >
-          Accept invitation
-        </Button>
-      </Section>
+      <EmailButton href={url}>Accept invitation</EmailButton>
       <Text className="mb-0 mt-4 text-[13px] leading-[20px] text-slate">
         This invitation expires on <strong className="text-ink">{formatDate(expiresAt)}</strong> and works only for this email address.
       </Text>
@@ -83,7 +73,7 @@ InviteEmail.PreviewProps = {
     inviterName: "Priya Nair",
     role: "manager",
     message: "Excited to have you on the Harborview account. Your first project is ready for you.",
-    url: "https://managely.app/invite/sample-token",
+    url: "https://managely.online/invite/sample-token",
     expiresAt: new Date(Date.now() + 7 * 864e5).toISOString(),
   },
 };

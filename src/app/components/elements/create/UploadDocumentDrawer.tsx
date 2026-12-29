@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   NativeSelect,
   NativeSelectOption,
@@ -24,6 +24,8 @@ type Props = {
   onOpenChange: (o: boolean) => void;
   clientId?: string;
   projectId?: string;
+  /** Files picked before the drawer opened; they upload as soon as a project is chosen */
+  files?: File[];
 };
 
 /** Upload workflow drawer (§17.2). Files go to the chosen project; its client is implied. */
@@ -31,6 +33,7 @@ export const UploadDocumentDrawer = ({
   open,
   onOpenChange,
   projectId,
+  files,
 }: Props) => {
   const { projects } = useOrgOptions();
   const [project, setProject] = useState(projectId ?? "");
@@ -41,6 +44,23 @@ export const UploadDocumentDrawer = ({
   );
   const { items, add, cancel, retry } = useUploadQueue(target);
   const busy = items.some((i) => i.failedAt === undefined && i.stage < 2);
+
+  // Pre-picked files wait for a project, then go into the queue once (the ref stops a second
+  // run, e.g. React's dev double effect, from uploading them twice)
+  const [pending, setPending] = useState(files ?? []);
+  const queued = useRef(false);
+  // The drawer stays mounted between opens, so take each new batch of picked files as it arrives
+  useEffect(() => {
+    if (!files?.length) return;
+    queued.current = false;
+    setPending(files);
+  }, [files]);
+  useEffect(() => {
+    if (!project || !pending.length || queued.current) return;
+    queued.current = true;
+    add(pending);
+    setPending([]);
+  }, [project, pending, add]);
 
   return (
     <SidePanel
@@ -83,6 +103,11 @@ export const UploadDocumentDrawer = ({
         </label>
       </PanelSection>
       <PanelSection title="Files">
+        {pending.length > 0 && (
+          <p className="rounded-lg bg-primary/8 px-3 py-2 text-sm text-foreground ring-1 ring-primary/15">
+            {pending.length === 1 ? `“${pending[0].name}” is` : `${pending.length} files are`} ready. Choose a project above to upload.
+          </p>
+        )}
         <UploadDropzone
           onFiles={add}
           disabled={!project}

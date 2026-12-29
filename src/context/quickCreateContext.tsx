@@ -5,8 +5,8 @@ import type { Project } from "@/types";
 
 export type CreateKind = "client" | "project" | "task" | "document" | "invite";
 
-/** `project` opens the project drawer in edit mode */
-type Payload = { clientId?: string; projectId?: string; project?: Project };
+/** `project` opens the project drawer in edit mode; `files` are already picked (e.g. from the AI chat's attach button) */
+type Payload = { clientId?: string; projectId?: string; project?: Project; files?: File[] };
 
 type QuickCreateContextType = {
   active: CreateKind | null;

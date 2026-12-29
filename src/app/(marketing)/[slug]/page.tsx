@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { Hills } from '@/app/components/marketing/Shapes'
+import { pageMeta } from '@/lib/seo'
 
 const tones: Record<string, string> = { terms: 'mk-tone-lilac', privacy: 'mk-tone-mint', security: 'mk-tone-mint', docs: 'mk-tone-blue', help: 'mk-tone-peach' }
 
@@ -34,7 +35,9 @@ const pages: Record<string, { title: string; intro: string; sections: { h: strin
 
 export async function generateMetadata({ params }: PageProps<'/[slug]'>) {
   const { slug } = await params
-  return { title: pages[slug]?.title ?? 'Not found' }
+  const page = pages[slug]
+  if (!page) return { title: 'Not found' }
+  return pageMeta({ title: page.title, description: page.intro, path: `/${slug}` })
 }
 
 const InfoPage = async ({ params }: PageProps<'/[slug]'>) => {
