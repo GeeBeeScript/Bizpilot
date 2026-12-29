@@ -197,7 +197,7 @@ const OnboardingComp = ({ firstName }: { firstName?: string }) => {
               autoFocus
               value={org.name}
               onChange={(e) => setOrg({ ...org, name: e.target.value })}
-              placeholder="The Cornucopia"
+              placeholder="Halden & Rowe"
               className="h-10"
               aria-invalid={touched && !org.name.trim()}
             />
@@ -383,7 +383,7 @@ const OnboardingComp = ({ firstName }: { firstName?: string }) => {
               onChange={(e) =>
                 setClient({ ...client, company: e.target.value })
               }
-              placeholder="Harborview Insurance"
+              placeholder="Ashcombe Mutual"
               className="h-10"
             />
           </Field>

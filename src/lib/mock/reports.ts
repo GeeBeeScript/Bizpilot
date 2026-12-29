@@ -8,20 +8,20 @@ export const revenueTrend = [
 ];
 
 export const revenueByClient = [
-  { id: "harborview", name: "Harborview Insurance", value: 21400 },
-  { id: "meridian", name: "Meridian Health", value: 14200 },
-  { id: "brightline", name: "Brightline Retail", value: 11900 },
-  { id: "kestrel", name: "Kestrel Software", value: 8600 },
-  { id: "nipe", name: "Nipe Corporation", value: 7258 },
-  { id: "gale", name: "Gale Logistics", value: 4500 },
+  { id: "ashcombe", name: "Ashcombe Mutual", value: 21400 },
+  { id: "elmstead", name: "Elmstead Health", value: 14200 },
+  { id: "pellham", name: "Pellham & Croft", value: 11900 },
+  { id: "tessaly", name: "Tessaly Systems", value: 8600 },
+  { id: "varnell", name: "Varnell Freight", value: 7258 },
+  { id: "brackwell", name: "Brackwell Haulage", value: 4500 },
 ];
 
 export const revenueByProject = [
-  { id: "customer-portal", name: "Customer Portal", client: "Harborview Insurance", value: 16900, margin: 31 },
-  { id: "patient-intake", name: "Patient Intake Redesign", client: "Meridian Health", value: 14200, margin: 27 },
-  { id: "storefront", name: "Storefront Platform", client: "Brightline Retail", value: 11900, margin: 12 },
-  { id: "data-migration", name: "Data Warehouse Migration", client: "Kestrel Software", value: 8600, margin: 38 },
-  { id: "tracking-invoicing", name: "Tracking & Invoicing", client: "Nipe Corporation", value: 7258, margin: 34 },
+  { id: "customer-portal", name: "Customer Portal", client: "Ashcombe Mutual", value: 16900, margin: 31 },
+  { id: "patient-intake", name: "Patient Intake Redesign", client: "Elmstead Health", value: 14200, margin: 27 },
+  { id: "storefront", name: "Storefront Platform", client: "Pellham & Croft", value: 11900, margin: 12 },
+  { id: "data-migration", name: "Data Warehouse Migration", client: "Tessaly Systems", value: 8600, margin: 38 },
+  { id: "tracking-invoicing", name: "Tracking & Invoicing", client: "Varnell Freight", value: 7258, margin: 34 },
 ];
 
 export const clientStats = { active: 24, new: 3, inactive: 2, atRisk: 4 };
@@ -44,7 +44,7 @@ export const projectStats = { completionRate: 87, onTime: 9, delayed: 3, avgDela
 export const teamWorkload = [
   { id: "u-james", name: "James Okafor", workload: 112, overdue: 1, completed: 14 },
   { id: "u-priya", name: "Priya Nair", workload: 96, overdue: 1, completed: 11 },
-  { id: "u-daniel", name: "Daniel Pim", workload: 88, overdue: 1, completed: 9 },
+  { id: "u-daniel", name: "Daniel Kowalski", workload: 88, overdue: 1, completed: 9 },
   { id: "u-sarah", name: "Sarah Chen", workload: 82, overdue: 1, completed: 12 },
   { id: "u-alex", name: "Alex Morgan", workload: 74, overdue: 0, completed: 16 },
   { id: "u-maya", name: "Maya Lopez", workload: 58, overdue: 0, completed: 7 },

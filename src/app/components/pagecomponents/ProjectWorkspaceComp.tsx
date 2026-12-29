@@ -272,7 +272,7 @@ const ProjectWorkspaceComp = ({
                       {
                         type: "recommended",
                         items: [
-                          "Unblock QA with a mocked auth service this week",
+                          "Unblock QA with a stubbed auth service this week",
                         ],
                       },
                     ],
@@ -284,7 +284,7 @@ const ProjectWorkspaceComp = ({
                     result: [
                       {
                         type: "paragraph",
-                        text: `Hi John — ${p.name} is ${p.progress}% complete. The claims flow beta is ready for your sign-off; API integration is waiting on credentials from your IT team.`,
+                        text: `Hi Michael — ${p.name} is ${p.progress}% complete. The claims flow beta is ready for your sign-off; API integration is waiting on credentials from your IT team.`,
                       },
                     ],
                   },

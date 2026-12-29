@@ -64,7 +64,7 @@ const steps: Step[] = [
         <p className="flex items-center gap-1.5 text-[11px] font-medium text-[#e6c886]">
           <Sparkles className="size-3.5" aria-hidden /> Waiting for approval
         </p>
-        <p className="mt-1.5 text-[14px] font-medium">Email Meridian about the overdue SOW signature</p>
+        <p className="mt-1.5 text-[14px] font-medium">Email Tarrow about the overdue SOW signature</p>
         <p className="mt-1 text-[#8fa0b8]">Drafted from 3 sources · 2 min ago</p>
         <div className="mt-3 flex gap-2">
           <span className="rounded-lg bg-white px-3 py-1.5 text-[12px] font-medium text-[#0a1424]">Approve</span>
@@ -116,7 +116,7 @@ const steps: Step[] = [
             </span>
           </div>
         ))}
-        <p className="pt-1 text-[11px] text-[#8fa0b8]">2 of 3 visible to Meridian</p>
+        <p className="pt-1 text-[11px] text-[#8fa0b8]">2 of 3 visible to Tarrow</p>
       </div>
     ),
   },

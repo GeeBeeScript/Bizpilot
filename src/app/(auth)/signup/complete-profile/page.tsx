@@ -4,7 +4,7 @@ import OAuthProfileSection from "@/app/components/elements/OAuthProfileSection";
 export const metadata = { title: "Complete your profile" };
 
 /** First and last name step for OAuth sign-ups (Google).
- *  UI preview: /signup/complete-profile?email=nia@cornucopia.studio&name=Nia%20Brooks */
+ *  UI preview: /signup/complete-profile?email=nia@haldenrowe.studio&name=Nia%20Brooks */
 const CompleteProfilePage = async ({ searchParams }: PageProps<"/signup/complete-profile">) => {
   const { email, name } = await searchParams;
   const [first = "", ...rest] = typeof name === "string" ? name.trim().split(/\s+/) : [];

@@ -11,7 +11,7 @@ export const teamMembers: TeamMember[] = [
   { ...p.maya, memberRole: "manager", status: "active", activeProjects: 2, openTasks: 3, overdueTasks: 0, workload: 58, lastActive: hoursAgo(3) },
   { ...p.daniel, memberRole: "member", status: "active", activeProjects: 3, openTasks: 5, overdueTasks: 1, workload: 88, lastActive: hoursAgo(2) },
   { ...p.tom, memberRole: "member", status: "active", activeProjects: 2, openTasks: 3, overdueTasks: 0, workload: 46, lastActive: daysFromNow(-1) },
-  { id: "u-nia", name: "Nia Brooks", initials: "NB", email: "nia@cornucopia.studio", role: "Designer", memberRole: "member", status: "invited", activeProjects: 0, openTasks: 0, overdueTasks: 0, workload: 0, lastActive: daysFromNow(-2) },
+  { id: "u-nia", name: "Nia Brooks", initials: "NB", email: "nia@haldenrowe.studio", role: "Designer", memberRole: "member", status: "invited", activeProjects: 0, openTasks: 0, overdueTasks: 0, workload: 0, lastActive: daysFromNow(-2) },
 ];
 
 export const rolePermissions: { feature: string; owner: boolean; admin: boolean; manager: boolean; member: boolean | "own"; note?: string }[] = [

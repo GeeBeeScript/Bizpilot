@@ -18,7 +18,7 @@ export type AdminOrg = {
 };
 
 export const adminOrgs: AdminOrg[] = [
-  { id: "cornucopia", name: "The Cornucopia", initials: "TC", tone: "gold", owner: "Sarah Chen", ownerEmail: "sarah@cornucopia.studio", plan: "Growth", users: 8, createdAt: daysFromNow(-210), status: "active", aiUsedPct: 68, storageGb: 41, mrr: 99 },
+  { id: "halden", name: "Halden & Rowe", initials: "HR", tone: "gold", owner: "Sarah Chen", ownerEmail: "sarah@haldenrowe.studio", plan: "Growth", users: 8, createdAt: daysFromNow(-210), status: "active", aiUsedPct: 68, storageGb: 41, mrr: 99 },
   { id: "northwind", name: "Northwind Digital", initials: "ND", tone: "blue", owner: "Lena Ford", ownerEmail: "lena@northwind.dev", plan: "Scale", users: 46, createdAt: daysFromNow(-400), status: "active", aiUsedPct: 81, storageGb: 512, mrr: 249 },
   { id: "brightpath", name: "Brightpath Consulting", initials: "BC", tone: "emerald", owner: "Omar Haddad", ownerEmail: "omar@brightpath.co", plan: "Growth", users: 14, createdAt: daysFromNow(-90), status: "past-due", aiUsedPct: 42, storageGb: 22, mrr: 99 },
   { id: "kite", name: "Kite & Co Recruiting", initials: "KC", tone: "amber", owner: "Ama Mensah", ownerEmail: "ama@kiteco.io", plan: "Starter", users: 4, createdAt: daysFromNow(-12), status: "trial", aiUsedPct: 15, storageGb: 2, mrr: 0 },
@@ -63,7 +63,7 @@ export const aiHealth = [
 ];
 
 export const failedOps = [
-  { id: "fo1", op: "Webhook delivery · Slack", org: "The Cornucopia", error: "429 rate limited", at: hoursAgo(7) },
+  { id: "fo1", op: "Webhook delivery · Slack", org: "Halden & Rowe", error: "429 rate limited", at: hoursAgo(7) },
   { id: "fo2", op: "Document OCR", org: "Orbit IT Services", error: "Timeout after 120s (scanned PDF, 312 pages)", at: hoursAgo(2) },
   { id: "fo3", op: "Invoice sync · Stripe", org: "Brightpath Consulting", error: "card_declined", at: hoursAgo(9) },
 ];
@@ -86,12 +86,12 @@ export type Generation = {
 };
 
 export const generations: Generation[] = [
-  { id: "g1", feature: "Chat", model: "claude-sonnet-5-5", org: "The Cornucopia", user: "Sarah Chen", at: minutesAgo(14), latencyMs: 2840, tokens: 6120, cost: 0.031, outcome: "accepted", request: "What is blocking the Customer Portal?", context: ["Task MG-101", "Security Requirements.pdf §2.3", "Project activity (7 days)"], response: "The main blocker is the Harborview API authentication dependency…", feedback: "👍 Helpful" },
-  { id: "g2", feature: "Business brief", model: "claude-sonnet-5-5", org: "Northwind Digital", user: "Scheduled", at: hoursAgo(1), latencyMs: 7420, tokens: 18400, cost: 0.094, outcome: "edited", request: "Daily business brief", context: ["42 projects", "118 tasks changed", "6 client signals"], response: "Delivery is healthy across 38 of 42 projects…", feedback: "Edited risks section" },
-  { id: "g3", feature: "Document summary", model: "claude-haiku-5-5", org: "Orbit IT Services", user: "Hiro Tanaka", at: hoursAgo(2), latencyMs: 120000, tokens: 0, cost: 0, outcome: "failed", request: "Summarize Network Audit 2026.pdf", context: ["Network Audit 2026.pdf (312 pages)"], response: "—" },
-  { id: "g4", feature: "Email draft", model: "claude-sonnet-5-5", org: "The Cornucopia", user: "Priya Nair", at: hoursAgo(5), latencyMs: 3100, tokens: 4200, cost: 0.021, outcome: "rejected", request: "Draft a client-ready status update", context: ["Customer Portal milestones", "Recent activity"], response: "Hi John — the claims flow beta is ready…", feedback: "👎 Tone too formal" },
-  { id: "g5", feature: "Classification", model: "claude-haiku-5-5", org: "Brightpath Consulting", user: "Automation", at: hoursAgo(6), latencyMs: 640, tokens: 900, cost: 0.001, outcome: "accepted", request: "Classify uploaded document", context: ["SOW - Q4.pdf"], response: "Contract (confidence 0.94)" },
-  { id: "g6", feature: "Chat", model: "claude-opus-5-5", org: "Northwind Digital", user: "Lena Ford", at: hoursAgo(8), latencyMs: 5200, tokens: 9800, cost: 0.12, outcome: "accepted", request: "Which clients are at risk of churn this quarter?", context: ["CRM health scores", "Activity (90 days)"], response: "Three clients show declining engagement…" },
+  { id: "g1", feature: "Chat", model: "gpt-6-luna", org: "Halden & Rowe", user: "Sarah Chen", at: minutesAgo(14), latencyMs: 2840, tokens: 6120, cost: 0.031, outcome: "accepted", request: "What is blocking the Customer Portal?", context: ["Task MG-101", "Security Requirements.pdf §2.3", "Project activity (7 days)"], response: "The main blocker is the Ashcombe API authentication dependency…", feedback: "👍 Helpful" },
+  { id: "g2", feature: "Business brief", model: "gpt-6-luna", org: "Northwind Digital", user: "Scheduled", at: hoursAgo(1), latencyMs: 7420, tokens: 18400, cost: 0.094, outcome: "edited", request: "Daily business brief", context: ["42 projects", "118 tasks changed", "6 client signals"], response: "Delivery is healthy across 38 of 42 projects…", feedback: "Edited risks section" },
+  { id: "g3", feature: "Document summary", model: "gpt-6-luna", org: "Orbit IT Services", user: "Hiro Tanaka", at: hoursAgo(2), latencyMs: 120000, tokens: 0, cost: 0, outcome: "failed", request: "Summarize Network Audit 2026.pdf", context: ["Network Audit 2026.pdf (312 pages)"], response: "—" },
+  { id: "g4", feature: "Email draft", model: "gpt-6-luna", org: "Halden & Rowe", user: "Priya Nair", at: hoursAgo(5), latencyMs: 3100, tokens: 4200, cost: 0.021, outcome: "rejected", request: "Draft a client-ready status update", context: ["Customer Portal milestones", "Recent activity"], response: "Hi Michael — the claims flow beta is ready…", feedback: "👎 Tone too formal" },
+  { id: "g5", feature: "Classification", model: "gpt-6-luna", org: "Brightpath Consulting", user: "Automation", at: hoursAgo(6), latencyMs: 640, tokens: 900, cost: 0.001, outcome: "accepted", request: "Classify uploaded document", context: ["SOW - Q4.pdf"], response: "Contract (confidence 0.94)" },
+  { id: "g6", feature: "Chat", model: "gpt-6-luna", org: "Northwind Digital", user: "Lena Ford", at: hoursAgo(8), latencyMs: 5200, tokens: 9800, cost: 0.12, outcome: "accepted", request: "Which clients are at risk of churn this quarter?", context: ["CRM health scores", "Activity (90 days)"], response: "Three clients show declining engagement…" },
 ];
 
 export const aiQualityKpis = { total: 412300, accepted: 71, edited: 18, rejected: 7, avgLatency: "2.9s", estimatedCost: 3184 };

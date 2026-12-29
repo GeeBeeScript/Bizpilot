@@ -5,7 +5,7 @@ import { ArrowUp, FileText, FolderKanban, Sparkles, UserGroup } from "lucide-rea
 
 const suggestions = [
   "Which clients are at risk this month?",
-  "Summarize Northwind's contract",
+  "Summarize Fenmore's contract",
   "Draft this week's status update",
 ];
 

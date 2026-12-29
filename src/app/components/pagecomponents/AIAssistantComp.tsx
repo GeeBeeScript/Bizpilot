@@ -31,10 +31,10 @@ import {
 import type { AIConversation, AIMessage, AIScope, Person } from "@/types";
 
 const demoScopes: AIScope[] = [
-  { kind: "workspace", label: "All of The Cornucopia" },
-  { kind: "client", label: "Harborview Insurance" },
-  { kind: "client", label: "Brightline Retail" },
-  { kind: "project", label: "Harborview Insurance / Customer Portal" },
+  { kind: "workspace", label: "All of Halden & Rowe" },
+  { kind: "client", label: "Ashcombe Mutual" },
+  { kind: "client", label: "Pellham & Croft" },
+  { kind: "project", label: "Ashcombe Mutual / Customer Portal" },
   { kind: "document", label: "Security Requirements.pdf" },
 ];
 

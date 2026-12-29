@@ -20,12 +20,12 @@ type Sat = {
 
 /* Satellites: the work the companion keeps an eye on (positions in % of the stage) */
 const sats: Sat[] = [
-  { id: "contract", label: "Contracts", x: 15, y: 21, art: <ContractDoc size={62} />, doing: ["Reading MSA.pdf…", "Checking clauses…"], found: "Northwind renews in 72 days, with a 60-day notice period.", next: "Add a reminder for 28 Dec?" },
+  { id: "contract", label: "Contracts", x: 15, y: 21, art: <ContractDoc size={62} />, doing: ["Reading MSA.pdf…", "Checking clauses…"], found: "Fenmore renews in 72 days, with a 60-day notice period.", next: "Add a reminder for 28 Dec?" },
   { id: "tasks", label: "Tasks", x: 85, y: 19, art: <TaskTile size={92} tone="blue" />, doing: ["Checking 38 open tasks…", "Following dependencies…"], found: "3 tasks are blocking the website launch.", next: "Reassign WEB-38 to Amara?" },
   { id: "projects", label: "Projects", x: 14, y: 70, art: <Board size={118} />, doing: ["Scanning Website relaunch…", "Comparing to the plan…"], found: "Website relaunch is 4 days behind. Review is the bottleneck.", next: "Draft a status update for the client?" },
   { id: "automations", label: "Automations", x: 87, y: 60, art: <Gear size={70} tone="mint" />, doing: ["Watching onboarding runs…", "Reading run logs…"], found: "1 onboarding run failed: the client had no primary contact.", next: "Retry once a contact is added?" },
-  { id: "clients", label: "Clients", x: 50, y: 9, art: <ClientBadge size={56} tone="lilac" />, doing: ["Reviewing Meridian…", "Reading recent emails…"], found: "Meridian hasn't replied in 9 days, and 2 approvals are waiting.", next: "Draft a friendly follow-up?" },
-  { id: "calendar", label: "Deadlines", x: 76, y: 90, art: <Calendar size={58} tone="peach" day="14" />, doing: ["Looking at this week…", "Checking milestones…"], found: "2 milestones moved this week. Brightline hasn't been told.", next: "Send them the new dates?" },
+  { id: "clients", label: "Clients", x: 50, y: 9, art: <ClientBadge size={56} tone="lilac" />, doing: ["Reviewing Tarrow…", "Reading recent emails…"], found: "Tarrow hasn't replied in 9 days, and 2 approvals are waiting.", next: "Draft a friendly follow-up?" },
+  { id: "calendar", label: "Deadlines", x: 76, y: 90, art: <Calendar size={58} tone="peach" day="14" />, doing: ["Looking at this week…", "Checking milestones…"], found: "2 milestones moved this week. Brinmoor hasn't been told.", next: "Send them the new dates?" },
 ];
 
 const ORB = { x: 50, y: 45 };

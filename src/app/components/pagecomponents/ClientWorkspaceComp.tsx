@@ -405,7 +405,7 @@ const ClientWorkspaceComp = ({
 
         <TabsContent value="notes">
           <div className="max-w-3xl">
-            <InternalNotes initial={c.id === "harborview" ? undefined : []} />
+            <InternalNotes initial={c.id === "ashcombe" ? undefined : []} />
           </div>
         </TabsContent>
 

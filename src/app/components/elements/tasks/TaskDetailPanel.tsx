@@ -74,7 +74,7 @@ const aiActions: AIQuickAction[] = [
         type: "recommended",
         title: "Implementation plan",
         items: [
-          "Confirm required OAuth scopes with Harborview IT",
+          "Confirm required OAuth scopes with Ashcombe IT",
           "Stub the auth client behind an interface",
           "Add contract tests against the sandbox",
           "Swap in real credentials and run smoke tests",
@@ -116,7 +116,7 @@ const aiActions: AIQuickAction[] = [
         type: "recommended",
         items: [
           "Escalate to Raj Patel with a 48h deadline",
-          "Unblock QA with a mocked auth service",
+          "Unblock QA with a stubbed auth service",
         ],
       },
     ],

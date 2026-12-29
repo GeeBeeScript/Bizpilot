@@ -105,7 +105,7 @@ const ProjectsScreen = () => {
     ] },
   ];
   return (
-    <Window crumb="Projects / Northwind · Website relaunch" active={2}>
+    <Window crumb="Projects / Fenmore · Website relaunch" active={2}>
       <div className="mb-3 flex items-center gap-2">
         <span className="font-heading text-[15px] font-semibold text-(--mk-text-1)">Website relaunch</span>
         <Status tone="green">On track</Status>
@@ -143,11 +143,11 @@ const ProjectsScreen = () => {
 
 const DocumentsScreen = () => {
   const rows: [string, string, string, React.ReactNode][] = [
-    ["Master services agreement.pdf", "Northwind", "2.4 MB", <Status key="a" tone="green">Ready</Status>],
-    ["Q3 requirements.docx", "Halcyon & Co", "880 KB", <Status key="b" tone="green">Ready</Status>],
-    ["Brand guidelines.pdf", "Brightline", "14 MB", <Status key="c" tone="blue">Indexing</Status>],
-    ["Invoice schedule.xlsx", "Northwind", "64 KB", <Status key="d" tone="green">Ready</Status>],
-    ["Statement of work v2.pdf", "Meridian", "1.1 MB", <Status key="e" tone="amber">Needs review</Status>],
+    ["Master services agreement.pdf", "Fenmore", "2.4 MB", <Status key="a" tone="green">Ready</Status>],
+    ["Q3 requirements.docx", "Abernathy & Vale", "880 KB", <Status key="b" tone="green">Ready</Status>],
+    ["Brand guidelines.pdf", "Brinmoor", "14 MB", <Status key="c" tone="blue">Indexing</Status>],
+    ["Invoice schedule.xlsx", "Fenmore", "64 KB", <Status key="d" tone="green">Ready</Status>],
+    ["Statement of work v2.pdf", "Tarrow", "1.1 MB", <Status key="e" tone="amber">Needs review</Status>],
   ];
   return (
     <Window crumb="Documents / All files" active={3}>
@@ -191,9 +191,9 @@ const AIScreen = () => (
           <Sparkles className="size-3.5" aria-hidden /> Managely AI · read 42 records
         </p>
         <ul className="space-y-1.5 text-(--mk-text-1)">
-          <li><b className="font-semibold">Northwind</b>: invoice 30 days overdue, and their SOW renews on the 28th.</li>
-          <li><b className="font-semibold">Meridian</b>: 3 tasks waiting on client approval since Monday.</li>
-          <li><b className="font-semibold">Brightline</b>: no contact logged in 21 days.</li>
+          <li><b className="font-semibold">Fenmore</b>: invoice 30 days overdue, and their SOW renews on the 28th.</li>
+          <li><b className="font-semibold">Tarrow</b>: 3 tasks waiting on client approval since Monday.</li>
+          <li><b className="font-semibold">Brinmoor</b>: no contact logged in 21 days.</li>
         </ul>
         <div className="mt-2.5 flex flex-wrap gap-1.5">
           {["INV-2026-010", "MSA.pdf · p.4", "WEB-35"].map((s) => (
@@ -243,7 +243,7 @@ const AutomationsScreen = () => {
 };
 
 const PortalScreen = () => (
-  <Window crumb="Client portal / Meridian" active={1}>
+  <Window crumb="Client portal / Tarrow" active={1}>
     <div className="grid h-full gap-3 md:grid-cols-[1.2fr_1fr]">
       <div className="space-y-2">
         <p className="font-heading text-[15px] font-semibold text-(--mk-text-1)">Welcome back, Dana</p>
@@ -302,8 +302,8 @@ export const showcaseTabs = [
     right: (
       <FloatRight>
         <p className="text-(--mk-text-3)">Client health</p>
-        <p className="mt-1 flex items-center gap-2 font-medium text-(--mk-text-1)">Northwind <Status tone="green">Healthy</Status></p>
-        <p className="mt-1 flex items-center gap-2 font-medium text-(--mk-text-1)">Meridian <Status tone="amber">At risk</Status></p>
+        <p className="mt-1 flex items-center gap-2 font-medium text-(--mk-text-1)">Fenmore <Status tone="green">Healthy</Status></p>
+        <p className="mt-1 flex items-center gap-2 font-medium text-(--mk-text-1)">Tarrow <Status tone="amber">At risk</Status></p>
       </FloatRight>
     ),
   },
@@ -321,11 +321,11 @@ export const showcaseTabs = [
     ),
   },
   {
-    id: "ai", tip: { text: "Want me to draft the Northwind follow-up for you to review?", thinking: "Preparing a draft\u2026" }, label: "Managely AI", tone: "mk-tone-gold", icon: Sparkles, screen: AIScreen,
+    id: "ai", tip: { text: "Want me to draft the Fenmore follow-up for you to review?", thinking: "Preparing a draft\u2026" }, label: "Managely AI", tone: "mk-tone-gold", icon: Sparkles, screen: AIScreen,
     left: (
       <FloatLeft>
         <p className="text-[11px] font-medium text-[#80612a]">Proposed action</p>
-        <p className="mt-1 font-medium text-(--mk-text-1)">Create follow-up task for Northwind invoice</p>
+        <p className="mt-1 font-medium text-(--mk-text-1)">Create follow-up task for Fenmore invoice</p>
         <div className="mt-2.5 flex gap-1.5">
           <span className="rounded-lg bg-(--mk-ink) px-2.5 py-1 text-[11px] text-white">Approve</span>
           <span className="rounded-lg px-2.5 py-1 text-[11px] text-(--mk-text-2) shadow-[inset_0_0_0_1px_var(--mk-line)]">Dismiss</span>
@@ -348,7 +348,7 @@ export const showcaseTabs = [
     left: (
       <FloatLeft>
         <p className="font-medium text-(--mk-text-1)">Dana approved “Sitemap”</p>
-        <p className="mt-1 text-(--mk-text-3)">Meridian · 2 min ago</p>
+        <p className="mt-1 text-(--mk-text-3)">Tarrow · 2 min ago</p>
       </FloatLeft>
     ),
   },

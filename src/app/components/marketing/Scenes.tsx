@@ -91,7 +91,7 @@ const PortalScene = () => (
         <span className="grid size-6 place-items-center rounded-md bg-[#f1eefc] text-[#4f3fb5]"><FileText className="size-3.5" aria-hidden /></span>
         Homepage design v3
       </p>
-      <p className="mt-2 flex items-center gap-1.5 text-[#11705a]"><CircleCheck className="size-3.5" aria-hidden /> Approved by Dana · Meridian</p>
+      <p className="mt-2 flex items-center gap-1.5 text-[#11705a]"><CircleCheck className="size-3.5" aria-hidden /> Approved by Dana · Tarrow</p>
     </UICard>
     <Tip text="Dana approved. Shall I unlock the build milestone?" thinking={["Checking approvals…"]} style={{ left: "5%", top: "26%" }} />
   </>

@@ -9,7 +9,7 @@ import type { Viewer } from "@/types";
 const org = { id: currentOrg.id, name: currentOrg.name, initials: currentOrg.initials, role: "owner", kind: "internal" } as Viewer["activeOrg"];
 
 export const demoViewer: Viewer = {
-  user: { id: currentUser.id, name: currentUser.name, email: currentUser.email ?? "sarah@cornucopia.studio", initials: currentUser.initials },
+  user: { id: currentUser.id, name: currentUser.name, email: currentUser.email ?? "sarah@haldenrowe.studio", initials: currentUser.initials },
   activeOrg: org,
   orgs: [org],
 };

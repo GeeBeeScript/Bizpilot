@@ -1,0 +1,119 @@
+---
+title: "Managely · System design"
+config:
+  theme: base
+  themeVariables:
+    fontFamily: "Inter, Segoe UI, Helvetica, Arial, sans-serif"
+    fontSize: 15px
+    primaryColor: "#EEF4FB"
+    primaryBorderColor: "#123A63"
+    primaryTextColor: "#0B2440"
+    lineColor: "#5B7290"
+    clusterBkg: "#F7FAFD"
+    clusterBorder: "#B9CBE0"
+    edgeLabelBackground: "#FFFFFF"
+  flowchart:
+    curve: basis
+    nodeSpacing: 34
+    rankSpacing: 58
+    padding: 12
+---
+%% Managely system design: who uses it, the one Next.js app that serves everything,
+%% and the managed services behind it. Read docs/system-design.md alongside it.
+%% Renders with Mermaid 11.3+ (mermaid.live, the Mermaid CLI, or a VS Code Mermaid preview).
+%% Logos are image nodes loaded from public CDNs; if a viewer blocks them, the labels remain.
+
+flowchart TB
+
+  %% ───────────── 1. People ─────────────
+  subgraph PEOPLE["👥  Who uses it"]
+    visitor(["🧭 Visitor<br/><small>marketing site · public demo</small>"])
+    team(["🧑‍💼 Team member<br/><small>owner · admin · manager · member</small>"])
+    contact(["🤝 Client contact<br/><small>invited to the client portal</small>"])
+  end
+
+  %% ───────────── 2. Edge / hosting ─────────────
+  vercel@{ img: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vercel/vercel-original.svg", label: "Vercel · managely.online<br/><small>CDN + serverless functions</small>", pos: "b", w: 42, h: 42, constraint: "on" }
+
+  visitor --> vercel
+  team --> vercel
+  contact --> vercel
+
+  %% ───────────── 3. The app ─────────────
+  subgraph APP["⚡  One Next.js 16 app · App Router · React 19 · TypeScript"]
+    nextjs@{ img: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nextjs/nextjs-original.svg", label: "Next.js 16", pos: "b", w: 38, h: 38, constraint: "on" }
+
+    mk["🌐 Marketing<br/><small>/ · /pricing · /security …</small>"]
+    demo["🧪 Demo workspace<br/><small>/demo/u/* · typed mock data<br/>no backend calls</small>"]
+    product["🗂️ Product app · /u/*<br/><small>dashboard · clients · projects · tasks<br/>documents · AI · automations · team</small>"]
+    portal["🤝 Client portal · /portal/*<br/><small>one client's projects + shared docs</small>"]
+
+    rsc["📄 Server Components<br/><small>read data while rendering</small>"]
+    actions["✍️ Server Actions<br/><small>every write · zod-validated</small>"]
+    chatapi["💬 POST /api/chat<br/><small>NDJSON stream · tool loop ≤ 8 rounds</small>"]
+    authapi["🔐 /api/auth/*<br/><small>Auth.js routes</small>"]
+    jobsapi["⏱️ /api/inngest<br/><small>job functions</small>"]
+
+    authjs@{ img: "https://github.com/nextauthjs.png?size=96", label: "Auth.js v5<br/><small>JWT session · Google + email code</small>", pos: "b", w: 34, h: 34, constraint: "on" }
+    guard["🧱 Guards<br/><small>requireMembership · requireClientViewer<br/>role × action permission matrix</small>"]
+    aitools["🤖 AI tools<br/><small>tasks · projects · clients · members<br/>search_documents</small>"]
+    dal["🗃️ Data Access Layer · src/server/dal<br/><small>every query filtered by the session's orgId</small>"]
+    jobs["⚙️ Job functions<br/><small>index-document · automation dispatcher + runner<br/>task emails · overdue flags · cleanups</small>"]
+    prisma@{ img: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/prisma/prisma-original.svg", label: "Prisma 7 · adapter-pg", pos: "b", w: 32, h: 32, constraint: "on" }
+  end
+
+  vercel --> nextjs
+  nextjs --> mk & demo & product & portal
+  product --> rsc & actions & chatapi
+  portal --> rsc
+  rsc --> guard
+  actions --> guard
+  chatapi --> guard
+  authapi --> authjs
+  authjs -. "session" .-> guard
+  chatapi --> aitools
+  guard --> dal
+  aitools --> dal
+  jobsapi --> jobs
+  dal --> prisma
+  jobs --> prisma
+
+  %% ───────────── 4. Managed services ─────────────
+  subgraph SERVICES["☁️  Managed services"]
+    supabase@{ img: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/supabase/supabase-original.svg", label: "Supabase Postgres + pgvector<br/><small>database only · shared schema · orgId on every row<br/>HNSW cosine index on DocumentChunk</small>", pos: "b", w: 38, h: 38, constraint: "on" }
+    r2@{ img: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cloudflare/cloudflare-original.svg", label: "Cloudflare R2<br/><small>private bucket · signed URLs only</small>", pos: "b", w: 42, h: 42, constraint: "on" }
+    inngest@{ img: "https://github.com/inngest.png?size=96", label: "Inngest Cloud<br/><small>events · durable steps · retries · crons</small>", pos: "b", w: 36, h: 36, constraint: "on" }
+    openai@{ img: "https://github.com/openai.png?size=96", label: "OpenAI<br/><small>Responses API · text-embedding-3-small</small>", pos: "b", w: 36, h: 36, constraint: "on" }
+    resend@{ img: "https://github.com/resend.png?size=96", label: "Resend + React Email<br/><small>codes · invites · notifications</small>", pos: "b", w: 36, h: 36, constraint: "on" }
+    google@{ img: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/google/google-original.svg", label: "Google OAuth", pos: "b", w: 32, h: 32, constraint: "on" }
+  end
+
+  prisma == "pooled :6543" ==> supabase
+  authjs <-. "OAuth" .-> google
+  authjs -. "sign-in codes" .-> resend
+  dal -- "signs PUT / GET URLs" --> r2
+  product == "📤 browser uploads the file<br/>straight to R2" ==> r2
+  dal -- "domain events after commit" --> inngest
+  inngest == "invokes each step" ==> jobsapi
+  jobs -- "file bytes" --> r2
+  jobs -- "embeddings" --> openai
+  jobs -- "emails" --> resend
+  chatapi == "streamed replies + tool calls" ==> openai
+  aitools -. "vector search" .-> supabase
+
+  %% ───────────── Styling ─────────────
+  classDef person fill:#FFF8E8,stroke:#C9A227,color:#0B2440,stroke-width:1.5px
+  classDef ui fill:#EAF2FF,stroke:#2F6FD6,color:#0B2440
+  classDef entry fill:#EEF7F1,stroke:#2E9D62,color:#0B2440
+  classDef core fill:#F3EEFF,stroke:#7A5AE0,color:#0B2440
+  classDef ai fill:#FFF3CF,stroke:#C9A227,color:#0B2440,stroke-width:1.5px
+
+  class visitor,team,contact person
+  class mk,demo,product,portal ui
+  class rsc,actions,authapi,jobsapi entry
+  class chatapi,aitools ai
+  class guard,dal,jobs core
+
+  style PEOPLE fill:#FFFDF6,stroke:#E7D49A
+  style APP fill:#F7FAFD,stroke:#123A63,stroke-width:2px
+  style SERVICES fill:#F4FAF6,stroke:#BFE3CD

@@ -24,7 +24,7 @@ const seed: Note[] = [
   {
     id: "n1",
     author: people.maya,
-    text: "Approvals are slow — John needs sign-off from Linda for anything over $10k. Propose a standing weekly approval slot.",
+    text: "Approvals are slow — Michael needs sign-off from Linda for anything over $10k. Propose a standing weekly approval slot.",
     at: hoursAgo(20),
     pinned: true,
   },

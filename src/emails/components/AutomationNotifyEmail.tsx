@@ -55,10 +55,10 @@ AutomationNotifyEmail.PreviewProps = {
     subject: "An urgent task was completed",
     message: "Check the deliverable before Friday's client call.",
     recipientName: "Priya Nair",
-    orgName: "The Cornucopia",
+    orgName: "Halden & Rowe",
     automationName: "Urgent task follow-up",
     triggerLabel: "When a task is completed",
-    recordLabel: "CP-14 · Wire the claims flow to the Harborview API",
+    recordLabel: "CP-14 · Wire the claims flow to the Ashcombe API",
     url: "https://managely.online/u/automations/urgent-follow-up",
   },
 };

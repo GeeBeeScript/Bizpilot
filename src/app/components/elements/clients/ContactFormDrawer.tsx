@@ -132,7 +132,7 @@ export const ContactFormDrawer = ({
             htmlFor="ct-name"
             error={touched.name ? errors.name : undefined}
           >
-            <Input {...field("name")} placeholder="John Smith" />
+            <Input {...field("name")} placeholder="Michael Brennan" />
           </Field>
           <Field
             label="Title *"

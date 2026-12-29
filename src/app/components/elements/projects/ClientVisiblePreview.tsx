@@ -69,7 +69,7 @@ export const ClientVisiblePreview = ({
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="text-xs text-muted-foreground">
-                {p.client.name} · delivered by The Cornucopia
+                {p.client.name} · delivered by Halden & Rowe
               </p>
               <h3 className="font-heading text-lg font-semibold text-heading">
                 {p.name}

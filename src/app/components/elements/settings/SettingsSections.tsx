@@ -181,7 +181,7 @@ export const GeneralSettings = () => {
             <Field label="Website" htmlFor="o-web">
               <Input
                 id="o-web"
-                defaultValue="cornucopia.studio"
+                defaultValue="haldenrowe.studio"
                 className="h-9"
               />
             </Field>

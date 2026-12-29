@@ -24,7 +24,7 @@ export const panels: {
     accent: "finally connected",
     body: "Clients, tasks, milestones and deadlines live together, so the status of any piece of work is one click away.",
     points: ["Boards, timelines and milestones per project", "Tasks with owners, dependencies and due dates", "Blockers surfaced before they become escalations"],
-    proof: { company: "Northwind Studio", result: "cut weekly status meetings in half within a month." },
+    proof: { company: "Fenmore Studio", result: "cut weekly status meetings in half within a month." },
     more: { label: "Explore projects", href: "/docs" },
   },
   {
@@ -35,7 +35,7 @@ export const panels: {
     accent: "answers you can cite",
     body: "Upload contracts and requirements. Managely pulls out dates, obligations and risks, and links them to the work.",
     points: ["Private storage with signed, expiring links", "Key dates and terms extracted automatically", "Share with clients only when you choose"],
-    proof: { company: "Halcyon & Co", result: "never missed a contract renewal after moving their files in." },
+    proof: { company: "Abernathy & Vale", result: "never missed a contract renewal after moving their files in." },
     more: { label: "Explore documents", href: "/docs" },
   },
   {
@@ -46,7 +46,7 @@ export const panels: {
     accent: "on autopilot",
     body: "Onboarding checklists, reminders and follow-ups run themselves, with a clear history of every run.",
     points: ["Triggers, conditions and actions, no code", "Runs you can inspect and retry", "AI steps that still ask before acting"],
-    proof: { company: "Meridian Partners", result: "automated onboarding for 40 new clients a quarter." },
+    proof: { company: "Tarrow Partners", result: "automated onboarding for 40 new clients a quarter." },
     more: { label: "Explore automations", href: "/docs" },
   },
   {
@@ -57,21 +57,21 @@ export const panels: {
     accent: "they'll actually use",
     body: "Clients see progress, approve deliverables and find their files, without ever seeing your internal notes.",
     points: ["Approvals and sign-offs in one place", "Client-visible preview before you share", "Free for client collaborators"],
-    proof: { company: "Copperleaf", result: "gets approvals back 3x faster than over email." },
+    proof: { company: "Quillmont", result: "gets approvals back 3x faster than over email." },
     more: { label: "Explore the portal", href: "/docs" },
   },
 ];
 
 /** Placeholder wordmarks (styled text, not real logos) */
 export const customerLogos: { name: string; className?: string }[] = [
-  { name: "Northwind", className: "font-heading font-semibold" },
-  { name: "Halcyon & Co", className: "font-[family-name:var(--mk-serif)] italic text-[1.35rem]" },
-  { name: "BRIGHTLINE", className: "font-[family-name:var(--mk-mono)] font-bold text-[0.95rem] tracking-[0.2em]" },
-  { name: "Meridian", className: "font-heading font-medium" },
-  { name: "copperleaf", className: "font-heading font-semibold lowercase tracking-[-0.04em]" },
-  { name: "Atlas Studio", className: "font-heading font-light" },
-  { name: "Juniper Legal", className: "font-[family-name:var(--mk-serif)] text-[1.35rem]" },
-  { name: "KESTREL", className: "font-heading font-bold tracking-[0.12em] text-[1rem]" },
+  { name: "Fenmore", className: "font-heading font-semibold" },
+  { name: "Abernathy & Vale", className: "font-[family-name:var(--mk-serif)] italic text-[1.35rem]" },
+  { name: "BRINMOOR", className: "font-[family-name:var(--mk-mono)] font-bold text-[0.95rem] tracking-[0.2em]" },
+  { name: "Tarrow", className: "font-heading font-medium" },
+  { name: "quillmont", className: "font-heading font-semibold lowercase tracking-[-0.04em]" },
+  { name: "Orwen Studio", className: "font-heading font-light" },
+  { name: "Pendry Legal", className: "font-[family-name:var(--mk-serif)] text-[1.35rem]" },
+  { name: "VANTRELL", className: "font-heading font-bold tracking-[0.12em] text-[1rem]" },
 ];
 
 export const customerStats: { value: string; label: string; tone: string }[] = [
@@ -81,10 +81,10 @@ export const customerStats: { value: string; label: string; tone: string }[] = [
 ];
 
 export const testimonials: { company: string; quote: string; name: string; role: string; stat: { value: string; label: string }; tone: string }[] = [
-  { company: "Northwind Studio", quote: "We used to run the agency from five tools and a spreadsheet. Now the whole team works from one place, and clients stopped asking for updates.", name: "Sarah Mensah", role: "Managing director", stat: { value: "50%", label: "fewer status meetings" }, tone: "mk-tone-blue" },
-  { company: "Halcyon & Co", quote: "The contract extraction alone paid for it. Renewal dates and notice periods show up before they become a problem.", name: "James Okafor", role: "Operations lead", stat: { value: "0", label: "missed renewals this year" }, tone: "mk-tone-peach" },
-  { company: "Brightline", quote: "I ask Managely what changed this week and get an answer with links to the actual tasks. It's the first AI tool my team trusts.", name: "Amara Kalu", role: "Head of delivery", stat: { value: "10 min", label: "to prepare a client review" }, tone: "mk-tone-gold" },
-  { company: "Meridian Partners", quote: "Onboarding a client is now one automation. Tasks, emails and the portal invite all happen without anyone remembering to do them.", name: "Rob Lindqvist", role: "Founder", stat: { value: "40", label: "clients onboarded per quarter" }, tone: "mk-tone-mint" },
+  { company: "Fenmore Studio", quote: "We used to run the agency from five tools and a spreadsheet. Now the whole team works from one place, and clients stopped asking for updates.", name: "Sarah Mensah", role: "Managing director", stat: { value: "50%", label: "fewer status meetings" }, tone: "mk-tone-blue" },
+  { company: "Abernathy & Vale", quote: "The contract extraction alone paid for it. Renewal dates and notice periods show up before they become a problem.", name: "James Okafor", role: "Operations lead", stat: { value: "0", label: "missed renewals this year" }, tone: "mk-tone-peach" },
+  { company: "Brinmoor", quote: "I ask Managely what changed this week and get an answer with links to the actual tasks. It's the first AI tool my team trusts.", name: "Amara Kalu", role: "Head of delivery", stat: { value: "10 min", label: "to prepare a client review" }, tone: "mk-tone-gold" },
+  { company: "Tarrow Partners", quote: "Onboarding a client is now one automation. Tasks, emails and the portal invite all happen without anyone remembering to do them.", name: "Rob Lindqvist", role: "Founder", stat: { value: "40", label: "clients onboarded per quarter" }, tone: "mk-tone-mint" },
 ];
 
 export type PlanCell = string | boolean;

@@ -135,7 +135,7 @@ export const automationRuns: AutomationRun[] = [
   { id: "r099", automationId: "weekly-status", startedAt: daysFromNow(-14), durationMs: 5100, status: "success", trigger: "Schedule · Fri 09:00", steps: [
     { label: "Trigger", state: "done" }, { label: "Condition", state: "done" }, { label: "AI analysis", state: "done" }, { label: "Send email", state: "failed", detail: "Timeout" }, { label: "Retry → Success", state: "done" },
   ] },
-  { id: "r201", automationId: "client-onboarding", startedAt: minutesAgo(12), durationMs: 1800, status: "success", trigger: "Gale Logistics created", steps: [
+  { id: "r201", automationId: "client-onboarding", startedAt: minutesAgo(12), durationMs: 1800, status: "success", trigger: "Brackwell Haulage created", steps: [
     { label: "Trigger", state: "done" }, { label: "Condition", state: "done" }, { label: "Create tasks", state: "done", detail: "6 tasks" }, { label: "Send welcome email", state: "done" }, { label: "Notify manager", state: "done" },
   ] },
   { id: "r301", automationId: "overdue-escalation", startedAt: hoursAgo(7), durationMs: 900, status: "retrying", trigger: "MG-101 overdue", steps: [

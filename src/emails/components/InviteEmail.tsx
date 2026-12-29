@@ -69,10 +69,10 @@ export const InviteEmail = ({ payload }: { payload: InviteEmailProps }) => {
 
 InviteEmail.PreviewProps = {
   payload: {
-    orgName: "The Cornucopia",
+    orgName: "Halden & Rowe",
     inviterName: "Priya Nair",
     role: "manager",
-    message: "Excited to have you on the Harborview account. Your first project is ready for you.",
+    message: "Excited to have you on the Ashcombe account. Your first project is ready for you.",
     url: "https://managely.online/invite/sample-token",
     expiresAt: new Date(Date.now() + 7 * 864e5).toISOString(),
   },

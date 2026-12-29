@@ -61,8 +61,8 @@ export const TaskAssignmentEmail = ({ payload }: { payload: TaskAssignmentEmailP
 
 TaskAssignmentEmail.PreviewProps = {
   payload: {
-    taskTitle: "Wire the claims flow to the Harborview API",
-    orgName: "The Cornucopia",
+    taskTitle: "Wire the claims flow to the Ashcombe API",
+    orgName: "Halden & Rowe",
     assigneeName: "James Okafor",
     assignerName: "Priya Nair",
     taskKey: "CP-14",
